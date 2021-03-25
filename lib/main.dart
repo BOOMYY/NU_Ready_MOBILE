@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:nu_ready/view/login_screen/login.dart';
+import 'package:nu_ready/view/view.dart';
 
 void main() {
   runApp(MyApp());
@@ -13,5 +13,5 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       home: loginPage(),
     );
-  }
+}
 }

@@ -7,6 +7,7 @@ class loginPage extends StatefulWidget {
 
 class _loginPageState extends State<loginPage> {
   FocusNode myFocusNode = new FocusNode();
+  TextEditingController _passwordController = new TextEditingController();
   @override
   Widget build(BuildContext context) {
     double height_var = MediaQuery.of(context).size.height;
@@ -139,12 +140,12 @@ class _loginPageState extends State<loginPage> {
 //                                            )
                                         ),
 //                                        obscureText: _obscureText,
-//                                        controller: _passwordController,
-//                                        onChanged: (val) {
-//                                          setState(() {
+                                        controller: _passwordController,
+                                        onChanged: (val) {
+                                          setState(() {
 //                                            data.password = val;
-//                                          });
-//                                        },
+                                          });
+                                        },
                                         validator: (value) {
                                           if (value.isEmpty) {
                                             return 'Incorrect Password';
