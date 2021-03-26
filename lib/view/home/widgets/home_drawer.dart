@@ -1,0 +1,137 @@
+import 'package:flutter/material.dart';
+import 'package:nu_ready/view/home/widgets/home_drawer_header.dart';
+
+class HomePage extends StatefulWidget {
+  @override
+  _HomePageState createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  PageController _pageController = PageController();
+  int _selectedIndex = 0;
+
+  List<Widget> _screens =[
+    Practice(),
+    Practice_2(),
+    Practice_3(),
+    Practice_4(),
+    Practice_5()
+  ];
+
+  void _onPageChanged(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+
+  void _onItemTapped(int selectedIndex) {
+    _pageController.jumpToPage(selectedIndex);
+  }
+
+  btnNav({Icon icon, Text title}){
+    return BottomNavigationBarItem(
+        icon: icon,
+       title: title,
+    );
+
+}
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Scaffold(
+        body: PageView(
+          controller: _pageController,
+          children: _screens,
+          onPageChanged: _onPageChanged,
+          physics: NeverScrollableScrollPhysics(),
+        ),
+
+//        TODO: BOTTOM NAV NAMAN DITO.
+      bottomNavigationBar: BottomNavigationBar(
+        backgroundColor: Colors.blueAccent,
+        type: BottomNavigationBarType.fixed,
+        onTap: _onItemTapped,
+        iconSize: 25,
+        items: [
+//          HOME
+          btnNav(icon: Icon(Icons.home,
+        color: _selectedIndex == 0
+            ? Colors.amber[800]
+            : Colors.white,
+          ), title: new Text("Home",
+          style: TextStyle(
+          fontSize: 13,
+        color: _selectedIndex == 0
+            ? Colors.amber[800]
+            : Colors.white,)
+          ),
+          ),
+//          REPORT
+          btnNav(icon: new Icon(Icons.report,
+            color: _selectedIndex == 1
+                ? Colors.amber[800]
+                : Colors.white,),
+           title: new Text("Report",
+              style: TextStyle(
+                fontSize: 13,
+                color: _selectedIndex == 1
+                    ? Colors.amber[800]
+                    : Colors.white,)
+          ),
+          ),
+//          SOS
+          btnNav(icon: Icon(Icons.announcement_rounded,
+            color: _selectedIndex == 2
+            ? Colors.amber[800]
+                : Colors.white,),  title: new Text("SOS",
+              style: TextStyle(
+                fontSize: 13,
+                color: _selectedIndex == 2
+                    ? Colors.amber[800]
+                    : Colors.white,)
+          ),
+          ),
+//          REQUEST HELP
+          btnNav(icon: Icon(Icons.help,
+            color: _selectedIndex == 3
+                ? Colors.amber[800]
+                : Colors.white,), title: new Text("Request Help",
+              style: TextStyle(
+                fontSize: 12,
+                color: _selectedIndex == 3
+                    ? Colors.amber[800]
+                    : Colors.white,)
+          ),
+          ),
+//          SAFETY GUIDES
+          btnNav(icon: Icon(Icons.fire_extinguisher,
+            color: _selectedIndex == 4
+                ? Colors.amber[800]
+                : Colors.white,), title: new Text("Safety guides",
+              style: TextStyle(
+                fontSize: 11,
+                color: _selectedIndex == 4
+                    ? Colors.amber[800]
+                    : Colors.white,)
+          ),
+          ),
+        ],
+      ),
+        appBar: AppBar(
+          elevation: 0,
+          backgroundColor: Colors.blue,
+          iconTheme: IconThemeData(color: Colors.black),
+          title: Center(
+              child: Text("NU-Ready",
+              style: TextStyle(
+                color: Colors.orangeAccent,
+              ),)),
+        ),
+
+      ),
+
+    );
+  }
+}
