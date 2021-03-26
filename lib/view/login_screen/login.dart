@@ -8,6 +8,17 @@ class loginPage extends StatefulWidget {
 class _loginPageState extends State<loginPage> {
   FocusNode myFocusNode = new FocusNode();
   TextEditingController _passwordController = new TextEditingController();
+
+  bool _obscureText = true;
+
+  void _toggle() {
+    setState(() {
+      _obscureText = !_obscureText;
+    });
+  }
+
+
+
   @override
   Widget build(BuildContext context) {
     double height_var = MediaQuery.of(context).size.height;
@@ -139,7 +150,7 @@ class _loginPageState extends State<loginPage> {
 //                                              ),
 //                                            )
                                         ),
-//                                        obscureText: _obscureText,
+                                        obscureText: _obscureText,
                                         controller: _passwordController,
                                         onChanged: (val) {
                                           setState(() {
