@@ -50,70 +50,70 @@ class _HomePageState extends State<HomePage> {
 
 //        TODO: BOTTOM NAV NAMAN DITO.
       bottomNavigationBar: BottomNavigationBar(
-        backgroundColor: Colors.blueAccent,
+        backgroundColor: Color(0xFF293394),
         type: BottomNavigationBarType.fixed,
         onTap: _onItemTapped,
         iconSize: 25,
         items: [
 //          HOME
           btnNav(icon: Icon(Icons.home,
-        color: _selectedIndex == 0
-            ? Colors.amber[800]
-            : Colors.white,
+            color: _selectedIndex == 0
+                ? Color(0xFFFFFB800)
+                : Colors.white,
           ), title: new Text("Home",
-          style: TextStyle(
-          fontSize: 13,
-        color: _selectedIndex == 0
-            ? Colors.amber[800]
-            : Colors.white,)
+              style: TextStyle(
+                fontSize: 13,
+                color: _selectedIndex == 0
+                    ? Color(0xFFFFFB800)
+                    : Colors.white,)
           ),
           ),
 //          REPORT
           btnNav(icon: new Icon(Icons.report,
             color: _selectedIndex == 1
-                ? Colors.amber[800]
+                ? Color(0xFFFFFB800)
                 : Colors.white,),
-           title: new Text("Report",
-              style: TextStyle(
-                fontSize: 13,
-                color: _selectedIndex == 1
-                    ? Colors.amber[800]
-                    : Colors.white,)
-          ),
+            title: new Text("Report",
+                style: TextStyle(
+                  fontSize: 13,
+                  color: _selectedIndex == 1
+                      ? Color(0xFFFFFB800)
+                      : Colors.white,)
+            ),
           ),
 //          SOS
           btnNav(icon: Icon(Icons.announcement_rounded,
             color: _selectedIndex == 2
-            ? Colors.amber[800]
+                ? Color(0xFFFFFB800)
                 : Colors.white,),  title: new Text("SOS",
               style: TextStyle(
                 fontSize: 13,
                 color: _selectedIndex == 2
-                    ? Colors.amber[800]
+                    ? Color(0xFFFFFB800)
                     : Colors.white,)
           ),
           ),
 //          REQUEST HELP
           btnNav(icon: Icon(Icons.help,
             color: _selectedIndex == 3
-                ? Colors.amber[800]
+                ? Color(0xFFFFFB800)
                 : Colors.white,), title: new Text("Request Help",
               style: TextStyle(
                 fontSize: 12,
                 color: _selectedIndex == 3
-                    ? Colors.amber[800]
+                    ? Color(0xFFFFFB800)
                     : Colors.white,)
           ),
           ),
 //          SAFETY GUIDES
           btnNav(icon: Icon(Icons.fire_extinguisher,
             color: _selectedIndex == 4
-                ? Colors.amber[800]
+                ? Color(0xFFFFFB800)
                 : Colors.white,), title: new Text("Safety guides",
               style: TextStyle(
                 fontSize: 11,
                 color: _selectedIndex == 4
-                    ? Colors.amber[800]
+                    ? Color(0xFFFFFB800)
                     : Colors.white,)
           ),
           ),
@@ -121,12 +121,12 @@ class _HomePageState extends State<HomePage> {
       ),
         appBar: AppBar(
           elevation: 0,
-          backgroundColor: Colors.blue,
+          backgroundColor: Color(0xFF293394),
           iconTheme: IconThemeData(color: Colors.black),
           title: Center(
               child: Text("NU-Ready",
               style: TextStyle(
-                color: Colors.orangeAccent,
+                color: Color(0xFFFFFB800),
               ),)),
         ),
 
