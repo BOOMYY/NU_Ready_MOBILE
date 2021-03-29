@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
+
 
 class HomeDrawer extends StatelessWidget {
   @override
@@ -28,17 +30,19 @@ class HomeDrawer extends StatelessWidget {
            const SizedBox(width: 15),
 
             Expanded(
-              child: Row(
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-//                    TODO DITO YUNG NAME AND STUDENT. no
-                    Text('Steve Rogers\n2018-123456',
+                    const SizedBox(height: 50),
+//                    TODO DITO YUNG NAME
+                    Text('Steve Rogers',
 //                    style: ,
                     ),
                     const SizedBox(height: 4),
-//                    Text('2018-123456',
+//                    TODO DITO NAMAN STUDENT NUMBER
+                    Text('2018-123456',
 ////                    style: ,
-//                    ),
+                    ),
                   ],
               ),
             ),
@@ -54,15 +58,13 @@ class HomeDrawer extends StatelessWidget {
           SizedBox(height: 330),
 
           new ListTile(
-            leading: new Icon(Icons.logout,
-            color: Colors.red,
-            ),
-            title: new Text('Log out',
-              style: TextStyle(
-                color: Colors.red,
-              ),
-//            style:,)
-            ),
+            leading: const Icon(CupertinoIcons.square_arrow_left,
+            color: Colors.red,),
+              title: new Text('Log out',
+                style: TextStyle(
+                    color: Colors.red,
+                  ),
+              )
           )
         ],
       ),
