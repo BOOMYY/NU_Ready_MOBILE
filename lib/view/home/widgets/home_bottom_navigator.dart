@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:nu_ready/view/home/widgets/home_drawer_header.dart';
 import 'home_drawer.dart';
 import 'package:nu_ready/style_widgets/style.dart';
+import 'package:nu_ready/view/Safety_GuideLines/safety.dart';
 
 class HomePage extends StatefulWidget {
   @override
@@ -17,7 +18,7 @@ class _HomePageState extends State<HomePage> {
     Practice_2(),
     Practice_3(),
     Practice_4(),
-    Practice_5()
+    Safety_Home()
   ];
 
   void _onPageChanged(int index) {
