@@ -29,7 +29,7 @@ class _Safety_HomeState extends State<Safety_Home> with SingleTickerProviderStat
     return  Scaffold(
       appBar: AppBar(
         centerTitle: true,
-        backgroundColor: Colors.red,
+        backgroundColor: Color(0xff293394),
         title: Row(
           children: <Widget>[
             const SizedBox(width: 75),
