@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:nu_ready/view/home/widgets/home_drawer_header.dart';
 import 'home_drawer.dart';
+import 'package:nu_ready/style_widgets/style.dart';
+import 'package:nu_ready/view/Safety_GuideLines/safety.dart';
 
 class HomePage extends StatefulWidget {
   @override
@@ -16,7 +18,7 @@ class _HomePageState extends State<HomePage> {
     Practice_2(),
     Practice_3(),
     Practice_4(),
-    Practice_5()
+    Safety_Home()
   ];
 
   void _onPageChanged(int index) {
@@ -51,7 +53,7 @@ class _HomePageState extends State<HomePage> {
 
 //        TODO: BOTTOM NAV NAMAN DITO.
       bottomNavigationBar: BottomNavigationBar(
-        backgroundColor: Colors.blueAccent,
+        backgroundColor: kPrimaryColor,
         type: BottomNavigationBarType.fixed,
         onTap: _onItemTapped,
         iconSize: 25,
@@ -59,62 +61,62 @@ class _HomePageState extends State<HomePage> {
 //          HOME
           btnNav(icon: Icon(Icons.home,
         color: _selectedIndex == 0
-            ? Colors.amber[800]
+            ? kFont
             : Colors.white,
           ), title: new Text("Home",
           style: TextStyle(
           fontSize: 13,
         color: _selectedIndex == 0
-            ? Colors.amber[800]
+            ? kFont
             : Colors.white,)
           ),
           ),
 //          REPORT
           btnNav(icon: new Icon(Icons.report,
             color: _selectedIndex == 1
-                ? Colors.amber[800]
+                ? kFont
                 : Colors.white,),
            title: new Text("Report",
               style: TextStyle(
                 fontSize: 13,
                 color: _selectedIndex == 1
-                    ? Colors.amber[800]
+                    ? kFont
                     : Colors.white,)
           ),
           ),
 //          SOS
           btnNav(icon: Icon(Icons.announcement_rounded,
             color: _selectedIndex == 2
-            ? Colors.amber[800]
+            ? kFont
                 : Colors.white,),  title: new Text("SOS",
               style: TextStyle(
                 fontSize: 13,
                 color: _selectedIndex == 2
-                    ? Colors.amber[800]
+                    ? kFont
                     : Colors.white,)
           ),
           ),
 //          REQUEST HELP
           btnNav(icon: Icon(Icons.help,
             color: _selectedIndex == 3
-                ? Colors.amber[800]
+                ? kFont
                 : Colors.white,), title: new Text("Request Help",
               style: TextStyle(
                 fontSize: 12,
                 color: _selectedIndex == 3
-                    ? Colors.amber[800]
+                    ? kFont
                     : Colors.white,)
           ),
           ),
 //          SAFETY GUIDES
           btnNav(icon: Icon(Icons.fire_extinguisher,
             color: _selectedIndex == 4
-                ? Colors.amber[800]
+                ? kFont
                 : Colors.white,), title: new Text("Safety guides",
               style: TextStyle(
                 fontSize: 11,
                 color: _selectedIndex == 4
-                    ? Colors.amber[800]
+                    ? kFont
                     : Colors.white,)
           ),
           ),
@@ -123,12 +125,11 @@ class _HomePageState extends State<HomePage> {
         appBar: AppBar(
           centerTitle: true,
           elevation: 0,
-          backgroundColor: Colors.blue,
-          iconTheme: IconThemeData(color: Colors.black),
+          backgroundColor: appBar,
           title:
           Text("NU-Ready",
             style: TextStyle(
-              color: Colors.orangeAccent,
+              color: kFont,
             ),),
         ),
         drawer: HomeDrawer(),

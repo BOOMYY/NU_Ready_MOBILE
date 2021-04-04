@@ -1,0 +1,1 @@
+export 'package:nu_ready/view/Safety_GuideLines/widgets/safety_home.dart';
