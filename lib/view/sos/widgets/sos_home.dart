@@ -16,7 +16,7 @@ class _Sos_HomeState extends State<Sos_Home> {
           mainAxisAlignment: MainAxisAlignment.start,
           children: <Widget> [
             Padding(
-              padding: const EdgeInsets.all(8.0),
+              padding: const EdgeInsets.all(10.0),
               child: Container(
                 color: gray,
                 height: 55,
@@ -27,7 +27,7 @@ class _Sos_HomeState extends State<Sos_Home> {
                     Text("Press and Hold for 3 seconds to activate",
                       style: TextStyle(
                           color: Colors.black,
-                          fontSize: 20,
+                          fontSize: 23,
                           fontWeight: FontWeight.w500,
                       ),),
                   ],
