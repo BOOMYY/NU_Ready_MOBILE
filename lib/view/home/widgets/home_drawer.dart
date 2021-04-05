@@ -1,52 +1,54 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:nu_ready/view/home/widgets/home_drawer_header.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
-class HomePage extends StatefulWidget {
-  @override
-  _HomePageState createState() => _HomePageState();
-}
 
-class _HomePageState extends State<HomePage> {
-  PageController _pageController = PageController();
-  int _selectedIndex = 0;
 
-  List<Widget> _screens =[
-    Practice(),
-    Practice_2(),
-    Practice_3(),
-    Practice_4(),
-    Practice_5()
-  ];
-
-  void _onPageChanged(int index) {
-    setState(() {
-      _selectedIndex = index;
-    });
-  }
-
-  void _onItemTapped(int selectedIndex) {
-    _pageController.jumpToPage(selectedIndex);
-  }
-
-  btnNav({Icon icon, Text title}){
-    return BottomNavigationBarItem(
-        icon: icon,
-       title: title,
-    );
-
-}
-
+class HomeDrawer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        body: PageView(
-          controller: _pageController,
-          children: _screens,
-          onPageChanged: _onPageChanged,
-          physics: NeverScrollableScrollPhysics(),
+    return Drawer(
+      child: ListView(
+        children: <Widget>[
+          new DrawerHeader(
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(
+                  color: Colors.grey,
+                width: 1.0,
+                ),
+              ),
+              color: Colors.white,
+            ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            CircleAvatar(
+//              TODO DITO YUNG IMAGE
+              backgroundImage: NetworkImage("https://i.pinimg.com/originals/f9/ee/d8/f9eed84134054f2cbe12f5a1365f57c5.jpg"),
+              backgroundColor: Colors.black,
+              radius: 50,
+            ),
+           const SizedBox(width: 15),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    const SizedBox(height: 50),
+//                    TODO DITO YUNG NAME
+                    Text('Steve Rogers',
+//                    style: ,
+                    ),
+                    const SizedBox(height: 4),
+//                    TODO DITO NAMAN STUDENT NUMBER
+                    Text('2018-123456',
+////                    style: ,
+                    ),
+                  ],
+              ),
+            ),
+          ],
         ),
 
 //        TODO: BOTTOM NAV NAMAN DITO.
@@ -117,7 +119,13 @@ class _HomePageState extends State<HomePage> {
                     ? Color(0xFFFFFB800)
                     : Colors.white,)
           ),
+          new ListTile(
+            leading: new Icon(Icons.message_sharp),
+            title: new Text("Inbox",
+//            style: ,)
+            ),
           ),
+          SizedBox(height: 330),
         ],
       ),
         appBar: AppBar(
@@ -131,8 +139,19 @@ class _HomePageState extends State<HomePage> {
               ),)),
         ),
 
+          new ListTile(
+            leading: const Icon(CupertinoIcons.square_arrow_left,
+            color: Colors.red,),
+              title: new Text('Log out',
+                style: TextStyle(
+                    color: Colors.red,
+                  ),
+              )
+          )
+        ],
       ),
-
     );
   }
 }
+
+
