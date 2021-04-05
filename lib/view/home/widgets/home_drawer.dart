@@ -13,41 +13,41 @@ class HomeDrawer extends StatelessWidget {
               border: Border(
                 bottom: BorderSide(
                   color: Colors.grey,
-                width: 1.0,
+                  width: 1.0,
                 ),
               ),
               color: Colors.white,
             ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            CircleAvatar(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                CircleAvatar(
 //              TODO DITO YUNG IMAGE
-              backgroundImage: NetworkImage("https://i.pinimg.com/originals/f9/ee/d8/f9eed84134054f2cbe12f5a1365f57c5.jpg"),
-              backgroundColor: Colors.black,
-              radius: 50,
-            ),
-           const SizedBox(width: 15),
+                  backgroundImage: NetworkImage("https://i.pinimg.com/originals/f9/ee/d8/f9eed84134054f2cbe12f5a1365f57c5.jpg"),
+                  backgroundColor: Colors.black,
+                  radius: 50,
+                ),
+                const SizedBox(width: 15),
 
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    const SizedBox(height: 50),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      const SizedBox(height: 50),
 //                    TODO DITO YUNG NAME
-                    Text('Steve Rogers',
+                      Text('Steve Rogers',
 //                    style: ,
-                    ),
-                    const SizedBox(height: 4),
+                      ),
+                      const SizedBox(height: 4),
 //                    TODO DITO NAMAN STUDENT NUMBER
-                    Text('2018-123456',
+                      Text('2018-123456',
 ////                    style: ,
-                    ),
-                  ],
-              ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
           ),
           new ListTile(
             leading: new Icon(Icons.message_sharp),
@@ -58,12 +58,12 @@ class HomeDrawer extends StatelessWidget {
           SizedBox(height: 330),
 
           new ListTile(
-            leading: const Icon(CupertinoIcons.square_arrow_left,
-            color: Colors.red,),
+              leading: const Icon(CupertinoIcons.square_arrow_left,
+                color: Colors.red,),
               title: new Text('Log out',
                 style: TextStyle(
-                    color: Colors.red,
-                  ),
+                  color: Colors.red,
+                ),
               )
           )
         ],
