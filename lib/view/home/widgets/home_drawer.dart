@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nu_ready/view/home/widgets/home_drawer_header.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 class HomePage extends StatefulWidget {
   @override
@@ -82,7 +83,7 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
 //          SOS
-          btnNav(icon: Icon(Icons.announcement_rounded,
+          btnNav(icon: Icon(Icons.announcement_rounded, size: 35.0,
             color: _selectedIndex == 2
                 ? Color(0xFFFFFB800)
                 : Colors.white,),  title: new Text("SOS",
@@ -106,7 +107,7 @@ class _HomePageState extends State<HomePage> {
           ),
           ),
 //          SAFETY GUIDES
-          btnNav(icon: Icon(Icons.fire_extinguisher,
+          btnNav(icon: Icon(Icons.medical_services,
             color: _selectedIndex == 4
                 ? Color(0xFFFFFB800)
                 : Colors.white,), title: new Text("Safety guides",
