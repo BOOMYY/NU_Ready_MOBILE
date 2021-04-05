@@ -33,7 +33,7 @@ class _HomePageState extends State<HomePage> {
     _pageController.jumpToPage(selectedIndex);
   }
 
-  btnNav({Icon icon, Text title}){
+  btnNav({ImageIcon icon, Text title}){
     return BottomNavigationBarItem(
         icon: icon,
        title: title,
@@ -58,51 +58,61 @@ class _HomePageState extends State<HomePage> {
         backgroundColor: kPrimaryColor,
         type: BottomNavigationBarType.fixed,
         onTap: _onItemTapped,
-        iconSize: 25,
         items: [
 //          HOME
-          btnNav(icon: Icon(Icons.home,
+      BottomNavigationBarItem(
+        icon: Icon(Icons.home,
         color: _selectedIndex == 0
             ? kFont
             : Colors.white,
-          ), title: new Text("Home",
-          style: TextStyle(
-          fontSize: 13,
-        color: _selectedIndex == 0
-            ? kFont
-            : Colors.white,)
-          ),
-          ),
+          size: 20,
+        ),
+        title: new Text("Home",
+            style: TextStyle(
+              fontSize: 14,
+              color: _selectedIndex == 0
+                  ? kFont
+                  : Colors.white,)
+        ),
+      ),
+
 //          REPORT
-          btnNav(icon: new Icon(Icons.report,
+          btnNav(icon: new ImageIcon(AssetImage("assets/icons/alert.png"),
             color: _selectedIndex == 1
                 ? kFont
-                : Colors.white,),
+                : Colors.white,
+            size: 20,
+          ),
            title: new Text("Report",
               style: TextStyle(
-                fontSize: 13,
+                fontSize: 14,
                 color: _selectedIndex == 1
                     ? kFont
                     : Colors.white,)
           ),
           ),
 //          SOS
-          btnNav(icon: Icon(Icons.announcement_rounded,
+          btnNav(icon: new ImageIcon(AssetImage("assets/icons/sos.png"),
             color: _selectedIndex == 2
-            ? kFont
-                : Colors.white,),  title: new Text("SOS",
+                ? Colors.red
+                : Colors.white,
+            size: 50,
+          ),
+            title: new Text("",
               style: TextStyle(
-                fontSize: 13,
+                fontSize: 1,
                 color: _selectedIndex == 2
                     ? kFont
                     : Colors.white,)
           ),
           ),
 //          REQUEST HELP
-          btnNav(icon: Icon(Icons.help,
+          btnNav(icon: new ImageIcon(AssetImage("assets/icons/injured.png"),
             color: _selectedIndex == 3
                 ? kFont
-                : Colors.white,), title: new Text("Request Help",
+                : Colors.white,
+          ),
+            title: new Text("Request Help",
               style: TextStyle(
                 fontSize: 12,
                 color: _selectedIndex == 3
@@ -111,10 +121,12 @@ class _HomePageState extends State<HomePage> {
           ),
           ),
 //          SAFETY GUIDES
-          btnNav(icon: Icon(Icons.fire_extinguisher,
+          btnNav(icon: new ImageIcon(AssetImage("assets/icons/first aid.png"),
             color: _selectedIndex == 4
                 ? kFont
-                : Colors.white,), title: new Text("Safety guides",
+                : Colors.white,
+          ),
+            title: new Text("Safety guides",
               style: TextStyle(
                 fontSize: 11,
                 color: _selectedIndex == 4
