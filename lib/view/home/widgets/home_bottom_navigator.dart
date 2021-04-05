@@ -125,7 +125,7 @@ class _HomePageState extends State<HomePage> {
         appBar: AppBar(
           centerTitle: true,
           elevation: 0,
-          backgroundColor: appBar,
+          backgroundColor: Colors.blueAccent,
           title:
           Text("NU-Ready",
             style: TextStyle(
