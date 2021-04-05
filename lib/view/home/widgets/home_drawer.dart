@@ -50,7 +50,7 @@ class HomeDrawer extends StatelessWidget {
             ),
           ),
           new ListTile(
-            leading: new Icon(Icons.message_sharp),
+            leading: new ImageIcon(AssetImage("assets/icons/ic-inbox-title.png")),
             title: new Text("Inbox",
 //            style: ,)
             ),

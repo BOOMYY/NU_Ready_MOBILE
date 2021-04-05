@@ -32,9 +32,10 @@ class _Safety_HomeState extends State<Safety_Home> with SingleTickerProviderStat
             SliverAppBar(
               title: Row(
                 children: <Widget>[
-                  const SizedBox(width: 75),
+                  const SizedBox(width: 65),
 //             TODO DITO YUNG TITLE NA ICON AND TEXT
-                  Image.asset("assets/icons/first aid.png",
+                  Image.asset("assets/icons/ic-title-safety-guides.png",
+                    width: 35,
                   ),
                     const SizedBox(width: 5),
                     Text("SAFETY GUIDES")
@@ -50,7 +51,6 @@ class _Safety_HomeState extends State<Safety_Home> with SingleTickerProviderStat
               hasScrollBody: false,
               child: Scaffold(
                 appBar: TabBar(
-
                   unselectedLabelColor: Colors.grey,
                   labelColor: Colors.black,
                   indicatorColor: Colors.black,
