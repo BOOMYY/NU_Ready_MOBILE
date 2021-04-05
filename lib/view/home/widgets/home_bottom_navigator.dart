@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nu_ready/view/home/widgets/home_announcement.dart';
 import 'package:nu_ready/view/home/widgets/home_drawer_header.dart';
 import 'package:nu_ready/view/sos/widgets/sos_home.dart';
 import 'home_drawer.dart';
@@ -15,7 +16,7 @@ class _HomePageState extends State<HomePage> {
   int _selectedIndex = 0;
 
   List<Widget> _screens =[
-    Practice(),
+    Home_Announcement(),
     Practice_2(),
     Sos_Home(),
     Practice_4(),
