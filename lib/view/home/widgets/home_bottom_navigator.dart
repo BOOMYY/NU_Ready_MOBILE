@@ -77,7 +77,7 @@ class _HomePageState extends State<HomePage> {
       ),
 
 //          REPORT
-          btnNav(icon: new ImageIcon(AssetImage("assets/icons/alert.png"),
+          btnNav(icon: new ImageIcon(AssetImage("assets/icons/ic-report.png"),
             color: _selectedIndex == 1
                 ? kFont
                 : Colors.white,
@@ -100,35 +100,35 @@ class _HomePageState extends State<HomePage> {
           ),
             title: new Text("",
               style: TextStyle(
-                fontSize: 1,
+                fontSize: 0,
                 color: _selectedIndex == 2
                     ? kFont
                     : Colors.white,)
           ),
           ),
 //          REQUEST HELP
-          btnNav(icon: new ImageIcon(AssetImage("assets/icons/injured.png"),
+          btnNav(icon: new ImageIcon(AssetImage("assets/icons/ic-request-help.png"),
             color: _selectedIndex == 3
                 ? kFont
                 : Colors.white,
           ),
             title: new Text("Request Help",
               style: TextStyle(
-                fontSize: 12,
+                fontSize: 14,
                 color: _selectedIndex == 3
                     ? kFont
                     : Colors.white,)
           ),
           ),
 //          SAFETY GUIDES
-          btnNav(icon: new ImageIcon(AssetImage("assets/icons/first aid.png"),
+          btnNav(icon: new ImageIcon(AssetImage("assets/icons/ic-first-aid.png"),
             color: _selectedIndex == 4
                 ? kFont
                 : Colors.white,
           ),
-            title: new Text("Safety guides",
+            title: new Text("Safety Guides",
               style: TextStyle(
-                fontSize: 11,
+                fontSize: 14,
                 color: _selectedIndex == 4
                     ? kFont
                     : Colors.white,)
