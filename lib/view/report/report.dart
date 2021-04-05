@@ -1,0 +1,1 @@
+export 'package:nu_ready/view/report/widgets/report_home.dart';

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:nu_ready/view/home/widgets/home_announcement.dart';
 import 'package:nu_ready/view/home/widgets/home_drawer_header.dart';
+import 'package:nu_ready/view/report/widgets/report_home.dart';
 import 'package:nu_ready/view/sos/widgets/sos_home.dart';
 import 'home_drawer.dart';
 import 'package:nu_ready/style_widgets/style.dart';
@@ -17,7 +18,7 @@ class _HomePageState extends State<HomePage> {
 
   List<Widget> _screens =[
     Home_Announcement(),
-    Practice_2(),
+    Report_Home(),
     Sos_Home(),
     Practice_4(),
     Safety_Home()
