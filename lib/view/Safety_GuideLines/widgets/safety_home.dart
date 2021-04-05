@@ -28,11 +28,11 @@ class _Safety_HomeState extends State<Safety_Home> with SingleTickerProviderStat
   Widget build(BuildContext context) {
     return  Scaffold(
       body: CustomScrollView(
-          slivers: <Widget>[
-            SliverAppBar(
-              title: Row(
-                children: <Widget>[
-                  const SizedBox(width: 75),
+        slivers: <Widget>[
+          SliverAppBar(
+            title: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
 //             TODO DITO YUNG TITLE NA ICON AND TEXT
                   Image.asset("assets/icons/first aid.png",
                   ),
@@ -72,13 +72,49 @@ class _Safety_HomeState extends State<Safety_Home> with SingleTickerProviderStat
                     first_Aid_List(),
                     evacutaion_plan(),
                   ],
+                Image.asset("assets/icons/first aid.png",
                 ),
+                const SizedBox(width: 5),
+                Text("SAFETY GUIDES")
+              ],
+            ),
+            centerTitle: true,
+            floating: false,
+            primary: true,
+            pinned: true,
+            backgroundColor: appBar,
+          ),
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: Scaffold(
+              appBar: TabBar(
+
+                unselectedLabelColor: Colors.grey,
+                labelColor: Colors.black,
+                indicatorColor: Colors.black,
+                indicatorWeight: 4.0,
+                indicatorSize: TabBarIndicatorSize.tab,
+                controller: _tabcontroller,
+                tabs: <Widget>[
+                  Tab(
+                    text: 'First Aid',
+                  ),
+                  Tab(
+                    text: 'Evacuation Plan',
+                  ),
+                ],
+              ),
+              body: TabBarView(
+                controller: _tabcontroller,
+                children: <Widget>[
+                  first_Aid_List(),
+                  evacutaion_plan(),
+                ],
               ),
             ),
-          ],
+          ),
+        ],
       ),
     );
   }
 }
-
-
