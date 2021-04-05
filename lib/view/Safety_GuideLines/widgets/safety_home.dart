@@ -34,7 +34,8 @@ class _Safety_HomeState extends State<Safety_Home> with SingleTickerProviderStat
                 children: <Widget>[
                   const SizedBox(width: 75),
 //             TODO DITO YUNG TITLE NA ICON AND TEXT
-                  Icon(Icons.emoji_emotions),
+                  Image.asset("assets/icons/first aid.png",
+                  ),
                     const SizedBox(width: 5),
                     Text("SAFETY GUIDES")
           ],
@@ -49,6 +50,8 @@ class _Safety_HomeState extends State<Safety_Home> with SingleTickerProviderStat
               hasScrollBody: false,
               child: Scaffold(
                 appBar: TabBar(
+
+                  unselectedLabelColor: Colors.grey,
                   labelColor: Colors.black,
                   indicatorColor: Colors.black,
                   indicatorWeight: 4.0,
