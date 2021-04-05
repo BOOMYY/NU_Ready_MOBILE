@@ -27,6 +27,12 @@ class _Safety_HomeState extends State<Safety_Home> with SingleTickerProviderStat
   @override
   Widget build(BuildContext context) {
     return  Scaffold(
+      appBar: AppBar(
+        centerTitle: true,
+        backgroundColor: Color(0xff293394),
+        title: Row(
+          children: <Widget>[
+            const SizedBox(width: 75),
       body: CustomScrollView(
           slivers: <Widget>[
             SliverAppBar(
