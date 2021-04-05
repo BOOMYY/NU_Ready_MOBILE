@@ -31,8 +31,8 @@ class _Safety_HomeState extends State<Safety_Home> with SingleTickerProviderStat
           slivers: <Widget>[
             SliverAppBar(
               title: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: <Widget>[
-                  const SizedBox(width: 75),
 //             TODO DITO YUNG TITLE NA ICON AND TEXT
                   Icon(Icons.emoji_emotions),
                     const SizedBox(width: 5),
@@ -49,8 +49,8 @@ class _Safety_HomeState extends State<Safety_Home> with SingleTickerProviderStat
               hasScrollBody: false,
               child: Scaffold(
                 appBar: TabBar(
-                  labelColor: Colors.black,
-                  indicatorColor: Colors.black,
+                  labelColor: Colors.black54,
+                  indicatorColor: kPrimaryColor,
                   indicatorWeight: 4.0,
                   indicatorSize: TabBarIndicatorSize.tab,
                   controller: _tabcontroller,
