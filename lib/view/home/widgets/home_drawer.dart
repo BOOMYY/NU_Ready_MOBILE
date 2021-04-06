@@ -3,6 +3,10 @@ import 'package:flutter/cupertino.dart';
 
 
 class HomeDrawer extends StatelessWidget {
+
+
+//TODO function para sa picture, name, faculty no. and dagdag ng student list na list tile.
+
   @override
   Widget build(BuildContext context) {
     return Drawer(
@@ -64,7 +68,7 @@ class HomeDrawer extends StatelessWidget {
                 style: TextStyle(
                   color: Colors.red,
                 ),
-              )
+              ),
           )
         ],
       ),
