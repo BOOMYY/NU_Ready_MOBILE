@@ -66,11 +66,11 @@ class _HomePageState extends State<HomePage> {
         color: _selectedIndex == 0
             ? kFont
             : Colors.white,
-          size: 7 * SizeConfig.imageSizeMultiplier,
+          size: 20,
         ),
         title: new Text("Home",
             style: TextStyle(
-              fontSize: 2.5 * SizeConfig.textMultiplier,
+              fontSize: 1.5 * SizeConfig.textMultiplier,
               color: _selectedIndex == 0
                   ? kFont
                   : Colors.white,)
@@ -82,11 +82,11 @@ class _HomePageState extends State<HomePage> {
             color: _selectedIndex == 1
                 ? kFont
                 : Colors.white,
-            size: 7 * SizeConfig.imageSizeMultiplier,
+            size: 20,
           ),
            title: new Text("Report",
               style: TextStyle(
-                fontSize: 2.5 * SizeConfig.textMultiplier,
+                fontSize: 1.5 * SizeConfig.textMultiplier,
                 color: _selectedIndex == 1
                     ? kFont
                     : Colors.white,)
@@ -97,7 +97,7 @@ class _HomePageState extends State<HomePage> {
             color: _selectedIndex == 2
                 ? Colors.red
                 : Colors.white,
-            size: 10 * SizeConfig.imageSizeMultiplier,
+            size: 50,
           ),
             title: new Text("",
               style: TextStyle(
@@ -112,11 +112,10 @@ class _HomePageState extends State<HomePage> {
             color: _selectedIndex == 3
                 ? kFont
                 : Colors.white,
-            size: 7 * SizeConfig.imageSizeMultiplier,
           ),
             title: new Text("Request Help",
               style: TextStyle(
-                fontSize: 1.8 * SizeConfig.textMultiplier,
+                fontSize: 1.5 * SizeConfig.textMultiplier,
                 color: _selectedIndex == 3
                     ? kFont
                     : Colors.white,)
@@ -127,11 +126,10 @@ class _HomePageState extends State<HomePage> {
             color: _selectedIndex == 4
                 ? kFont
                 : Colors.white,
-            size: 7 * SizeConfig.imageSizeMultiplier,
           ),
             title: new Text("Safety Guides",
               style: TextStyle(
-                fontSize: 1.8 * SizeConfig.textMultiplier,
+                fontSize: 1.5 * SizeConfig.textMultiplier,
                 color: _selectedIndex == 4
                     ? kFont
                     : Colors.white,)
