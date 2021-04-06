@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:nu_ready/view/home/widgets/home_announcement.dart';
 import 'package:nu_ready/view/home/widgets/home_drawer_header.dart';
+import 'package:nu_ready/view/report/widgets/report_home.dart';
+import 'package:nu_ready/view/sos/widgets/sos_home.dart';
 import 'home_drawer.dart';
 import 'package:nu_ready/style_widgets/style.dart';
 import 'package:nu_ready/view/Safety_GuideLines/safety.dart';
@@ -14,9 +17,9 @@ class _HomePageState extends State<HomePage> {
   int _selectedIndex = 0;
 
   List<Widget> _screens =[
-    Practice(),
-    Practice_2(),
-    Practice_3(),
+    Home_Announcement(),
+    Report_Home(),
+    Sos_Home(),
     Practice_4(),
     Safety_Home()
   ];
@@ -75,7 +78,7 @@ class _HomePageState extends State<HomePage> {
       ),
 
 //          REPORT
-          btnNav(icon: new ImageIcon(AssetImage("assets/icons/alert.png"),
+          btnNav(icon: new ImageIcon(AssetImage("assets/icons/ic-report.png"),
             color: _selectedIndex == 1
                 ? kFont
                 : Colors.white,
@@ -98,35 +101,35 @@ class _HomePageState extends State<HomePage> {
           ),
             title: new Text("",
               style: TextStyle(
-                fontSize: 1,
+                fontSize: 0,
                 color: _selectedIndex == 2
                     ? kFont
                     : Colors.white,)
           ),
           ),
 //          REQUEST HELP
-          btnNav(icon: new ImageIcon(AssetImage("assets/icons/injured.png"),
+          btnNav(icon: new ImageIcon(AssetImage("assets/icons/ic-request-help.png"),
             color: _selectedIndex == 3
                 ? kFont
                 : Colors.white,
           ),
             title: new Text("Request Help",
               style: TextStyle(
-                fontSize: 12,
+                fontSize: 14,
                 color: _selectedIndex == 3
                     ? kFont
                     : Colors.white,)
           ),
           ),
 //          SAFETY GUIDES
-          btnNav(icon: new ImageIcon(AssetImage("assets/icons/first aid.png"),
+          btnNav(icon: new ImageIcon(AssetImage("assets/icons/ic-first-aid.png"),
             color: _selectedIndex == 4
                 ? kFont
                 : Colors.white,
           ),
-            title: new Text("Safety guides",
+            title: new Text("Safety Guides",
               style: TextStyle(
-                fontSize: 11,
+                fontSize: 14,
                 color: _selectedIndex == 4
                     ? kFont
                     : Colors.white,)
