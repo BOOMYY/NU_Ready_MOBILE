@@ -17,7 +17,7 @@ class MyApp extends StatelessWidget {
             SizeConfig().init(constraints, orientation);
             return MaterialApp(
               debugShowCheckedModeBanner: false,
-              home: HomePage(),
+              home: loginPage(),
             );
           },
         );
