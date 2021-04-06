@@ -60,17 +60,29 @@ class HomeDrawer extends StatelessWidget {
 //            style: ,)
             ),
           ),
-          SizedBox(height: 52 * SizeConfig.heightMultiplier),
 
-          new ListTile(
-              leading: const Icon(CupertinoIcons.square_arrow_left,
-                color: Colors.red,),
-              title: new Text('Log out',
-                style: TextStyle(
-                  color: Colors.red,
-                ),
+        Container(
+          child: Align(
+          alignment: FractionalOffset.bottomCenter,
+            child: Container(
+              child: Column(
+                children: <Widget>[
+                  ListTile(
+                    leading: const Icon(CupertinoIcons.square_arrow_left,
+                      color: Colors.red,),
+                    title: new Text('Log out',
+                      style: TextStyle(
+                        color: Colors.red,
+                      ),
+                    ),
+                  )
+                ],
               ),
-          )
+            ),
+
+          ),
+
+    )
         ],
       ),
     );
