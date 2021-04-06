@@ -59,8 +59,6 @@ class HomeDrawer extends StatelessWidget {
 //            style: ,)
             ),
           ),
-          SizedBox(height: 330),
-
           new ListTile(
               leading: const Icon(CupertinoIcons.square_arrow_left,
                 color: Colors.red,),
