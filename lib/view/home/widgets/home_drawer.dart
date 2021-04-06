@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:nu_ready/view/home/home_view.dart';
 
 
 class HomeDrawer extends StatelessWidget {
