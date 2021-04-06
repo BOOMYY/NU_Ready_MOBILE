@@ -70,7 +70,7 @@ class _HomePageState extends State<HomePage> {
         ),
         title: new Text("Home",
             style: TextStyle(
-              fontSize: 14,
+              fontSize: 1.7 * SizeConfig.textMultiplier,
               color: _selectedIndex == 0
                   ? kFont
                   : Colors.white,)
@@ -86,7 +86,7 @@ class _HomePageState extends State<HomePage> {
           ),
            title: new Text("Report",
               style: TextStyle(
-                fontSize: 14,
+                fontSize: 1.8 * SizeConfig.textMultiplier,
                 color: _selectedIndex == 1
                     ? kFont
                     : Colors.white,)
@@ -115,7 +115,7 @@ class _HomePageState extends State<HomePage> {
           ),
             title: new Text("Request Help",
               style: TextStyle(
-                fontSize: 14,
+                fontSize: 1.8 * SizeConfig.textMultiplier,
                 color: _selectedIndex == 3
                     ? kFont
                     : Colors.white,)
@@ -129,7 +129,7 @@ class _HomePageState extends State<HomePage> {
           ),
             title: new Text("Safety Guides",
               style: TextStyle(
-                fontSize: 14,
+                fontSize: 1.8 * SizeConfig.textMultiplier,
                 color: _selectedIndex == 4
                     ? kFont
                     : Colors.white,)

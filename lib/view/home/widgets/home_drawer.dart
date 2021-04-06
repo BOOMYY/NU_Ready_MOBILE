@@ -90,6 +90,20 @@ class HomeDrawer extends StatelessWidget {
                       )
                   )
               )
+          new ListTile(
+            leading: new ImageIcon(AssetImage("assets/icons/ic-inbox-title.png")),
+            title: new Text("Inbox",
+//            style: ,)
+            ),
+          ),
+          new ListTile(
+              leading: const Icon(CupertinoIcons.square_arrow_left,
+                color: Colors.red,),
+              title: new Text('Log out',
+                style: TextStyle(
+                  color: Colors.red,
+                ),
+              ),
           )
         ],
       ),
