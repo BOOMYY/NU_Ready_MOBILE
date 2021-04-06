@@ -40,7 +40,7 @@ class _Sos_HomeState extends State<Sos_Home> {
                   debugPrint('SOS clicked!');
                 },
                 child:
-                  Image.asset("assets/icons/sos-button.png", height: 80 * SizeConfig.imageSizeMultiplier,),
+                  Image.asset("assets/icons/sos-button.png", height: 82 * SizeConfig.imageSizeMultiplier,),
             ),
             //TODO CONTEXT: WILL APPEAR ONLY AFTER CLICKING SO DAPAT NA-KAHIDE MUNA
             Text("Looking for help!!!",
@@ -49,7 +49,7 @@ class _Sos_HomeState extends State<Sos_Home> {
                   fontWeight: FontWeight.bold,
               ),),
             //TODO LOCATION: WILL APPEAR ONLY AFTER CLICKING SO DAPAT NA-KAHIDE MUNA
-            SizedBox(height: 5 * SizeConfig.heightMultiplier),
+            SizedBox(height: 8 * SizeConfig.heightMultiplier),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [

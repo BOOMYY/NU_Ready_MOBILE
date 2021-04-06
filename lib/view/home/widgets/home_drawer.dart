@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:nu_ready/view/home/home_view.dart';
 
 
 class HomeDrawer extends StatelessWidget {
@@ -59,7 +60,7 @@ class HomeDrawer extends StatelessWidget {
 //            style: ,)
             ),
           ),
-          SizedBox(height: 330),
+          SizedBox(height: 52 * SizeConfig.heightMultiplier),
 
           new ListTile(
               leading: const Icon(CupertinoIcons.square_arrow_left,
