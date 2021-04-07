@@ -43,6 +43,7 @@ class _Sos_HomeState extends State<Sos_Home> {
                 child: Padding(
                   padding: EdgeInsets.symmetric(vertical: 1 * SizeConfig.heightMultiplier),
                   child: Image.asset("assets/icons/sos-button.png",
+                      height: 80 * SizeConfig.imageSizeMultiplier,
                       fit: BoxFit.fill),
                 ),
             ),
