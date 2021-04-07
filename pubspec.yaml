@@ -24,6 +24,8 @@ dependencies:
   flutter:
     sdk: flutter
   cupertino_icons: ^1.0.1
+  flutter_form_builder: ^5.0.0
+  progress_state_button: "^1.0.2"
 
 dev_dependencies:
   flutter_test:
