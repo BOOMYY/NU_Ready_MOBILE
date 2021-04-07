@@ -30,6 +30,7 @@ class _Safety_HomeState extends State<Safety_Home> with SingleTickerProviderStat
       body: CustomScrollView(
         slivers: <Widget>[
           SliverAppBar(
+            automaticallyImplyLeading: false,
             title: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[

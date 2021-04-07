@@ -27,6 +27,7 @@ class _Home_AnnouncementState extends State<Home_Announcement> {
           ),
         ),
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         backgroundColor: kPrimaryColor,
         title: Row(
           mainAxisAlignment: MainAxisAlignment.center,
