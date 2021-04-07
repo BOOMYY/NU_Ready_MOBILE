@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:nu_ready/view/home/widgets/home_announcement.dart';
 import 'package:nu_ready/view/home/widgets/home_drawer_header.dart';
+import 'package:nu_ready/view/report/widgets/report_home.dart';
 import 'package:nu_ready/view/sos/widgets/sos_home.dart';
 import 'home_drawer.dart';
 import 'package:nu_ready/style_widgets/style.dart';
@@ -15,8 +17,8 @@ class _HomePageState extends State<HomePage> {
   int _selectedIndex = 0;
 
   List<Widget> _screens =[
-    Practice(),
-    Practice_2(),
+    Home_Announcement(),
+    Report_Home(),
     Sos_Home(),
     Practice_4(),
     Safety_Home()
@@ -32,7 +34,7 @@ class _HomePageState extends State<HomePage> {
     _pageController.jumpToPage(selectedIndex);
   }
 
-  btnNav({Icon icon, Text title}){
+  btnNav({ImageIcon icon, Text title}){
     return BottomNavigationBarItem(
         icon: icon,
        title: title,
@@ -57,65 +59,77 @@ class _HomePageState extends State<HomePage> {
         backgroundColor: kPrimaryColor,
         type: BottomNavigationBarType.fixed,
         onTap: _onItemTapped,
-        iconSize: 25,
         items: [
 //          HOME
-          btnNav(icon: Icon(Icons.home,
+      BottomNavigationBarItem(
+        icon: Icon(Icons.home,
         color: _selectedIndex == 0
             ? kFont
             : Colors.white,
-          ), title: new Text("Home",
-          style: TextStyle(
-          fontSize: 13,
-        color: _selectedIndex == 0
-            ? kFont
-            : Colors.white,)
-          ),
-          ),
+          size: 20,
+        ),
+        title: new Text("Home",
+            style: TextStyle(
+              fontSize: 1.5 * SizeConfig.textMultiplier,
+              color: _selectedIndex == 0
+                  ? kFont
+                  : Colors.white,)
+        ),
+      ),
+
 //          REPORT
-          btnNav(icon: new Icon(Icons.report,
+          btnNav(icon: new ImageIcon(AssetImage("assets/icons/ic-report.png"),
             color: _selectedIndex == 1
                 ? kFont
-                : Colors.white,),
+                : Colors.white,
+            size: 20,
+          ),
            title: new Text("Report",
               style: TextStyle(
-                fontSize: 13,
+                fontSize: 1.5 * SizeConfig.textMultiplier,
                 color: _selectedIndex == 1
                     ? kFont
                     : Colors.white,)
           ),
           ),
 //          SOS
-          btnNav(icon: Icon(Icons.announcement_rounded,
+          btnNav(icon: new ImageIcon(AssetImage("assets/icons/sos.png"),
             color: _selectedIndex == 2
-            ? kFont
-                : Colors.white,),  title: new Text("SOS",
+                ? Colors.red
+                : Colors.white,
+            size: 50,
+          ),
+            title: new Text("",
               style: TextStyle(
-                fontSize: 13,
+                fontSize: 0,
                 color: _selectedIndex == 2
                     ? kFont
                     : Colors.white,)
           ),
           ),
 //          REQUEST HELP
-          btnNav(icon: Icon(Icons.help,
+          btnNav(icon: new ImageIcon(AssetImage("assets/icons/ic-request-help.png"),
             color: _selectedIndex == 3
                 ? kFont
-                : Colors.white,), title: new Text("Request Help",
+                : Colors.white,
+          ),
+            title: new Text("Request Help",
               style: TextStyle(
-                fontSize: 12,
+                fontSize: 1.5 * SizeConfig.textMultiplier,
                 color: _selectedIndex == 3
                     ? kFont
                     : Colors.white,)
           ),
           ),
 //          SAFETY GUIDES
-          btnNav(icon: Icon(Icons.fire_extinguisher,
+          btnNav(icon: new ImageIcon(AssetImage("assets/icons/ic-first-aid.png"),
             color: _selectedIndex == 4
                 ? kFont
-                : Colors.white,), title: new Text("Safety guides",
+                : Colors.white,
+          ),
+            title: new Text("Safety Guides",
               style: TextStyle(
-                fontSize: 11,
+                fontSize: 1.5 * SizeConfig.textMultiplier,
                 color: _selectedIndex == 4
                     ? kFont
                     : Colors.white,)

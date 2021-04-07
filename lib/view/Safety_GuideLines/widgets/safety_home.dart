@@ -27,61 +27,57 @@ class _Safety_HomeState extends State<Safety_Home> with SingleTickerProviderStat
   @override
   Widget build(BuildContext context) {
     return  Scaffold(
-      appBar: AppBar(
-        centerTitle: true,
-        backgroundColor: Color(0xff293394),
-        title: Row(
-          children: <Widget>[
-            const SizedBox(width: 75),
       body: CustomScrollView(
-          slivers: <Widget>[
-            SliverAppBar(
-              title: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
+        slivers: <Widget>[
+          SliverAppBar(
+            automaticallyImplyLeading: false,
+            title: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
 //             TODO DITO YUNG TITLE NA ICON AND TEXT
-                  Icon(Icons.emoji_emotions),
-                    const SizedBox(width: 5),
-                    Text("SAFETY GUIDES")
-          ],
-        ),
-              centerTitle: true,
-              floating: false,
-              primary: true,
-              pinned: true,
-              backgroundColor: appBar,
+                Image.asset("assets/icons/ic-title-safety-guides.png", height: 30,
+                ),
+                const SizedBox(width: 10),
+                Text("SAFETY GUIDES")
+              ],
             ),
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: Scaffold(
-                appBar: TabBar(
-                  labelColor: Colors.black54,
-                  indicatorColor: kPrimaryColor,
-                  indicatorWeight: 4.0,
-                  indicatorSize: TabBarIndicatorSize.tab,
-                  controller: _tabcontroller,
-                  tabs: <Widget>[
-                    Tab(
-                      text: 'First Aid',
-                    ),
-                    Tab(
-                      text: 'Evacuation Plan',
-                    ),
-                  ],
-                ),
-                body: TabBarView(
-                  controller: _tabcontroller,
-                  children: <Widget>[
-                    first_Aid_List(),
-                    evacutaion_plan(),
-                  ],
-                ),
+            centerTitle: true,
+            floating: false,
+            primary: true,
+            pinned: true,
+            backgroundColor: appBar,
+          ),
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: Scaffold(
+              appBar: TabBar(
+
+                unselectedLabelColor: Colors.grey,
+                labelColor: Colors.black,
+                indicatorColor: Colors.black,
+                indicatorWeight: 4.0,
+                indicatorSize: TabBarIndicatorSize.tab,
+                controller: _tabcontroller,
+                tabs: <Widget>[
+                  Tab(
+                    text: 'First Aid',
+                  ),
+                  Tab(
+                    text: 'Evacuation Plan',
+                  ),
+                ],
+              ),
+              body: TabBarView(
+                controller: _tabcontroller,
+                children: <Widget>[
+                  first_Aid_List(),
+                  evacutaion_plan(),
+                ],
               ),
             ),
-          ],
+          ),
+        ],
       ),
     );
   }
 }
-
-

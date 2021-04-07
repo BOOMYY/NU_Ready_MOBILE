@@ -9,31 +9,37 @@ class Home_Announcement extends StatefulWidget {
 class _Home_AnnouncementState extends State<Home_Announcement> {
   @override
   Widget build(BuildContext context) {
-    return Container(
-      //TODO TITLE HEADER ONLY
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.start,
-        children: <Widget> [
-          Container(
-            color: kPrimaryColor,
-            height: 55,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                Icon(Icons.emoji_emotions,
-                  color: Colors.white,
+    return Scaffold(
+        body: SingleChildScrollView(
+          child: Column(
+            children: <Widget>[
+              Card(
+                margin: EdgeInsets.symmetric(vertical: 10.0, horizontal: 20.0),
+                child: ListTile(
+                  title: Text(
+                      'SAMPLE LANG MUNA MGA BOSS'
+                  ),
+                  subtitle: Text("APRIL 4. 2021"),
+                  trailing: Icon(Icons.house),
                 ),
-                const SizedBox(width: 5),
-                Text("ANNOUNCEMENT",
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 20,
-                  ),),
-              ],
+              )
+            ],
+          ),
+        ),
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        backgroundColor: kPrimaryColor,
+        title: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Image.asset("assets/icons/ic-title-announcement.png",
+              height: 30,
             ),
-          )
-        ],
-      ),
+            const SizedBox(width: 10),
+            Text("ANNOUNCEMENTS"),
+          ],
+        ),
+      )
     );
   }
 }

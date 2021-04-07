@@ -16,20 +16,21 @@ class _Sos_HomeState extends State<Sos_Home> {
           mainAxisAlignment: MainAxisAlignment.start,
           children: <Widget> [
             Padding(
-              padding: const EdgeInsets.all(8.0),
+              padding: const EdgeInsets.all(10.0),
               child: Container(
                 color: gray,
-                height: 55,
+                height: 10 * SizeConfig.heightMultiplier,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
-                    const SizedBox(width: 5),
-                    Text("Press and Hold for 3 seconds to activate",
-                      style: TextStyle(
-                          color: Colors.black,
-                          fontSize: 20,
-                          fontWeight: FontWeight.w500,
-                      ),),
+                    Center(
+                      child: Text("Press and Hold for 3 seconds to activate",
+                        style: TextStyle(
+                            color: Colors.black,
+                            fontSize: 2.9 * SizeConfig.textMultiplier,
+                            fontWeight: FontWeight.w500,
+                        ),),
+                    ),
                   ],
                 ),
               ),
@@ -40,16 +41,17 @@ class _Sos_HomeState extends State<Sos_Home> {
                   debugPrint('SOS clicked!');
                 },
                 child:
-                  Image.asset("assets/icons/sos-button.png", height: 400,),
+                  Image.asset("assets/icons/sos-button.png",
+                    height: 39 * SizeConfig.heightMultiplier),
             ),
             //TODO CONTEXT: WILL APPEAR ONLY AFTER CLICKING SO DAPAT NA-KAHIDE MUNA
             Text("Looking for help!!!",
               style: TextStyle(
-                  fontSize: 45,
+                  fontSize: 6.5 * SizeConfig.textMultiplier,
                   fontWeight: FontWeight.bold,
               ),),
             //TODO LOCATION: WILL APPEAR ONLY AFTER CLICKING SO DAPAT NA-KAHIDE MUNA
-            SizedBox(height: 50),
+            SizedBox(height: 8 * SizeConfig.heightMultiplier),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -58,7 +60,7 @@ class _Sos_HomeState extends State<Sos_Home> {
                 ),
                 Text("Location here",
                   style: TextStyle(
-                    fontSize: 20,
+                    fontSize: 3.5 * SizeConfig.textMultiplier,
                   ),),
               ],
             ),
