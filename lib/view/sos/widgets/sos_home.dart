@@ -41,8 +41,11 @@ class _Sos_HomeState extends State<Sos_Home> {
                   debugPrint('SOS clicked!');
                 },
                 child:
-                  Image.asset("assets/icons/sos-button.png",
-                    height: 39 * SizeConfig.heightMultiplier),
+                  Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Image.asset("assets/icons/sos-button.png",
+                      height: 39 * SizeConfig.heightMultiplier),
+                  ),
             ),
             //TODO CONTEXT: WILL APPEAR ONLY AFTER CLICKING SO DAPAT NA-KAHIDE MUNA
             Text("Looking for help!!!",

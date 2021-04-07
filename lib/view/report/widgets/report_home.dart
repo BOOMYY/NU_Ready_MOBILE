@@ -129,7 +129,7 @@ class _Report_HomeState extends State<Report_Home> {
                   padding: const EdgeInsets.all(10.0),
                   child: new Text("Type of Report:",
                     style: TextStyle(
-                      fontSize: 2 * SizeConfig.textMultiplier,
+                      fontSize: 2.5 * SizeConfig.textMultiplier,
                       fontWeight: FontWeight.w500,
                     ),),
                 ),
