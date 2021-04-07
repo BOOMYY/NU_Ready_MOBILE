@@ -3,6 +3,7 @@ import 'package:nu_ready/view/home/widgets/home_announcement.dart';
 import 'package:nu_ready/view/home/widgets/home_drawer_header.dart';
 import 'package:nu_ready/view/report/widgets/report_home.dart';
 import 'package:nu_ready/view/sos/widgets/sos_home.dart';
+import 'package:nu_ready/view/request_help/widgets/request_help_home.dart';
 import 'home_drawer.dart';
 import 'package:nu_ready/style_widgets/style.dart';
 import 'package:nu_ready/view/Safety_GuideLines/safety.dart';
@@ -20,7 +21,7 @@ class _HomePageState extends State<HomePage> {
     Home_Announcement(),
     Report_Home(),
     Sos_Home(),
-    Practice_4(),
+    Request_Help_Home(),
     Safety_Home()
   ];
 
