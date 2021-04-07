@@ -40,9 +40,11 @@ class _Sos_HomeState extends State<Sos_Home> {
                 onPressed: (){
                   debugPrint('SOS clicked!');
                 },
-                child:
-                  Image.asset("assets/icons/sos-button.png",
-                    height: 39 * SizeConfig.heightMultiplier),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: 1 * SizeConfig.heightMultiplier),
+                  child: Image.asset("assets/icons/sos-button.png",
+                      fit: BoxFit.fill),
+                ),
             ),
             //TODO CONTEXT: WILL APPEAR ONLY AFTER CLICKING SO DAPAT NA-KAHIDE MUNA
             Text("Looking for help!!!",
@@ -51,21 +53,26 @@ class _Sos_HomeState extends State<Sos_Home> {
                   fontWeight: FontWeight.bold,
               ),),
             //TODO LOCATION: WILL APPEAR ONLY AFTER CLICKING SO DAPAT NA-KAHIDE MUNA
-            SizedBox(height: 8 * SizeConfig.heightMultiplier),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.location_on,
-                  color: Colors.red,
+            Container(
+              alignment: Alignment.bottomCenter,
+              child: Container(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.location_on,
+                      color: Colors.red,
+                    ),
+                    Text("Location here",
+                      style: TextStyle(
+                        fontSize: 3.5 * SizeConfig.textMultiplier,
+                      ),),
+                  ],
                 ),
-                Text("Location here",
-                  style: TextStyle(
-                    fontSize: 3.5 * SizeConfig.textMultiplier,
-                  ),),
-              ],
+              ),
             ),
           ],
         ),
+
       ),
     );
   }
