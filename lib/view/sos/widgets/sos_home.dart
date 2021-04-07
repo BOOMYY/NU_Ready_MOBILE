@@ -23,13 +23,14 @@ class _Sos_HomeState extends State<Sos_Home> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
-                    SizedBox(width: 1.5 * SizeConfig.widthMultiplier),
-                    Text("Press and Hold for 3 seconds to activate",
-                      style: TextStyle(
-                          color: Colors.black,
-                          fontSize: 2.8 * SizeConfig.textMultiplier,
-                          fontWeight: FontWeight.w500,
-                      ),),
+                    Center(
+                      child: Text("Press and Hold for 3 seconds to activate",
+                        style: TextStyle(
+                            color: Colors.black,
+                            fontSize: 2.9 * SizeConfig.textMultiplier,
+                            fontWeight: FontWeight.w500,
+                        ),),
+                    ),
                   ],
                 ),
               ),
@@ -40,12 +41,13 @@ class _Sos_HomeState extends State<Sos_Home> {
                   debugPrint('SOS clicked!');
                 },
                 child:
-                  Image.asset("assets/icons/sos-button.png", height: 82 * SizeConfig.imageSizeMultiplier,),
+                  Image.asset("assets/icons/sos-button.png",
+                    height: 39 * SizeConfig.heightMultiplier),
             ),
             //TODO CONTEXT: WILL APPEAR ONLY AFTER CLICKING SO DAPAT NA-KAHIDE MUNA
             Text("Looking for help!!!",
               style: TextStyle(
-                  fontSize: 5 * SizeConfig.textMultiplier,
+                  fontSize: 6.5 * SizeConfig.textMultiplier,
                   fontWeight: FontWeight.bold,
               ),),
             //TODO LOCATION: WILL APPEAR ONLY AFTER CLICKING SO DAPAT NA-KAHIDE MUNA
@@ -58,7 +60,7 @@ class _Sos_HomeState extends State<Sos_Home> {
                 ),
                 Text("Location here",
                   style: TextStyle(
-                    fontSize: 3 * SizeConfig.textMultiplier,
+                    fontSize: 3.5 * SizeConfig.textMultiplier,
                   ),),
               ],
             ),
