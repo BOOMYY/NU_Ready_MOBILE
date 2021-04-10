@@ -1,4 +1,4 @@
-Currently still in development. See the todo's https://github.com/Chupols0920/NU_Ready/projects/1
+Currently still in development. See the todo's [hey](https://github.com/Chupols0920/NU_Ready/projects/1)
 
 
 sd# nu_ready
