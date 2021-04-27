@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:nu_ready/view/view.dart';
 //import 'package:nu_ready/view/signup_screen/signup.dart';
 import 'package:nu_ready/style_widgets/style.dart';
+import 'package:nu_ready/view/login_screen/login.dart';
 void main() {
   runApp(MyApp());
 }
@@ -17,7 +18,7 @@ class MyApp extends StatelessWidget {
             SizeConfig().init(constraints, orientation);
             return MaterialApp(
               debugShowCheckedModeBanner: false,
-              home: HomePage(),
+              home: loginPage(),
             );
           },
         );

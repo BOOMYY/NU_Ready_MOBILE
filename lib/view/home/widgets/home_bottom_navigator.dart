@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:nu_ready/view/home/widgets/home_announcement.dart';
-import 'package:nu_ready/view/home/widgets/home_drawer_header.dart';
 import 'package:nu_ready/view/report/widgets/report_home.dart';
 import 'package:nu_ready/view/sos/widgets/sos_home.dart';
 import 'package:nu_ready/view/request_help/widgets/request_help_home.dart';
@@ -141,11 +140,12 @@ class _HomePageState extends State<HomePage> {
         appBar: AppBar(
           centerTitle: true,
           elevation: 0,
-          backgroundColor: Colors.blueAccent,
+          backgroundColor: kPrimaryColor,
           title:
           Text("NU-Ready",
             style: TextStyle(
               color: kFont,
+              fontSize: 28,
             ),),
         ),
         drawer: HomeDrawer(),
