@@ -22,7 +22,7 @@ class evacutaion_plan extends StatelessWidget {
                 ),
                 trailing: Icon(CupertinoIcons.arrow_right,
                     color: kPrimaryColor,
-                  size: 10.9 * SizeConfig.heightMultiplier,
+                  size: 8.9 * SizeConfig.heightMultiplier,
                 ),
               )
                 // TODO FUNCTION na mag-appear yung modal
@@ -41,7 +41,7 @@ class evacutaion_plan extends StatelessWidget {
                 ),
                 trailing: Icon(CupertinoIcons.arrow_right,
                   color: kPrimaryColor,
-                  size: 10.9 * SizeConfig.heightMultiplier,
+                  size: 8.9 * SizeConfig.heightMultiplier,
                 ),
                 //          TODO FUNCTION na mag-appear yung modal
 //                onTap: ,
@@ -60,7 +60,7 @@ class evacutaion_plan extends StatelessWidget {
                 ),
                 trailing: Icon(CupertinoIcons.arrow_right,
                   color: kPrimaryColor,
-                  size: 10.9 * SizeConfig.heightMultiplier,
+                  size: 8.9 * SizeConfig.heightMultiplier,
                 ),
 //          TODO FUNCTION na mag-appear yung modal
 //                onTap: ,
