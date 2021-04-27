@@ -165,8 +165,9 @@ class _Report_HomeState extends State<Report_Home> {
                         endIndent: 5,
                       ),
                       Padding(
-                        padding: const EdgeInsets.all(8.0),
+                        padding: const EdgeInsets.all(16.0),
                         child: FormBuilderTextField(
+
                           name: 'report_details',
                           decoration: InputDecoration(
                             labelText:

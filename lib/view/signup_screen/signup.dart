@@ -24,7 +24,6 @@ class _SignupPageState extends State<SignupPage> {
           centerTitle: true,
       ),
       body: Container(
-
         child: ListView(
           children: <Widget>[
             Theme(

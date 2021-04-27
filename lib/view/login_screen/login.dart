@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:nu_ready/style_widgets/style.dart';
+import 'package:nu_ready/view/home/home_view.dart';
+import 'package:nu_ready/view/signup_screen/signup.dart';
 
 class loginPage extends StatefulWidget {
   @override
@@ -12,13 +14,11 @@ class _loginPageState extends State<loginPage> {
 
   bool _obscureText = true;
 
-  void _toggle() {
-    setState(() {
-      _obscureText = !_obscureText;
-    });
-  }
-
-
+//  void _toggle() {
+//    setState(() {
+//      _obscureText = !_obscureText;
+//    });
+//  }
 
   @override
   Widget build(BuildContext context) {
@@ -36,56 +36,95 @@ class _loginPageState extends State<loginPage> {
             backgroundColor: Colors.white,
 //    TODO:  pwede pa maglagay ng any button or any design if kailangan hehehez
           ),
-          body: SingleChildScrollView(
-            child: Container(
-              height: height_var,
-              width:double.infinity,
-              margin: EdgeInsets.only(left: 10, right: 10),
-              padding: EdgeInsets.symmetric(vertical: 40),
-              child: Column(
-                children: <Widget>[
-                  Column(
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: <Widget>[
+          body: Container(
+            height: height_var,
+            width:double.infinity,
+            margin: EdgeInsets.only(left: 10, right: 10),
+            padding: EdgeInsets.symmetric(vertical: 40),
+            child: Column(
+              children: <Widget>[
+                Column(
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: <Widget>[
 //        TODO: LOGO NG APP NATEN DITO SIYA SA CONTAINER
-                          Container(
-                            height: MediaQuery.of(context).size.height / 5,
-                            child: Center(
-                              child: Container(
+                        Container(
+                          height: MediaQuery.of(context).size.height / 5,
+                          child: Center(
+                            child: Container(
 //                                TODO: EXAMPLE LANG YUNG LOGO DITO GALING SA NETWORK
-                                child: Image.network("https://thumbs.dreamstime.com/b/lamp-ambulance-emergency-logo-designs-inspiration-isolated-white-background-130414393.jpg"),
-                                height: 500,
-                                width: 500,
-                              ),
+                              child: Image.asset("assets/icons/mainLogo.png"),
+                              height: 500,
+                              width: 500,
                             ),
                           ),
-                          SizedBox(
-                            height: height_var/30,
+                        ),
+                        SizedBox(
+                          height: height_var/30,
+                        ),
+                        Container(
+                          child: Text('NU-Ready',
+                          style: TextStyle(
+                            fontSize: 30,
+                            fontWeight: FontWeight.bold,
                           ),
-                          Container(
-                            child: Text('NU-Ready',
-                            style: TextStyle(
-                              fontSize: 30,
-                              fontWeight: FontWeight.bold,
-                            ),
-                            )
-                          ),
-                          Center(
-                            child: Form(
-                              child: Column(
-                                children: <Widget>[
-                                  SizedBox(
-                                    height: height_var/30,
+                          )
+                        ),
+                        Center(
+                          child: Form(
+                            child: Column(
+                              children: <Widget>[
+                                SizedBox(
+                                  height: height_var/20,
+                                ),
+                                Container(
+                                  width: width_var/1.2,
+                                  child: TextFormField(
+                                    decoration: InputDecoration(
+                                      labelText: 'Email',
+                                      filled: true,
+                                      prefixIcon: new Icon(Icons.person,color: Colors.black,),
+                                      labelStyle: TextStyle(
+                                          color: myFocusNode.hasFocus
+                                              ? Colors.blue
+                                              : Colors.black),
+                                      contentPadding: EdgeInsets.symmetric(
+                                          vertical: 0, horizontal: 10),
+                                      enabledBorder: OutlineInputBorder(
+                                          borderRadius:
+                                          BorderRadius.circular(10),
+                                          borderSide: BorderSide(
+                                              color: Colors.grey[400])),
+                                      border: OutlineInputBorder(
+                                          borderRadius:
+                                          BorderRadius.circular(10),
+                                          borderSide: BorderSide(
+                                              color: Colors.grey[400])),
+                                    ),
+                                    keyboardType: TextInputType.emailAddress,
+                                    onChanged: (val) {
+                                      setState(() {
+                                      });
+                                    },
+                                    validator: (value) {
+                                      if (value.isEmpty) {
+                                        return 'Incorrect Email';
+                                      }
+                                      return null;
+                                      }
                                   ),
-                                  Container(
-                                    width: width_var/1.2,
-                                    child: TextFormField(
-                                      decoration: InputDecoration(
-                                        labelText: 'Email',
+                                ),
+                              SizedBox(
+                              height: width_var/15,
+                            ),
+                                Container(
+                                  width: width_var/1.2,
+                                  child: TextFormField(
+                                    decoration: InputDecoration(
+                                        labelText: 'Password',
                                         filled: true,
-                                        prefixIcon: new Icon(Icons.person,color: Colors.black,),
+                                        prefixIcon: new Icon(Icons.lock, color: Colors.black,),
                                         labelStyle: TextStyle(
                                             color: myFocusNode.hasFocus
                                                 ? Colors.blue
@@ -102,46 +141,6 @@ class _loginPageState extends State<loginPage> {
                                             BorderRadius.circular(10),
                                             borderSide: BorderSide(
                                                 color: Colors.grey[400])),
-                                      ),
-                                      keyboardType: TextInputType.emailAddress,
-                                      onChanged: (val) {
-                                        setState(() {
-                                        });
-                                      },
-                                      validator: (value) {
-                                        if (value.isEmpty) {
-                                          return 'Incorrect Email';
-                                        }
-                                        return null;
-                                        }
-                                    ),
-                                  ),
-                                SizedBox(
-                                height: width_var/15,
-                              ),
-                                  Container(
-                                    width: width_var/1.2,
-                                    child: TextFormField(
-                                      decoration: InputDecoration(
-                                          labelText: 'Password',
-                                          filled: true,
-                                          prefixIcon: new Icon(Icons.lock, color: Colors.black,),
-                                          labelStyle: TextStyle(
-                                              color: myFocusNode.hasFocus
-                                                  ? Colors.blue
-                                                  : Colors.black),
-                                          contentPadding: EdgeInsets.symmetric(
-                                              vertical: 0, horizontal: 10),
-                                          enabledBorder: OutlineInputBorder(
-                                              borderRadius:
-                                              BorderRadius.circular(10),
-                                              borderSide: BorderSide(
-                                                  color: Colors.grey[400])),
-                                          border: OutlineInputBorder(
-                                              borderRadius:
-                                              BorderRadius.circular(10),
-                                              borderSide: BorderSide(
-                                                  color: Colors.grey[400])),
 //                                            suffixIcon: InkWell(
 //                                              onTap: _toggle,
 //                                              child: Icon(
@@ -150,90 +149,97 @@ class _loginPageState extends State<loginPage> {
 //                                                    .visibility_off, color: Colors.black54,
 //                                              ),
 //                                            )
-                                      ),
-                                      obscureText: _obscureText,
-                                      controller: _passwordController,
-                                      onChanged: (val) {
-                                        setState(() {
+                                    ),
+                                    obscureText: _obscureText,
+                                    controller: _passwordController,
+                                    onChanged: (val) {
+                                      setState(() {
 //                                            data.password = val;
-                                        });
-                                      },
-                                      validator: (value) {
-                                        if (value.isEmpty) {
-                                          return 'Incorrect Password';
-                                        }
-                                        return null;
-                                      },
+                                      });
+                                    },
+                                    validator: (value) {
+                                      if (value.isEmpty) {
+                                        return 'Incorrect Password';
+                                      }
+                                      return null;
+                                    },
+                                  ),
+                                ),
+                                SizedBox(
+                                  height: height_var/30,
+                                ),
+                                Padding(
+                                  padding: EdgeInsets.symmetric(horizontal: 10),
+                                  child: Container(
+                                    padding: EdgeInsets.only(top: 3, left: 3),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(10),
                                     ),
-                                  ),
-                                  SizedBox(
-                                    height: height_var/30,
-                                  ),
-                                  Padding(
-                                    padding: EdgeInsets.symmetric(horizontal: 10),
-                                    child: Container(
-                                      padding: EdgeInsets.only(top: 3, left: 3),
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(10),
-                                      ),
-                                      child: MaterialButton(
-                                        minWidth: width_var/1.2,
-                                        height: height_var/13,
-                                        onPressed: (){
+                                    child: MaterialButton(
+                                      minWidth: width_var/1.2,
+                                      height: height_var/13,
+                                      onPressed: (){
+                                        Navigator.push(
+                                            context,
+                                            new MaterialPageRoute(
+                                                builder: (context) => new HomePage()));
 //                TODO: Dito lalagay yung code hahaha
-                                        },
-                                        color: appBar,
-                                        elevation: 0,
-                                        shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(10)
-                                        ),
-                                        child: Text(
-                                          'Login',
-                                          style: TextStyle(
-                                            fontWeight: FontWeight.w600,
-                                            fontSize: 18,
-                                            color: Colors.white,
-                                          ),
+                                      },
+                                      color: appBar,
+                                      elevation: 0,
+                                      shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(10)
+                                      ),
+                                      child: Text(
+                                        'Login',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 18,
+                                          color: Colors.white,
                                         ),
                                       ),
                                     ),
                                   ),
-                                  Padding(
-                                    padding: const EdgeInsets.all(16.0),
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: <Widget>[
-                                        Text(
-                                          "Don't have an account?",
-                                      style: TextStyle(
-                                        color: Color(0xFF8A8A8A),
-                                        fontSize: 14,
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.all(16.0),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: <Widget>[
+                                      Text(
+                                        "Don't have an account?",
+                                    style: TextStyle(
+                                      color: Color(0xFF8A8A8A),
+                                      fontSize: 14,
+                                    ),
                                       ),
-                                        ),
-                                    InkWell(
-                                      onTap: () {
+                                  InkWell(
+                                    onTap: () {
+                                      Navigator.push(
+                                          context,
+                                          new MaterialPageRoute(
+                                              builder: (context) => new SignupPage()));
 //                                    TODO: CODE ULET
-                                      },
-                                      child: Text(" Sign up here.",
-                                          style: TextStyle(
-                                            fontWeight: FontWeight.w600,
-                                            color: Color(0xFF2353FF),
-                                            fontSize: 14,
-                                          )),
-                                    ),
-                                      ],
-                                    ),
-                                  )
-                                ],
-                              ),
+                                    },
+                                    child: Text(" Sign up here.",
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                          color: Color(0xFF2353FF),
+                                          fontSize: 14,
+                                        )),
+                                  ),
+                                    ],
+                                  ),
+                                )
+                              ],
                             ),
-                          )
-                        ],
-                      )
-                    ],
-                  )
-                ],
-              ),
+                          ),
+                        )
+                      ],
+                    )
+                  ],
+                )
+              ],
             ),
           ),
         ),
