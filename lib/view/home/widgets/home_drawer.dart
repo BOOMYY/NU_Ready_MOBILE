@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:nu_ready/view/home/home_view.dart';
-
+import 'package:nu_ready/view/Chats_UI/mainChatUI.dart';
 
 class HomeDrawer extends StatelessWidget {
 
@@ -60,6 +60,10 @@ class HomeDrawer extends StatelessWidget {
                   ),
                 ),
                 new ListTile(
+                  onTap: () {
+                    Navigator.push(
+                      context,MaterialPageRoute(builder: (context) => MainChatUI()));
+                  },
                   leading: new ImageIcon(AssetImage("assets/icons/ic-inbox-title.png")),
                   title: new Text("Inbox",
 //            style: ,)
@@ -78,12 +82,14 @@ class HomeDrawer extends StatelessWidget {
                       child: Column(
                         children: <Widget>[
                           new ListTile(
+
                             leading: const Icon(CupertinoIcons.square_arrow_left,
                               color: Colors.red,),
                             title: new Text('Log out',
                               style: TextStyle(
                                 color: Colors.red,
                               ),
+
                             ),
                           )
                         ],
