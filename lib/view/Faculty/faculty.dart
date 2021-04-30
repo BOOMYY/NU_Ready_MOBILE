@@ -1,0 +1,1 @@
+export 'package:nu_ready/view/Faculty/widgets/home_faculty.dart';
