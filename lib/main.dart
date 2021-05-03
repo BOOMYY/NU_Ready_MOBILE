@@ -3,6 +3,7 @@ import 'package:nu_ready/view/view.dart';
 import 'package:nu_ready/style_widgets/style.dart';
 import 'package:nu_ready/view/login_screen/login.dart';
 import 'package:nu_ready/view/Faculty/faculty.dart';
+import 'package:nu_ready/view/SafetyOfficer/officerHome.dart';
 void main() {
   runApp(MyApp());
 }
@@ -18,7 +19,7 @@ class MyApp extends StatelessWidget {
             SizeConfig().init(constraints, orientation);
             return MaterialApp(
               debugShowCheckedModeBanner: false,
-              home: homeFaculty(),
+              home: officerHome(),
             );
           },
         );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nu_ready/style_widgets/style.dart';
+import 'package:nu_ready/view/home/widgets/announcement.dart';
 
 class Home_Announcement extends StatefulWidget {
   @override
@@ -10,22 +11,7 @@ class _Home_AnnouncementState extends State<Home_Announcement> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        body: SingleChildScrollView(
-          child: Column(
-            children: <Widget>[
-              Card(
-                margin: EdgeInsets.symmetric(vertical: 10.0, horizontal: 20.0),
-                child: ListTile(
-                  title: Text(
-                      'SAMPLE LANG MUNA MGA BOSS'
-                  ),
-                  subtitle: Text("APRIL 4. 2021"),
-                  trailing: Icon(Icons.house),
-                ),
-              )
-            ],
-          ),
-        ),
+        body: announcementPage(),
       appBar: AppBar(
         automaticallyImplyLeading: false,
         backgroundColor: kPrimaryColor,
