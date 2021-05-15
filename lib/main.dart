@@ -5,6 +5,7 @@ import 'package:nu_ready/view/login_screen/login.dart';
 import 'package:nu_ready/view/Faculty/faculty.dart';
 import 'package:nu_ready/view/SafetyOfficer/officerHome.dart';
 import 'package:nu_ready/view/Modal/studentStatus.dart';
+import 'package:nu_ready/view/signup_screen/signup.dart';
 void main() {
   runApp(MyApp());
 }
@@ -20,7 +21,7 @@ class MyApp extends StatelessWidget {
             SizeConfig().init(constraints, orientation);
             return MaterialApp(
               debugShowCheckedModeBanner: false,
-              home: safeUnsafe(),
+              home: loginPage(),
             );
           },
         );

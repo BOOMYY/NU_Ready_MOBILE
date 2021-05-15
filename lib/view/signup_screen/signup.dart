@@ -1,7 +1,11 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:nu_ready/style_widgets/animation/colors.dart';
+import 'package:nu_ready/view/login_screen/login.dart';
 import 'shared/constants.dart';
+import './student.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 
 class SignupPage extends StatefulWidget {
   @override
@@ -9,8 +13,32 @@ class SignupPage extends StatefulWidget {
 }
 
 class _SignupPageState extends State<SignupPage> {
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   int _currentStep = 0;
   String _contButton = 'Continue';
+  Student student = Student('','',null,'','','','','',null);
+
+  Future save() async{
+    Map data ={
+      "fname":student.fname,
+      "lname":student.lname,
+      "contact":student.contact,
+      "studentNo":student.studentNo,
+      "section":student.section,
+      "adviser":student.adviser,
+      "email":student.email,
+      "password":student.password,
+      "pwd":true
+
+    };
+    String body = json.encode(data);
+    http.Response response = await http.post('http://192.168.254.198:3000/users/signup',headers:{
+      'Content-Type':'application/json; charset=utf-8'
+    },
+      body:body,
+    );
+    print(response.body);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -37,44 +65,52 @@ class _SignupPageState extends State<SignupPage> {
 
               child: Container(
                 margin: const EdgeInsets.only(right: 50.0),
-                child: Stepper(
-                  steps: _signupSteps(),
-                  currentStep: this._currentStep,
-                  onStepTapped: (step){
-                    setState(() {
-                      this._currentStep = step;
-                      if(this._currentStep<3){
-                        _contButton = 'Continue';
-                      }else{_contButton = 'Finish';}
-                    });
-                  },
-                  onStepContinue: (){
-                    setState(() {
-                      if(this._currentStep==2){
-                        _contButton = 'Finish';
-                        this._currentStep = this._currentStep+1;
-                      }else if(this._currentStep < this._signupSteps().length -1){
-                        _contButton = 'Continue';
-                        this._currentStep = this._currentStep+1;
-                        print(this._currentStep);
-                      }else{}
-
-                    });
-                  },
-                  controlsBuilder: (BuildContext context, {VoidCallback onStepContinue, VoidCallback onStepCancel}) {
-                    return Row(
-                      children: <Widget>[
-                        RaisedButton(
-                            color: Colors.yellow,
-                            onPressed: onStepContinue,
-                            child: Text(_contButton),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: new BorderRadius.circular(15.0),
-                            )
-                        ),
-                      ],
-                    );
-                  },
+                child: Form(
+                  key: _formKey,
+                  child: Stepper(
+                    steps: _signupSteps(),
+                    currentStep: this._currentStep,
+                    onStepTapped: (step){
+                      setState(() {
+                        this._currentStep = step;
+                        if(this._currentStep<3){
+                          _contButton = 'Continue';
+                        }else{_contButton = 'Finish';}
+                      });
+                    },
+                    onStepContinue: (){
+                      setState(() {
+                        if(this._currentStep==2){
+                          _contButton = 'Finish';
+                          this._currentStep = this._currentStep+1;
+                        }else if(this._currentStep < this._signupSteps().length -1){
+                          _contButton = 'Continue';
+                          this._currentStep = this._currentStep+1;
+                          print(this._currentStep);
+                        }else{
+                          save();
+                        }
+                      });
+                    },
+                    controlsBuilder: (BuildContext context, {VoidCallback onStepContinue, VoidCallback onStepCancel}) {
+                      return Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: RaisedButton(
+                                color: Colors.yellow,
+                                onPressed: () {
+                                  if(_formKey.currentState.validate())
+                                  onStepContinue();},
+                                child: Text(_contButton),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: new BorderRadius.circular(15.0),
+                                )
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
                 ),
               ),
             ),
@@ -92,8 +128,9 @@ class _SignupPageState extends State<SignupPage> {
                     new TextSpan(
                         text: " Sign in",
                         style: TextStyle(color: Colors.blue),
-                      recognizer: new TapGestureRecognizer()..onTap = () => print('Redirect to Log in Page'),
-                    ),
+                      recognizer: new TapGestureRecognizer()..onTap = (){
+                         Navigator.push(context, new MaterialPageRoute(builder: (context) => loginPage())) ;
+                      }),
                   ]),
                 ),
               ],
@@ -113,15 +150,29 @@ class _SignupPageState extends State<SignupPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text('First name',style: textStyle),
-            TextFormField(decoration: textInputDecoration),
+            TextFormField(
+                onChanged: (value){
+                  student.fname = value;
+                  },
+                decoration: textInputDecoration),
             Text('Last name',style: textStyle),
-            TextFormField(decoration: textInputDecoration),
+            TextFormField(
+                onChanged: (value){
+                  student.lname = value;
+                },
+                decoration: textInputDecoration),
             Text('Contact Nos.',style: textStyle),
-            TextFormField(decoration: textInputDecoration),
-            Padding(padding: EdgeInsets.only(bottom: 10.0))
+            TextFormField(
+                onChanged: (value){
+                  student.contact = int.parse(value);
+                },
+                decoration: textInputDecoration),
+            Padding(padding: EdgeInsets.only(bottom: 10.0)),
           ],
         ),
         isActive: _currentStep >= 0,
+
+
       ),
       Step(
         title: Text('School',style: textStyle),
@@ -130,11 +181,23 @@ class _SignupPageState extends State<SignupPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text('Student no.',style: textStyle),
-            TextFormField(decoration: textInputDecoration),
+            TextFormField(
+                onChanged: (value){
+                  student.studentNo = value;
+                },
+                decoration: textInputDecoration),
             Text('Section',style: textStyle),
-            TextFormField(decoration: textInputDecoration),
+            TextFormField(
+                onChanged: (value){
+                  student.section = value;
+                },
+                decoration: textInputDecoration),
             Text('Faculty Adviser',style: textStyle),
-            TextFormField(decoration: textInputDecoration),
+            TextFormField(
+                onChanged: (value){
+                  student.adviser = value;
+                },
+                decoration: textInputDecoration),
             Padding(padding: EdgeInsets.only(bottom: 10.0))
           ],
         ),
@@ -147,9 +210,17 @@ class _SignupPageState extends State<SignupPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text('Email',style: textStyle),
-            TextFormField(decoration: textInputDecoration),
+            TextFormField(
+                onChanged: (value){
+                  student.email = value;
+                },
+                decoration: textInputDecoration),
             Text('Password',style: textStyle),
-            TextFormField(decoration: textInputDecoration),
+            TextFormField(
+                onChanged: (value){
+                  student.password = value;
+                },
+                decoration: textInputDecoration),
             Text('Comfirm Password',style: textStyle),
             TextFormField(decoration: textInputDecoration),
             Padding(padding: EdgeInsets.only(bottom: 10.0))
