@@ -5,6 +5,9 @@ import 'package:nu_ready/style_widgets/style.dart';
 import 'package:nu_ready/view/home/home_view.dart';
 import 'package:nu_ready/view/signup_screen/signup.dart';
 import 'package:nu_ready/view/signup_screen/student.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+
 
 class loginPage extends StatefulWidget {
   @override
@@ -17,26 +20,47 @@ class _loginPageState extends State<loginPage> {
 
   bool _obscureText = true;
 
-  Student student = Student('','',null,'','','','','',null);
+  Student student = Student();
+
+
 
   Future save() async{
+
     Map data ={
       "email":student.email,
       "password":student.password,
     };
+
+
     String body = json.encode(data);
-    http.Response response = await http.post('http://192.168.254.198:3000/users/signin',headers:{
+    http.Response response = await http.post('http://192.168.254.198:4000/users/signin',headers:{
       'Content-Type':'application/json; charset=utf-8'
     },
       body:body,
     );
-    print(response.body);
+    print(json.decode(response.body));
+    StudentFetch studentFetch = StudentFetch.fromJson(json.decode(response.body));
+    print(studentFetch.id);
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    prefs.setString('id', studentFetch.id);
+    prefs.setString('name', "${studentFetch.fname} ${studentFetch.lname}");
+    prefs.setString('studentNo', studentFetch.studentNo);
+
     if(response.body != 'null')
     Navigator.push(context, new MaterialPageRoute(builder: (context) =>  HomePage()));
 
   }
 
 
+  void successfulToast() {
+    Fluttertoast.showToast(
+        msg: "Sign UP Successfully",
+        toastLength: Toast.LENGTH_SHORT,
+        gravity: ToastGravity.BOTTOM,
+        backgroundColor: Colors.green,
+        textColor: Colors.white,
+        fontSize: 16.0);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -193,6 +217,7 @@ class _loginPageState extends State<loginPage> {
                                         height: height_var/13,
                                         onPressed: (){
                                           save();
+
 //                TODO: Dito lalagay yung code hahaha
                                         },
                                         color: appBar,

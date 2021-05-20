@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:nu_ready/style_widgets/style.dart';
 import 'package:nu_ready/view/home/widgets/announcement.dart';
 import 'package:nu_ready/view/home/widgets/home_drawer.dart';
-import 'package:nu_ready/view/SafetyOfficer/postAnnoucement.dart';
+import 'package:nu_ready/view/SafetyOfficer/postAnnouncement.dart';
 
 class officerHome extends StatefulWidget {
   @override

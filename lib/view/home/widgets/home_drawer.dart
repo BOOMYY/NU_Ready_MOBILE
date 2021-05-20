@@ -2,13 +2,43 @@ import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:nu_ready/view/login_screen/login.dart';
 import 'package:nu_ready/view/Chats_UI/mainChatUI.dart';
+import 'package:nu_ready/view/signup_screen/student.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:http/http.dart' as http;
 
-class HomeDrawer extends StatelessWidget {
+class HomeDrawer extends StatefulWidget {
 
 //TODO function para sa picture, name, faculty no. and dagdag ng student list na list tile.
 
+
+  @override
+  _HomeDrawerState createState() => _HomeDrawerState();
+}
+
+class _HomeDrawerState extends State<HomeDrawer> {
+  String id;
+  String name = "Steeeeeve";
+  String studentNo = "xxx";
+
+  @override
+  void initState() {
+    super.initState();
+    getUserID();
+  }
+
+    Future<Null> getUserID()async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      id =prefs.getString("id");
+      name = prefs.getString("name");
+      studentNo = prefs.getString("studentNo");
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+//    StudentFetch user = _users[0];
+//    print(user);
     return Drawer(
       // column holds all the widgets in the drawer
       child: Column(
@@ -44,12 +74,12 @@ class HomeDrawer extends StatelessWidget {
                           children: <Widget>[
                             const SizedBox(height: 50),
 //                    TODO DITO YUNG NAME
-                            Text('Steve Rogers',
+                            Text(name,
 //                    style: ,
                             ),
                             const SizedBox(height: 4),
 //                    TODO DITO NAMAN STUDENT NUMBER
-                            Text('2018-123456',
+                            Text(studentNo,
 ////                    style: ,
                             ),
                           ],
@@ -89,6 +119,11 @@ class HomeDrawer extends StatelessWidget {
                               ),
                             ),
                             onTap: () async{
+                              SharedPreferences prefs = await SharedPreferences.getInstance();
+                              prefs.clear();
+                              print("EXIIIIIIIIIIIIT: ${prefs.getString("id")}");
+                              print("EXIIIIIIIIIIIIT name: ${prefs.getString("name")}");
+                              print("EXIIIIIIIIIIIIT student num: ${prefs.getString("studentNo")}");
                               Navigator.push(
                                   context,
                                   new MaterialPageRoute(

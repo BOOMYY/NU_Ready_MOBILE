@@ -15,6 +15,11 @@ class _Report_HomeState extends State<Report_Home> {
 
   ButtonState stateOnlyText = ButtonState.idle;
   ButtonState stateTextWithIcon = ButtonState.idle;
+  String reportName="";
+  String _currentReport ="EARTHQUAKE";
+  String _possibleReport ="EARTHQUAKE";
+  String message;
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
   Widget buildCustomButton() {
     var progressTextButton = ProgressButton(
@@ -117,6 +122,69 @@ class _Report_HomeState extends State<Report_Home> {
     });
   }
 
+
+  Widget _buildReportType(){
+    return DropdownButtonFormField(
+      value: _currentReport,
+      onChanged: (String newValue){
+        setState(() {
+          _currentReport = newValue;
+        });
+      },
+      onSaved: (String value){
+        _currentReport = value;
+      },
+      items: <String>['EARTHQUAKE', 'FIRE', 'BOMB THREAT', 'SUSPICIOUS PERSON']
+          .map<DropdownMenuItem<String>>((String value) {
+        return DropdownMenuItem<String>(
+          value: value,
+          child: Text(value),
+        );
+      }).toList(),
+    );
+  }
+
+
+  Widget _buildPossibleReport(){
+    return DropdownButtonFormField(
+      value: _possibleReport,
+      onChanged: (String newValue){
+        _possibleReport = newValue;
+      },
+      onSaved: (String newValue){
+        _possibleReport = newValue;
+      },
+      items: <String>['EARTHQUAKE', 'FIRE', 'BOMB THREAT', 'SUSPICIOUS PERSON']
+          .map<DropdownMenuItem<String>>((String value) {
+        return DropdownMenuItem<String>(
+          value: value,
+          child: Text(value),
+        );
+      }).toList(),
+    );
+  }
+  Widget _buildMessage(){
+    return  TextFormField(
+      decoration: InputDecoration(
+        contentPadding: new EdgeInsets.symmetric(vertical:0 ,horizontal: 10.0),
+        hintText: "Enter a message",
+        fillColor: Colors.white30,
+        filled: true,
+      ),
+      maxLines: 10,
+      minLines: 5,
+      validator: (String value){
+        if(value.isEmpty){
+          return 'PLEASE ENTER SOMETHING';
+        }
+      },onSaved: (String value){
+      message = value;
+    },onChanged: (String value){
+//      announcement.message = value;
+    },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     // TODO: implement build
@@ -129,56 +197,27 @@ class _Report_HomeState extends State<Report_Home> {
                   padding: const EdgeInsets.all(10.0),
                   child: new Text("Type of Report:",
                     style: TextStyle(
-                      fontSize: 2.5 * SizeConfig.textMultiplier,
+                      fontSize: 18 ,
                       fontWeight: FontWeight.w500,
                     ),),
                 ),
               ),
-              FormBuilder(
+              Form(
+                key: _formKey,
                   child: Column(
                     children: <Widget> [
                       Padding(
                         padding: const EdgeInsets.all(8.0),
-                        child: FormBuilderDropdown(
-                          name: 'report_type',
-                          allowClear: true,
-                          hint: Text('Select Report'),
-                          validator: FormBuilderValidators.compose(
-                              [FormBuilderValidators.required(context)]),
-                        ),
+                        child: _buildReportType(),
                       ),
                       Padding(
                         padding: const EdgeInsets.all(8.0),
-                        child: FormBuilderDropdown(
-                          name: 'report_kind',
-                          allowClear: true,
-                          hint: Text('Possible Report'),
-                          validator: FormBuilderValidators.compose(
-                              [FormBuilderValidators.required(context)]),
-                        ),
+                        child: _buildPossibleReport(),
                       ),
-                      Divider(
-                        height: 10,
-                        color: kPrimaryColor,
-                        thickness: 3,
-                        indent: 5,
-                        endIndent: 5,
-                      ),
+
                       Padding(
                         padding: const EdgeInsets.all(16.0),
-                        child: FormBuilderTextField(
-
-                          name: 'report_details',
-                          decoration: InputDecoration(
-                            labelText:
-                            'Report Details (Optional)',
-                          ),
-                          validator: FormBuilderValidators.compose([
-                            FormBuilderValidators.required(context),
-                            FormBuilderValidators.max(context, 50),
-                          ]),
-                          keyboardType: TextInputType.multiline,
-                        ),
+                        child: _buildMessage(),
                       ),
                       SizedBox(
                         height: 10,

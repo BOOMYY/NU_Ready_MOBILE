@@ -21,7 +21,7 @@ class _Request_Help_HomeState extends State<Request_Help_Home> {
                 padding: const EdgeInsets.all(10.0),
                 child: new Text("What is the incident?",
                   style: TextStyle(
-                    fontSize: 2.5 * SizeConfig.textMultiplier,
+                    fontSize: 24,
                     fontWeight: FontWeight.w500,
                   ),),
               ),

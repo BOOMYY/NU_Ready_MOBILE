@@ -1,6 +1,9 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:nu_ready/style_widgets/style.dart';
+import 'package:nu_ready/view/SafetyOfficer/announcement.dart';
 import 'package:nu_ready/view/home/widgets/home_drawer.dart';
+import 'package:http/http.dart' as http;
 
 class postAnnouncementPage extends StatefulWidget {
   @override
@@ -14,9 +17,31 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
   String disasterList;
   String gender;
   String message;
+  String sev,cur;
   String _currentType='EARTHQUAKE';
+  String _severeType='EXTREMELY SEVERE';
 
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+
+  Announcement announcement = Announcement('','EARTQUAKE','EXTREMELY SEVERE','');
+
+  Future save() async{
+    Map data ={
+      "subject":announcement.subject,
+      "typeOfAnnouncement":announcement.type,
+      "severity":announcement.severity,
+      "message":announcement.message
+    };
+    String body = json.encode(data);
+    http.Response response = await http.post('http://192.168.254.198:4000/announcement/post',headers:{
+      'Content-Type':'application/json; charset=utf-8'
+    },
+      body:body,
+    );
+    print(response.body);
+  }
+
+
 
   Widget _buildAlertType(){
     return TextFormField(
@@ -34,6 +59,8 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
         }
       },onSaved: (String value){
       name = value;
+    },onChanged: (String value){
+        announcement.subject = value;
     },
     );
   }
@@ -44,16 +71,43 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
       onChanged: (String newValue) {
           setState(() {
           _currentType = newValue;
+          announcement.type = newValue;
          });
         },
+      onSaved: (String value){
+        _currentType = value;
+        announcement.type = value;
+      },
         items: <String>['EARTHQUAKE', 'FIRE', 'BOMB THREAT', 'SUSPICIOUS PERSON']
             .map<DropdownMenuItem<String>>((String value) {
           return DropdownMenuItem<String>(
             value: value,
             child: Text(value),
           );
-        })
-            .toList(),
+        }).toList(),
+    );
+  }
+
+  Widget _buildSeverity(){
+    return DropdownButtonFormField(
+      value: _severeType,
+      onChanged: (String newValue) {
+        setState(() {
+          _severeType = newValue;
+          announcement.severity = newValue;
+        });
+      },
+      onSaved: (String value){
+        _severeType = value;
+        announcement.severity = value;
+      },
+      items: <String>['EXTREMELY SEVERE', 'MILD SEVERE', 'SEVERE']
+          .map<DropdownMenuItem<String>>((String value) {
+        return DropdownMenuItem<String>(
+          value: value,
+          child: Text(value),
+        );
+      }).toList(),
     );
   }
 
@@ -73,12 +127,13 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
           }
       },onSaved: (String value){
           message = value;
-    }
+    },onChanged: (String value){
+          announcement.message = value;
+    },
     );
   }
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
       body: SingleChildScrollView(
         child: Form(
@@ -112,6 +167,8 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
                       SizedBox(height: 10,),
                       Text('Type of Announcement',style: TextStyle(fontSize: 12)),
                       _buildDisasterType(),
+                      Text('Type of Severity',style: TextStyle(fontSize: 12)),
+                      _buildSeverity(),
                       Text('Message',style: TextStyle(fontSize: 12)),
                       _buildMessage(),
                       ElevatedButton.icon(
@@ -123,12 +180,14 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
                                 borderRadius: BorderRadius.all(Radius.circular(15)))
                         ),
                         onPressed: ()  {
-                          if(!_formKey.currentState.validate()){
-                            return 'WALA';
+                          if(_formKey.currentState.validate()){
+                            save();
+
                           }
                           _formKey.currentState.save();
                           print(name);
                           print(_currentType);
+                          print(_severeType);
                           print(message);
                         },)
                     ],
