@@ -1,10 +1,15 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
 import 'package:nu_ready/style_widgets/style.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
+import 'package:nu_ready/view/report/widgets/report.dart';
 import 'package:progress_state_button/iconed_button.dart';
 import 'package:progress_state_button/progress_button.dart';
 import 'dart:async';
 import 'dart:math';
+import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class Report_Home extends StatefulWidget {
   @override
@@ -19,7 +24,68 @@ class _Report_HomeState extends State<Report_Home> {
   String _currentReport ="EARTHQUAKE";
   String _possibleReport ="EARTHQUAKE";
   String message;
+  String id;
+  String name = "Steeeeeve";
+  String studentNo = "xxx";
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+
+
+  String date() {
+    DateTime now = new DateTime.now();
+    String formatDate = DateFormat('MMM-dd-yyyy').format(now);
+    print(formatDate);
+    return formatDate.toString();
+  }
+  String time() {
+    DateTime now = new DateTime.now();
+    String formatDate = DateFormat.jm().format(now);
+    print(formatDate);
+    return formatDate.toString();
+  }
+
+
+  Report report = Report('EARTHQUAKE','EARTQUAKE','','','','','','');
+
+  Future save() async{
+    Map data ={
+      "report":report.report,
+      "possibleReport":report.possibleReport,
+      "message":report.message,
+      "ID":report.ID,
+      "name":report.name,
+      "status":report.status = "Pending",
+      "date":report.date = date(),
+      "time":report.time = time()
+    };
+    String body = json.encode(data);
+    http.Response response = await http.post('http://192.168.254.198:4000/report/post',headers:{
+      'Content-Type':'application/json; charset=utf-8'
+    },
+      body:body,
+    );
+    print(response.body);
+  }
+  Future<Null> getUserID()async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      id =prefs.getString("id");
+      name = prefs.getString("name");
+      studentNo = prefs.getString("studentNo");
+
+    });
+    report.ID = id;
+    report.name = name;
+    print(report.ID);
+    print(report.name);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    getUserID();
+    date();
+    time();
+  }
 
   Widget buildCustomButton() {
     var progressTextButton = ProgressButton(
@@ -118,6 +184,7 @@ class _Report_HomeState extends State<Report_Home> {
         break;
     }
     setState(() {
+      save();
       stateTextWithIcon = stateTextWithIcon;
     });
   }
@@ -129,6 +196,7 @@ class _Report_HomeState extends State<Report_Home> {
       onChanged: (String newValue){
         setState(() {
           _currentReport = newValue;
+          report.report = newValue;
         });
       },
       onSaved: (String value){
@@ -150,6 +218,7 @@ class _Report_HomeState extends State<Report_Home> {
       value: _possibleReport,
       onChanged: (String newValue){
         _possibleReport = newValue;
+        report.possibleReport = newValue;
       },
       onSaved: (String newValue){
         _possibleReport = newValue;
@@ -178,9 +247,9 @@ class _Report_HomeState extends State<Report_Home> {
           return 'PLEASE ENTER SOMETHING';
         }
       },onSaved: (String value){
-      message = value;
+      report.message = value;
     },onChanged: (String value){
-//      announcement.message = value;
+      report.message = value;
     },
     );
   }

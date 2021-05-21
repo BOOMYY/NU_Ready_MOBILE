@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nu_ready/view/Profile/viewProfile.dart';
 import 'package:nu_ready/view/home/widgets/home_announcement.dart';
 import 'package:nu_ready/view/report/widgets/report_home.dart';
 import 'package:nu_ready/view/sos/widgets/sos_home.dart';
@@ -20,7 +21,7 @@ class _HomePageState extends State<HomePage> {
     Home_Announcement(),
     Report_Home(),
     Sos_Home(),
-    Request_Help_Home(),
+    ViewProfile(),
     Safety_Home()
   ];
 
@@ -113,7 +114,7 @@ class _HomePageState extends State<HomePage> {
                 ? kFont
                 : Colors.white,
           ),
-            title: new Text("Request Help",
+            title: new Text("View Profile",
               style: TextStyle(
                 fontSize: 12 ,
                 color: _selectedIndex == 3

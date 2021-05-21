@@ -9,6 +9,7 @@ import 'package:nu_ready/view/Modal/studentStatus.dart';
 import 'package:nu_ready/view/signup_screen/signup.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+
 Future <void> main() async{
   WidgetsFlutterBinding.ensureInitialized();
     SharedPreferences prefs = await SharedPreferences.getInstance();

@@ -41,11 +41,13 @@ class _loginPageState extends State<loginPage> {
     print(json.decode(response.body));
     StudentFetch studentFetch = StudentFetch.fromJson(json.decode(response.body));
     print(studentFetch.id);
+    print(studentFetch.section);
     SharedPreferences prefs = await SharedPreferences.getInstance();
     prefs.setString('id', studentFetch.id);
     prefs.setString('name', "${studentFetch.fname} ${studentFetch.lname}");
     prefs.setString('studentNo', studentFetch.studentNo);
-
+    prefs.setString('sectionMo', studentFetch.section);
+    print(studentFetch.section);
     if(response.body != 'null')
     Navigator.push(context, new MaterialPageRoute(builder: (context) =>  HomePage()));
 

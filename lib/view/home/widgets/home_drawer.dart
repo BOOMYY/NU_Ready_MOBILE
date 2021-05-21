@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:nu_ready/view/Profile/viewProfile.dart';
+import 'package:nu_ready/view/home/widgets/home_bottom_navigator.dart';
 import 'package:nu_ready/view/login_screen/login.dart';
 import 'package:nu_ready/view/Chats_UI/mainChatUI.dart';
 import 'package:nu_ready/view/signup_screen/student.dart';
@@ -19,6 +21,7 @@ class _HomeDrawerState extends State<HomeDrawer> {
   String id;
   String name = "Steeeeeve";
   String studentNo = "xxx";
+  String section;
 
   @override
   void initState() {
@@ -32,7 +35,9 @@ class _HomeDrawerState extends State<HomeDrawer> {
       id =prefs.getString("id");
       name = prefs.getString("name");
       studentNo = prefs.getString("studentNo");
+      section = prefs.getString("sectionMo");
     });
+    print(section);
   }
 
   @override
@@ -60,11 +65,19 @@ class _HomeDrawerState extends State<HomeDrawer> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      CircleAvatar(
+                      GestureDetector(
+//                        onTap: (){
+//                          setState(() {
+//                            Navigator.push(context, new MaterialPageRoute(builder: (context) =>  HomePage()));
+//                          });
+//                          print('im here');
+//                        },
+                        child: CircleAvatar(
 //              TODO DITO YUNG IMAGE
-                        backgroundImage: NetworkImage("https://i.pinimg.com/originals/f9/ee/d8/f9eed84134054f2cbe12f5a1365f57c5.jpg"),
-                        backgroundColor: Colors.black,
-                        radius: 50,
+                          backgroundImage: NetworkImage("https://i.pinimg.com/originals/f9/ee/d8/f9eed84134054f2cbe12f5a1365f57c5.jpg"),
+                          backgroundColor: Colors.black,
+                          radius: 50,
+                        ),
                       ),
                       const SizedBox(width: 15),
 
