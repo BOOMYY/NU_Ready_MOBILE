@@ -1,14 +1,51 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:nu_ready/view/Profile/viewProfile.dart';
+import 'package:nu_ready/view/home/widgets/home_bottom_navigator.dart';
 import 'package:nu_ready/view/login_screen/login.dart';
 import 'package:nu_ready/view/Chats_UI/mainChatUI.dart';
+import 'package:nu_ready/view/signup_screen/student.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:http/http.dart' as http;
 
-class HomeDrawer extends StatelessWidget {
+class HomeDrawer extends StatefulWidget {
 
 //TODO function para sa picture, name, faculty no. and dagdag ng student list na list tile.
 
+
+  @override
+  _HomeDrawerState createState() => _HomeDrawerState();
+}
+
+class _HomeDrawerState extends State<HomeDrawer> {
+
+  String id="asdas";
+  String name="ddsss";
+  String studentNo = "xxx";
+  String section;
+  String verify = "true";
+  String empID;
+  @override
+  void initState() {
+    super.initState();
+    getUserID();
+   }
+    Future<Null> getUserID()async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      id =prefs.getString("id");
+      name = prefs.getString("name");
+      studentNo = prefs.getString("studentNo");
+      section = prefs.getString("sectionMo");
+      verify = prefs.getString("verify");
+    });
+    print(name);
+  }
+
   @override
   Widget build(BuildContext context) {
+//    StudentFetch user = _users[0];
+//    print(user);
     return Drawer(
       // column holds all the widgets in the drawer
       child: Column(
@@ -30,11 +67,19 @@ class HomeDrawer extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      CircleAvatar(
+                      GestureDetector(
+//                        onTap: (){
+//                          setState(() {
+//                            Navigator.push(context, new MaterialPageRoute(builder: (context) =>  HomePage()));
+//                          });
+//                          print('im here');
+//                        },
+                        child: CircleAvatar(
 //              TODO DITO YUNG IMAGE
-                        backgroundImage: NetworkImage("https://i.pinimg.com/originals/f9/ee/d8/f9eed84134054f2cbe12f5a1365f57c5.jpg"),
-                        backgroundColor: Colors.black,
-                        radius: 50,
+                          backgroundImage: NetworkImage("https://i.pinimg.com/originals/f9/ee/d8/f9eed84134054f2cbe12f5a1365f57c5.jpg"),
+                          backgroundColor: Colors.black,
+                          radius: 50,
+                        ),
                       ),
                       const SizedBox(width: 15),
 
@@ -44,12 +89,12 @@ class HomeDrawer extends StatelessWidget {
                           children: <Widget>[
                             const SizedBox(height: 50),
 //                    TODO DITO YUNG NAME
-                            Text('Steve Rogers',
+                            Text(name
 //                    style: ,
                             ),
                             const SizedBox(height: 4),
 //                    TODO DITO NAMAN STUDENT NUMBER
-                            Text('2018-123456',
+                            Text(id,
 ////                    style: ,
                             ),
                           ],
@@ -89,6 +134,12 @@ class HomeDrawer extends StatelessWidget {
                               ),
                             ),
                             onTap: () async{
+                              SharedPreferences prefs = await SharedPreferences.getInstance();
+                              prefs.clear();
+                              print("EXIIIIIIIIIIIIT: ${prefs.getString("id")}");
+                              print("EXIIIIIIIIIIIIT: ${prefs.getString("ids")}");
+                              print("EXIIIIIIIIIIIIT name: ${prefs.getString("fullName")}");
+                              print("EXIIIIIIIIIIIIT student num: ${prefs.getString("studentNo")}");
                               Navigator.push(
                                   context,
                                   new MaterialPageRoute(

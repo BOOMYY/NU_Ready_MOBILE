@@ -13,6 +13,5 @@ const textInputDecoration = InputDecoration(
 
 const textStyle = TextStyle(
   fontFamily: 'Open Sans',
-  color: Colors.white,
-
+  color: Colors.black,
 );

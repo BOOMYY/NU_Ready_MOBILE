@@ -3,87 +3,108 @@ import 'package:flutter/material.dart';
 import '../../../style_widgets/style.dart';
 
 class evacutaion_plan extends StatelessWidget {
+
+  var type=[
+    'Main Building',
+    'Annex',
+    'JMB'
+  ];
+  var image=[
+    'assets/images/evac.png',
+    'assets/images/evac.png',
+    'assets/images/evac.png'
+  ];
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SingleChildScrollView(
-        child: Column(
-          children: <Widget>[
-            Card(
-              child: ListTile(
-                contentPadding: EdgeInsets.symmetric(vertical: 3.9 * SizeConfig.heightMultiplier,
-                    horizontal: 4.7 * SizeConfig.widthMultiplier),
-                title: Text(
-                  'Main Building',
-                  style: TextStyle(
-                      fontWeight: FontWeight.w400,
-                      fontSize: 3.1 * SizeConfig.heightMultiplier
+      body: Container(
+        child: ListView.builder(
+          itemCount: null == type ? 0 : type.length,
+          itemBuilder: (context, index) {
+            return GestureDetector(
+                onTap: () {
+                  showDialogFunc(context, image[index], type[index]);
+                },
+                child: Card(
+                  child:Row(
+                  children: <Widget>[
+                    Container(
+                      width: 100,
+                      height: 100,
+                      child: Image.asset(image[index]),),
+                    Padding(
+                      padding: const EdgeInsets.all(10.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            type[index],
+                            style: TextStyle(
+                              fontSize: 20,
+                              color: Colors.grey,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                   ),
                 ),
-                trailing: Icon(CupertinoIcons.arrow_right,
-                    color: kPrimaryColor,
-                  size: 8.9 * SizeConfig.heightMultiplier,
+            );
+          }
+        )
+    ),
+    );
+  }
+}
+
+showDialogFunc(context, img, title){
+  return showDialog(context: context, barrierDismissible: false,builder: (context){
+    return Center(
+      child: Material(
+        type: MaterialType.transparency,
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            color: Colors.white,
+          ),
+          padding: EdgeInsets.all(15),
+          width: MediaQuery.of(context).size.width * 0.9,
+          height: 430,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: <Widget>[
+              ClipRRect(
+                borderRadius: BorderRadius.circular(5),
+                child: SingleChildScrollView(
+                  child: Image.asset(img,
+                    width: 300,
+                    height: 350,),
                 ),
-              )
-                // TODO FUNCTION na mag-appear yung modal
-//                onTap: ,
+
+              ), SizedBox(
+                width: 250.0,
+                child: ElevatedButton.icon(
+                    icon: Icon(Icons.close),
+                    label: Text('CLOSE',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                      ),),
+                    style: ElevatedButton.styleFrom(
+                        primary: Color(0xFFFEA596E),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.all(Radius.circular(10)))
+                    ),
+                    onPressed: ()  {
+                      Navigator.pop(context);
+
+                    }),
               ),
-            Card(
-              child: ListTile(
-                contentPadding: EdgeInsets.symmetric(vertical: 3.9 * SizeConfig.heightMultiplier,
-                    horizontal: 4.7 * SizeConfig.widthMultiplier),
-                title: Text(
-                  'JMB Building',
-                  style: TextStyle(
-                      fontWeight: FontWeight.w400,
-                      fontSize: 3.1 * SizeConfig.heightMultiplier
-                  ),
-                ),
-                trailing: Icon(CupertinoIcons.arrow_right,
-                  color: kPrimaryColor,
-                  size: 8.9 * SizeConfig.heightMultiplier,
-                ),
-                //          TODO FUNCTION na mag-appear yung modal
-//                onTap: ,
-              ),
-            ),
-            Card(
-              child: ListTile(
-                contentPadding: EdgeInsets.symmetric(vertical: 3.9 * SizeConfig.heightMultiplier,
-                    horizontal: 4.7 * SizeConfig.widthMultiplier),
-                title: Text(
-                  'Annex Building',
-                  style: TextStyle(
-                      fontWeight: FontWeight.w400,
-                      fontSize: 3.1 * SizeConfig.heightMultiplier
-                  ),
-                ),
-                trailing: Icon(CupertinoIcons.arrow_right,
-                  color: kPrimaryColor,
-                  size: 8.9 * SizeConfig.heightMultiplier,
-                ),
-//          TODO FUNCTION na mag-appear yung modal
-//                onTap: ,
-              ),
-            ),
-            Card(
-              child: ListTile(
-                contentPadding: EdgeInsets.symmetric(vertical: 3.9 * SizeConfig.heightMultiplier,
-                    horizontal: 4.7 * SizeConfig.widthMultiplier),
-                title: Text(
-                  '',
-                  style: TextStyle(
-                      fontWeight: FontWeight.w400,
-                      fontSize: 3.1 * SizeConfig.heightMultiplier
-                  ),
-                ),
-                //          TODO FUNCTION na mag-appear yung modal
-//                onTap: ,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
-  }
+  });
 }

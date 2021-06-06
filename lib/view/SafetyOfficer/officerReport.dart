@@ -1,0 +1,425 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import 'package:flutter/material.dart';
+import 'package:nu_ready/style_widgets/style.dart';
+import 'package:flutter_form_builder/flutter_form_builder.dart';
+import 'package:nu_ready/view/report/widgets/report.dart';
+import 'package:progress_state_button/iconed_button.dart';
+import 'package:progress_state_button/progress_button.dart';
+import 'dart:async';
+import 'dart:math';
+import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+
+class officerReport extends StatefulWidget {
+  @override
+  _officerReportState createState() => _officerReportState();
+}
+
+class _officerReportState extends State<officerReport> {
+
+  ButtonState stateOnlyText = ButtonState.idle;
+  ButtonState stateTextWithIcon = ButtonState.idle;
+  String reportName="";
+  String _currentReport;
+  String _possibleReport;
+  String currentBldg;
+  String message;
+  String id;
+  String name = "Steeeeeve";
+  String empNo = "xxx";
+  String verify ="true";
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+
+  final List<String> curPort = ['Head Injuries', 'Sprains/Stains', 'Dislocated Joints', 'Fractures/Broken Bones', 'Slip/Fall', 'Panic Attacks', 'Passed Out'];
+  final List<String> hazPort  =['Slippery Floor','Unprotected Electrical Wires', 'Broken Equipment', 'Water Leakage', 'Faulty Pavement/Floor'];
+  String selectedReport;
+  String selectedVal;
+  List<String>listahan=[];
+
+  final List<String> mainBldg = ['1st Floor', '2nd Floor', '3rd Floor', '4th Floor', '5th Floor', '6th Floor', '7th Floor', '8th Floor','9th Floor','10th Floor','11th Floor','12th Floor'];
+  final List<String> annex  =['1st Floor', '2nd Floor', '3rd Floor', '4th Floor', '5th Floor', '6th Floor', '7th Floor', '8th Floor','9th Floor','10th Floor','11th Floor','12th Floor','13th Floor','14th Floor'];
+  String selectedBldg;
+  String selectedBldgVal;
+  List<String>FloorList=[];
+  String date() {
+    DateTime now = new DateTime.now();
+    String formatDate = DateFormat('MMM-dd-yyyy').format(now);
+    print(formatDate);
+    return formatDate.toString();
+  }
+  String time() {
+    DateTime now = new DateTime.now();
+    String formatDate = DateFormat.jm().format(now);
+    print(formatDate);
+    return formatDate.toString();
+  }
+
+
+  Report report = Report('','','','','','','','');
+
+  Future save() async{
+    Map data ={
+      "report":report.report,
+      "possibleReport":report.possibleReport,
+      "message":report.message,
+      "ID":report.ID,
+      "name":report.name,
+      "status":report.status = "Pending",
+      "date":report.date = date(),
+      "time":report.time = time()
+    };
+    String body = json.encode(data);
+    http.Response response = await http.post('http://192.168.254.198:4000/report/post',headers:{
+      'Content-Type':'application/json; charset=utf-8'
+    },
+      body:body,
+    );
+    print(response.body);
+    if(response.body!=null){
+      Fluttertoast.showToast(
+          msg: "Report Successfully",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+          backgroundColor: Colors.green,
+          textColor: Colors.white,
+          fontSize: 16.0);
+
+    }else{
+      Fluttertoast.showToast(
+          msg: "Report Failed",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+          backgroundColor: Colors.green,
+          textColor: Colors.white,
+          fontSize: 16.0);
+
+    }
+  }
+  Future<Null> getUserID()async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      id =prefs.getString("officerID");
+      name = prefs.getString("fullname");
+      empNo = prefs.getString("empID");
+    });
+    report.ID = id;
+    report.name = name;
+    print(verify);
+    print(report.ID);
+    print(report.name);
+  }
+
+  @override
+  void initState() {
+    _buildReportType();
+    _buildBldgType();
+    super.initState();
+    getUserID();
+    date();
+    time();
+  }
+
+  Widget _buildReportType(){
+    return Padding(
+      padding: const EdgeInsets.all(5.0),
+      child: Container(
+        child: SizedBox(
+          width: 230,
+          child: DropdownButtonFormField(
+            decoration: InputDecoration(
+              contentPadding: EdgeInsets.all(10.0),
+              isDense: true,
+              border: OutlineInputBorder(
+                borderRadius: const BorderRadius.all(
+                  const Radius.circular(5.0),
+                ),
+              ),),
+            value: _currentReport,
+            onChanged: (String newValue){
+              listahan = newValue == 'HAZARD' ? hazPort : curPort;
+              setState(() {
+                if(newValue=='HAZARD'){
+                  selectedReport='Slippery Floor';
+                  report.possibleReport='Slippery Floor';
+                }else if(newValue=='ACCIDENT/INCIDENT'){
+                  selectedReport='Head Injuries';
+                  report.possibleReport='Head Injuries';
+                }
+                _currentReport = newValue;
+                report.report = newValue;
+              });
+            },
+            onSaved: (String value){
+              _currentReport = value;
+            },validator: (String value){
+            if(value==null){
+              return 'PLEASE ENTER SOMETHING';
+            }
+          },
+            items: <String>['HAZARD', 'ACCIDENT/INCIDENT']
+                .map<DropdownMenuItem<String>>((String value) {
+              return DropdownMenuItem<String>(
+                value: value,
+                child: Text(value),
+              );
+            }).toList(),
+          ),
+        ),
+      ),
+    );
+  }
+
+
+  Widget _buildPossibleReport(){
+    return Padding(
+      padding: const EdgeInsets.all(5.0),
+      child: Container(
+        child: SizedBox(
+          width: 230,
+          child: DropdownButtonFormField(
+              decoration: InputDecoration(
+                contentPadding: EdgeInsets.all(10.0),
+                isDense: true,
+              border: OutlineInputBorder(
+              borderRadius: const BorderRadius.all(
+              const Radius.circular(5.0),
+          ),
+          ),),
+            value: selectedReport,
+            onChanged: (String newValue){
+              selectedReport = newValue;
+              report.possibleReport = newValue;
+            },
+            onSaved: (String newValue){
+              selectedReport = newValue;
+              report.possibleReport = newValue;
+            },
+            validator: (String value){
+              if(value==null){
+                return 'PLEASE ENTER SOMETHING';
+              }
+            },
+            items: listahan.map((e){
+              return DropdownMenuItem<String>(
+                value: e,
+                child: Text('$e'),
+              );
+            }).toList(),
+          ),
+        ),
+      ),
+    );
+  }
+  Widget _buildBldgType(){
+    return Padding(
+      padding: const EdgeInsets.all(8.0),
+      child: Container(
+        child: SizedBox(
+          width: 230,
+          child: DropdownButtonFormField(
+            decoration: InputDecoration(
+              contentPadding: EdgeInsets.all(10.0),
+              isDense: true,
+              border: OutlineInputBorder(
+                borderRadius: const BorderRadius.all(
+                  const Radius.circular(5.0),
+                ),
+              ),),
+            value: currentBldg,
+            onChanged: (String newValue){
+              FloorList = newValue == 'Main Bldg' ? mainBldg : annex;
+              setState(() {
+                if(newValue=='Main Bldg'){
+                  selectedBldg='1st Floor';
+                  //report.possibleReport='1st Floor';
+                }else if(newValue=='Annex'){
+                  selectedBldg='1st Floor';
+                  //report.possibleReport='1st Floor';
+                }
+                currentBldg = newValue;
+                //report.report = newValue;
+              });
+            },
+            onSaved: (String value){
+              currentBldg = value;
+            },validator: (String value){
+            if(value==null){
+              return 'PLEASE ENTER SOMETHING';
+            }
+          },
+            items: <String>['Main Bldg', 'Annex']
+                .map<DropdownMenuItem<String>>((String value) {
+              return DropdownMenuItem<String>(
+                value: value,
+                child: Text(value),
+              );
+            }).toList(),
+          ),
+        ),
+      ),
+    );
+  }
+
+
+  Widget _buildFloor(){
+    return Padding(
+      padding: const EdgeInsets.all(5.0),
+      child: Container(
+        child: SizedBox(
+          width: 230,
+          child: DropdownButtonFormField(
+            decoration: InputDecoration(
+              contentPadding: EdgeInsets.all(10.0),
+              isDense: true,
+              border: OutlineInputBorder(
+                borderRadius: const BorderRadius.all(
+                  const Radius.circular(5.0),
+                ),
+              ),),
+            value: selectedBldg,
+            onChanged: (String newValue){
+              selectedBldg = newValue;
+              //report.possibleReport = newValue;
+            },
+            onSaved: (String newValue){
+              selectedBldg = newValue;
+              //report.possibleReport = newValue;
+            },
+            validator: (String value){
+              if(value==null){
+                return 'PLEASE ENTER SOMETHING';
+              }
+            },
+            items: FloorList.map((e){
+              return DropdownMenuItem<String>(
+                value: e,
+                child: Text('$e'),
+              );
+            }).toList(),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMessage(){
+    return  Padding(
+      padding: const EdgeInsets.all(8.0),
+      child: Container(
+        child: SizedBox(
+          width: 300,
+          child: TextFormField(
+            textInputAction: TextInputAction.next,
+            decoration: InputDecoration(
+              contentPadding: new EdgeInsets.symmetric(vertical:0 ,horizontal: 10.0),
+              hintText: "Enter a description",
+              fillColor: Colors.white30,
+              filled: true,
+            border: OutlineInputBorder(
+            borderRadius: const BorderRadius.all(
+            const Radius.circular(5.0),
+            ),
+            ),),
+            maxLines: 10,
+            minLines: 7,
+            validator: (String value){
+              if(value.isEmpty){
+                return 'PLEASE ENTER SOMETHING';
+              }
+            },onSaved: (String value){
+            report.message = value;
+          },onChanged: (String value){
+            report.message = value;
+          },
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // TODO: implement build
+    return Scaffold(
+        resizeToAvoidBottomInset: true,
+        body: SingleChildScrollView(
+          child: Column(
+            children: <Widget> [
+              Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(10.0),
+                  child: new Text("Type of Report:",
+                    style: TextStyle(
+                      fontSize: 18 ,
+                      fontWeight: FontWeight.w500,
+                    ),),
+                ),
+              ),
+              Form(
+                  key: _formKey,
+                  child: Column(
+                    children: <Widget> [
+                      Padding(
+                        padding: const EdgeInsets.all(2.0),
+                        child: _buildReportType(),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.all(2.0),
+                        child: _buildPossibleReport(),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.all(2.0),
+                        child: _buildBldgType(),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.all(2.0),
+                        child: _buildFloor(),
+                      ),
+                      Divider(
+                        thickness: 3,
+                      ),
+                      Text("DESCRIPTION(OPTIONAL)",style: TextStyle(fontSize: 18,fontWeight: FontWeight.bold ),),
+                      Padding(
+                        padding: const EdgeInsets.all(10.0),
+                        child: _buildMessage(),
+                      ),
+
+                      ElevatedButton.icon(
+                          icon: Icon(Icons.send),
+                          label: Text('SEND REPORT'),
+                          style: ElevatedButton.styleFrom(
+                              primary: kPrimaryColor,
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.all(Radius.circular(15)))
+                          ),
+                          onPressed: ()  {
+                            if(_formKey.currentState.validate()){
+                              save();
+
+                            }}),
+                    ],
+                  ))
+            ],
+          ),
+        ),
+        appBar: AppBar(
+          backgroundColor: kPrimaryColor,
+          title: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Image.asset("assets/icons/ic-title-report.png",
+                height: 30,
+              ),
+              const SizedBox(width: 10),
+              Text("REPORT"),
+            ],
+          ),
+        )
+    );
+  }
+}
+
+
+

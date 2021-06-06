@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nu_ready/view/Profile/viewProfile.dart';
 import 'package:nu_ready/view/home/widgets/home_announcement.dart';
 import 'package:nu_ready/view/report/widgets/report_home.dart';
 import 'package:nu_ready/view/sos/widgets/sos_home.dart';
@@ -10,6 +11,7 @@ import 'package:nu_ready/view/Safety_GuideLines/safety.dart';
 class HomePage extends StatefulWidget {
   @override
   _HomePageState createState() => _HomePageState();
+  static final Route = '/studentHome';
 }
 
 class _HomePageState extends State<HomePage> {
@@ -20,7 +22,7 @@ class _HomePageState extends State<HomePage> {
     Home_Announcement(),
     Report_Home(),
     Sos_Home(),
-    Request_Help_Home(),
+    ViewProfile(),
     Safety_Home()
   ];
 
@@ -70,7 +72,7 @@ class _HomePageState extends State<HomePage> {
         ),
         title: new Text("Home",
             style: TextStyle(
-              fontSize: 1.5 * SizeConfig.textMultiplier,
+              fontSize: 12 ,
               color: _selectedIndex == 0
                   ? kFont
                   : Colors.white,)
@@ -86,7 +88,7 @@ class _HomePageState extends State<HomePage> {
           ),
            title: new Text("Report",
               style: TextStyle(
-                fontSize: 1.5 * SizeConfig.textMultiplier,
+                fontSize: 12 ,
                 color: _selectedIndex == 1
                     ? kFont
                     : Colors.white,)
@@ -113,9 +115,9 @@ class _HomePageState extends State<HomePage> {
                 ? kFont
                 : Colors.white,
           ),
-            title: new Text("Request Help",
+            title: new Text("View Profile",
               style: TextStyle(
-                fontSize: 1.5 * SizeConfig.textMultiplier,
+                fontSize: 12 ,
                 color: _selectedIndex == 3
                     ? kFont
                     : Colors.white,)
@@ -129,7 +131,7 @@ class _HomePageState extends State<HomePage> {
           ),
             title: new Text("Safety Guides",
               style: TextStyle(
-                fontSize: 1.5 * SizeConfig.textMultiplier,
+                fontSize: 11,
                 color: _selectedIndex == 4
                     ? kFont
                     : Colors.white,)
@@ -145,10 +147,11 @@ class _HomePageState extends State<HomePage> {
           Text("NU-Ready",
             style: TextStyle(
               color: kFont,
-              fontSize: 28,
+              fontSize: 16,
             ),),
         ),
-        drawer: HomeDrawer(),
+        drawer:
+        HomeDrawer(),
       ),
 
     );

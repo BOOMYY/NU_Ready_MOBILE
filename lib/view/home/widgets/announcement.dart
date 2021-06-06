@@ -1,26 +1,266 @@
+import 'dart:convert';
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:nu_ready/view/SafetyOfficer/announcement.dart';
+import 'package:http/http.dart' as http;
+
+class announcementPage extends StatefulWidget {
+  const announcementPage({Key key}) : super(key: key);
+
+  @override
+  _announcementPageState createState() => _announcementPageState();
+}
+
+class _announcementPageState extends State<announcementPage> {
+  List data;
+  List<AnnouncementFetch> _users;
+  bool _loading;
+
+  @override
+  void initState() {
+    super.initState();
+    _loading = true;
+      fetchAnnouncement().then((users) {
+      setState(() {
+        _users = users;
+        _loading = false;
+      });
+    });
+  }
+  Future<List<AnnouncementFetch>> fetchAnnouncement() async {
+    try {
+    final String jsonplaceholder = "http://192.168.254.198:4000/announcement";
+    final response = await http.get(jsonplaceholder);
+    print(response.body);
+
+    if(200 == response.statusCode){
+      final List<AnnouncementFetch> announce = usersFromJson(response.body);
+      return announce;
+    } else{
+      return List<AnnouncementFetch>();
+    }}catch(e){
+      return List<AnnouncementFetch>();
+    }
+  }
+  Future<Null> _refreshAnnouncement() async {
+    return fetchAnnouncement().then((users) {
+      setState(() {
+        _users = users;
+        _loading = false;
+      });
+    });
+  }
 
 
-class announcementPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SingleChildScrollView(
-        child: Column(
-          children: <Widget>[
-            Card(
-              margin: EdgeInsets.symmetric(vertical: 10.0, horizontal: 20.0),
-              child: ListTile(
-                title: Text(
-                    'SAMPLE LANG MUNA MGA BOSS'
+      body: RefreshIndicator(
+        onRefresh: _refreshAnnouncement,
+        child: Container(
+              color: Colors.white,
+              child: 
+              _users?.isEmpty ?? true ?
+              Center(child:
+                Column(
+                  children: <Widget>[
+                    SizedBox(height: 30,),
+                    Image.asset('assets/images/1/empty_announcement.png',height: 250,width: 250,),
+                    Text("No Announcement for Today",style: TextStyle(fontWeight: FontWeight.bold,fontSize: 16
+                    ),),
+                    Text("Enjoy the class",style: TextStyle(color: Colors.grey,fontSize: 14),),
+                  ],
                 ),
-                subtitle: Text("APRIL 4. 2021"),
-                trailing: Icon(Icons.house),
+              ): ListView.builder(
+                itemCount: null == _users ? 0 : _users.length,
+                itemBuilder: (context, index) {
+                  AnnouncementFetch user = _users[index];
+                  return Card(
+                    child: Column(
+//                  color: (user.severity == 'EXTREMELY SEVERE' ? Colors.red : user.severity == 'MILD SEVERE' ? Colors.yellow : Colors.white),
+//                  margin: EdgeInsets.symmetric(vertical: 10.0, horizontal: 20.0),
+//                  child: ListTile(
+//                  title: (user.severity == 'EXTREMELY SEVERE' ? Text(
+//                        user.message, maxLines: 2,
+//                        overflow: TextOverflow.ellipsis,
+//                        style: TextStyle(color: Colors.white,fontSize: 20.0,
+//                        fontWeight: FontWeight.bold,))
+//                      : Text(user.message,
+//                        maxLines: 2,
+//                        overflow: TextOverflow.ellipsis,
+//                        style: TextStyle(color: Colors.black,fontSize: 20.0,
+//                        fontWeight: FontWeight.bold,),
+//                  )),
+//                  subtitle: (user.severity == 'EXTREMELY SEVERE' ? Text(
+//                        user.severity,
+//                        maxLines: 2,
+//                        overflow: TextOverflow.ellipsis,
+//                        style: TextStyle(color: Colors.white))
+//                      : Text(
+//                        user.severity,
+//                        maxLines: 2,
+//                        overflow: TextOverflow.ellipsis,
+//                        style: TextStyle(color: Colors.black),
+//                  )),
+//                  trailing: Icon(Icons.house),
+                        children: <Widget>[
+                      CustomListItemTwo(
+                      thumbnail: Container(
+                        decoration:
+                        BoxDecoration(
+                        color: (user.severity == 'EXTREMELY SEVERE' ? Colors.red : user.severity == 'MILD SEVERE' ? Colors.yellow : Colors.white),
+                      ),
+                      ),
+                      announcementType: user.type,
+                      subject: user.subject,
+                      message: user.message,
+                      publishDate: user.date,
+                      publishTime: user.time,
+                      ),]
+                    ),
+                  );
+                },
+              ),
+            ),
+      ),
+    );
+  }
+}
+class CustomListItemTwo extends StatefulWidget {
+  CustomListItemTwo({
+    Key key,
+    this.thumbnail,
+    this.announcementType,
+    this.subject,
+    this.message,
+    this.publishDate,
+    this.publishTime,
+  }) : super(key: key);
+
+  final Widget thumbnail;
+  final String announcementType;
+  final String subject;
+  final String message;
+  final String publishDate;
+  final String publishTime;
+
+  @override
+  _CustomListItemTwoState createState() => _CustomListItemTwoState();
+}
+
+class _CustomListItemTwoState extends State<CustomListItemTwo> {
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10.0),
+      child: SizedBox(
+        height: 100,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            AspectRatio(
+              aspectRatio: 1.0,
+              child: widget.thumbnail,
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20.0, 0.0, 2.0, 0.0),
+                child: _ArticleDescription(
+                  announcementType: widget.announcementType,
+                  subject: widget.subject,
+                  message: widget.message,
+                  publishDate: widget.publishDate,
+                  publishTime: widget.publishTime,
+                ),
               ),
             )
           ],
         ),
       ),
+    );
+  }
+}
+
+class _ArticleDescription extends StatefulWidget {
+  const _ArticleDescription({
+    Key key,
+    this.announcementType,
+    this.subject,
+    this.message,
+    this.publishDate,
+    this.publishTime,
+  }) : super(key: key);
+
+  final String announcementType;
+  final String subject;
+  final String message;
+  final String publishDate;
+  final String publishTime;
+
+  @override
+  __ArticleDescriptionState createState() => __ArticleDescriptionState();
+}
+
+class __ArticleDescriptionState extends State<_ArticleDescription> {
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Expanded(
+          flex: 3,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                widget.announcementType,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 20.0,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black54,
+                ),
+              ),
+              const Padding(padding: EdgeInsets.only(bottom: 2.0)),
+              Text(
+                widget.subject,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 14.0,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black,
+                ),
+              ),
+              const Padding(padding: EdgeInsets.only(bottom: 2.0)),
+              Text(
+                widget.message,
+                style: const TextStyle(
+                  fontSize: 12.0,
+                  color: Colors.black87,
+                ),
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          flex: 1,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: <Widget>[
+              Text(
+                '${widget.publishDate} - ${widget.publishTime}',
+                style: const TextStyle(
+                  fontSize: 12.0,
+                  color: Colors.black54,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
