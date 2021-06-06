@@ -1,7 +1,11 @@
-import 'package:flutter/material.dart';
-import 'package:nu_ready/style_widgets/animation/colors.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:convert';
 
+import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:nu_ready/style_widgets/animation/colors.dart';
+import 'package:nu_ready/view/signup_screen/student.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:http/http.dart' as http;
 class ViewProfile extends StatefulWidget {
   @override
   _ViewProfileState createState() => _ViewProfileState();
@@ -13,6 +17,8 @@ class _ViewProfileState extends State<ViewProfile> {
   String name = "Steeeeeve";
   String studentNo = "xxx";
   String section = "inf";
+  String adviser = "ss";
+  Student student = Student('','',0,'','','','','YES');
 
   Future<Null> getUserID()async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -21,8 +27,46 @@ class _ViewProfileState extends State<ViewProfile> {
       name = prefs.getString("name");
       studentNo = prefs.getString("studentNo");
       section = prefs.getString("sectionMo");
+      adviser = prefs.getString("adviser");
     });
     print(section);
+  }
+
+  Future<Student> updateSection(String section) async {
+    Map data = {
+      "college": student.college,
+    };
+    String body = json.encode(data);
+    http.Response response = await http.patch(
+      'http://192.168.254.198:4000/users/${id}', headers: {
+      'Content-Type': 'application/json; charset=utf-8'
+    },
+      body: body,
+    );
+    print(response.body);
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+
+
+
+    if(response.body!=null){
+      Fluttertoast.showToast(
+          msg: "Updated Successfully",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+          backgroundColor: Colors.green,
+          textColor: Colors.white,
+          fontSize: 16.0);
+
+    }else{
+      Fluttertoast.showToast(
+          msg: "Failed Update",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+          backgroundColor: Colors.green,
+          textColor: Colors.white,
+          fontSize: 16.0);
+
+    }
   }
 
   @override
@@ -85,7 +129,7 @@ class _ViewProfileState extends State<ViewProfile> {
                   SizedBox(height: 15,),
                   Container(
                     width: 300,
-                    child: TextField(
+                    child: TextFormField(
                       decoration: InputDecoration(
                           border: OutlineInputBorder(
                             borderSide: BorderSide(color: Colors.white30),
@@ -94,6 +138,11 @@ class _ViewProfileState extends State<ViewProfile> {
                           contentPadding: EdgeInsets.all(8),
                           labelText: section
                       ),
+                      onChanged: (val) {
+                        setState(() {
+                          student.college = val;
+                        });
+                      },
                     ),
                   ),
                   SizedBox(height: 15,),
@@ -106,7 +155,7 @@ class _ViewProfileState extends State<ViewProfile> {
                           ),
                           isDense: true,
                           contentPadding: EdgeInsets.all(8),
-                          labelText: section
+                          labelText: adviser
                       ),
                     ),
                   ),
@@ -127,7 +176,7 @@ class _ViewProfileState extends State<ViewProfile> {
                         Container(
                           width: 120,
                           child: ElevatedButton(onPressed: (){
-
+                            updateSection(section);
                           }, child: Text('Save'),
                               style: ElevatedButton.styleFrom(
                                 primary: kPrimaryColor,

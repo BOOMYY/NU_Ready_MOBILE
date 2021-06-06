@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:nu_ready/style_widgets/style.dart';
+import 'package:nu_ready/view/Faculty/widgets/facultyDrawer.dart';
 import 'package:nu_ready/view/Faculty/widgets/status_list.dart';
 import 'package:nu_ready/view/Faculty/widgets/verify_students.dart';
+import 'package:nu_ready/view/home/widgets/home_drawer.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 
 class homeFaculty extends StatefulWidget {
@@ -11,9 +14,24 @@ class homeFaculty extends StatefulWidget {
 
 class _homeFacultyState extends State<homeFaculty> with SingleTickerProviderStateMixin{
   TabController _tabcontroller;
+  String id;
+  String name = "x";
+  String empID;
+
+  Future<Null> getUserID()async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      id =prefs.getString("ids");
+      name = prefs.getString("fullname");
+      empID = prefs.getString("employeeID");
+    });
+    print(id);
+    print(name);
+  }
 
   @override
   void initState(){
+    getUserID();
     super.initState();
     _tabcontroller = TabController(
         length: 2, vsync: this);
@@ -28,6 +46,7 @@ class _homeFacultyState extends State<homeFaculty> with SingleTickerProviderStat
   @override
   Widget build(BuildContext context) {
     return  Scaffold(
+
       body: CustomScrollView(
         slivers: <Widget>[
           SliverAppBar(

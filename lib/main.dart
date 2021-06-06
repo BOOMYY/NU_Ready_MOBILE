@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:nu_ready/view/Faculty/widgets/facultyBottomNav.dart';
+import 'package:nu_ready/view/SafetyOfficer/officerBottomNav.dart';
 import 'package:nu_ready/view/SafetyOfficer/postAnnouncement.dart';
 import 'package:nu_ready/view/view.dart';
 import 'package:nu_ready/style_widgets/style.dart';
@@ -14,7 +16,27 @@ Future <void> main() async{
   WidgetsFlutterBinding.ensureInitialized();
     SharedPreferences prefs = await SharedPreferences.getInstance();
     var id =prefs.getString("id");
-    runApp(MaterialApp(home: id == null ? loginPage() : HomePage()));
+    var ids = prefs.getString("ids");
+    var officerID = prefs.getString("officerID");
+    if(ids != null) {
+      runApp(MaterialApp(
+          home: ids == null ? loginPage() : facultyHomePage()));
+//    initialRoute: id == null ? 'loginPage.Route' : 'HomePage.Route',
+//    routes: {
+//      HomePage.Route: (c) => HomePage(),
+//      loginPage.Route: (c) => loginPage(),
+//    },
+      }else if (id != null){
+      runApp(MaterialApp(
+          home: id == null ? loginPage() : HomePage()));
+     }else if (officerID != null){
+      runApp(MaterialApp(
+          home: officerID == null ? loginPage() : officerHomePage()));
+     }else{
+      runApp(MaterialApp(
+
+          home: facultyHomePage()));
+    }
 }
 
 

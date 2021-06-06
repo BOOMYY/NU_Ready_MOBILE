@@ -2,27 +2,25 @@ import 'dart:convert';
 
 class Student {
 
-  Student({
+  Student(
     this.fname,
     this.lname,
     this.contact,
     this.studentNo,
-    this.section,
-    this.adviser,
+    this.college,
     this.email,
     this.password,
     this.pwd,
-  });
+  );
 
   String fname;
   String lname;
   int contact;
   String studentNo;
-  String section;
-  String adviser;
+  String college;
   String email;
   String password;
-  bool pwd;
+  String pwd;
 }
 
 
@@ -39,23 +37,23 @@ class StudentFetch {
     this.lname,
     this.contact,
     this.studentNo,
-    this.section,
-    this.adviser,
+    this.college,
     this.email,
     this.password,
     this.pwd,
   });
-
+  bool selected = false;
+  String valueA;
+  String valueB;
   String id;
   String fname;
   String lname;
   int contact;
   String studentNo;
-  String section;
-  String adviser;
+  String college;
   String email;
   String password;
-  bool pwd;
+  String pwd;
 
   factory StudentFetch.fromJson(Map<String, dynamic> json) => StudentFetch(
     id: json["_id"],
@@ -63,8 +61,7 @@ class StudentFetch {
     lname: json["lname"],
     contact: json["contact"],
     studentNo: json["studentNo"],
-    section: json["section"],
-    adviser: json["adviser"],
+    college: json["college"],
     email: json["email"],
     password: json["password"],
     pwd: json["pwd"],
@@ -76,8 +73,7 @@ class StudentFetch {
     "lname": lname,
     "contact": contact,
     "studentNo": studentNo,
-    "section": section,
-    "adviser": adviser,
+    "college": college,
     "email": email,
     "password": password,
     "pwd": pwd,

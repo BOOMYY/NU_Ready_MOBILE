@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nu_ready/style_widgets/style.dart';
+import 'package:nu_ready/view/SafetyOfficer/officerDrawer.dart';
 import 'package:nu_ready/view/home/widgets/announcement.dart';
 import 'package:nu_ready/view/home/widgets/home_drawer.dart';
 import 'package:nu_ready/view/SafetyOfficer/postAnnouncement.dart';
@@ -27,12 +28,7 @@ class _officerHomeState extends State<officerHome> with TickerProviderStateMixin
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('NU-READY'),
-        centerTitle: true,
-        backgroundColor: kPrimaryColor,
-      ),
-      drawer: HomeDrawer(),
+     
       body: CustomScrollView(
         slivers: <Widget>[
           SliverAppBar(

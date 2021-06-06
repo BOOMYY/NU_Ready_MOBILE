@@ -18,17 +18,18 @@ class HomeDrawer extends StatefulWidget {
 }
 
 class _HomeDrawerState extends State<HomeDrawer> {
-  String id;
-  String name = "Steeeeeve";
+
+  String id="asdas";
+  String name="ddsss";
   String studentNo = "xxx";
   String section;
-
+  String verify = "true";
+  String empID;
   @override
   void initState() {
     super.initState();
     getUserID();
-  }
-
+   }
     Future<Null> getUserID()async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     setState(() {
@@ -36,8 +37,9 @@ class _HomeDrawerState extends State<HomeDrawer> {
       name = prefs.getString("name");
       studentNo = prefs.getString("studentNo");
       section = prefs.getString("sectionMo");
+      verify = prefs.getString("verify");
     });
-    print(section);
+    print(name);
   }
 
   @override
@@ -87,12 +89,12 @@ class _HomeDrawerState extends State<HomeDrawer> {
                           children: <Widget>[
                             const SizedBox(height: 50),
 //                    TODO DITO YUNG NAME
-                            Text(name,
+                            Text(name
 //                    style: ,
                             ),
                             const SizedBox(height: 4),
 //                    TODO DITO NAMAN STUDENT NUMBER
-                            Text(studentNo,
+                            Text(id,
 ////                    style: ,
                             ),
                           ],
@@ -135,7 +137,8 @@ class _HomeDrawerState extends State<HomeDrawer> {
                               SharedPreferences prefs = await SharedPreferences.getInstance();
                               prefs.clear();
                               print("EXIIIIIIIIIIIIT: ${prefs.getString("id")}");
-                              print("EXIIIIIIIIIIIIT name: ${prefs.getString("name")}");
+                              print("EXIIIIIIIIIIIIT: ${prefs.getString("ids")}");
+                              print("EXIIIIIIIIIIIIT name: ${prefs.getString("fullName")}");
                               print("EXIIIIIIIIIIIIT student num: ${prefs.getString("studentNo")}");
                               Navigator.push(
                                   context,

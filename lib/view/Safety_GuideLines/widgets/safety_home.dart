@@ -51,7 +51,6 @@ class _Safety_HomeState extends State<Safety_Home> with SingleTickerProviderStat
             hasScrollBody: false,
             child: Scaffold(
               appBar: TabBar(
-
                 unselectedLabelColor: Colors.grey,
                 labelColor: Colors.black,
                 indicatorColor: Colors.black,
@@ -70,7 +69,7 @@ class _Safety_HomeState extends State<Safety_Home> with SingleTickerProviderStat
               body: TabBarView(
                 controller: _tabcontroller,
                 children: <Widget>[
-                  first_Aid_List(),
+                  firstAidList(),
                   evacutaion_plan(),
                 ],
               ),

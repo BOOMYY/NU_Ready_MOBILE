@@ -1,125 +1,74 @@
 import 'package:flutter/material.dart';
+import 'package:nu_ready/view/signup_screen/student.dart';
+import 'package:http/http.dart' as http;
 
-class Verify_Students extends StatelessWidget {
+class Verify_Students extends StatefulWidget {
+
+
+  @override
+  _Verify_StudentsState createState() => _Verify_StudentsState();
+}
+
+class _Verify_StudentsState extends State<Verify_Students> {
+  List data;
+
+  List<StudentFetch> _users;
+
+  bool _loading;
+
+  @override
+  void initState() {
+    super.initState();
+    _loading = true;
+    fetchAlbum().then((users) {
+      setState(() {
+        _users = users;
+        _loading = false;
+      });
+    });
+  }
+
+  Future<List<StudentFetch>> fetchAlbum() async {
+    try {
+      final String jsonplaceholder = "http://192.168.254.198:4000/users";
+      final response = await http.get(jsonplaceholder);
+      print(response.body);
+
+      if(200 == response.statusCode){
+        final List<StudentFetch> announce = studentFromJson(response.body);
+        return announce;
+      } else{
+        return List<StudentFetch>();
+      }}catch(e){
+      return List<StudentFetch>();
+    }
+  }
+
   Widget build(BuildContext context) {
     return Scaffold(
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          PaginatedDataTable(
-            header: Text('Verify Students'),
-            rowsPerPage: 4,
-            columns: [
-              DataColumn(label: Text('Name')),
-              DataColumn(label: Text('Status')),
+      body:Container(
+        color: Colors.white,
+        child: ListView.builder(
+          itemCount: null == _users ? 0 : _users.length,
+          itemBuilder: (context, index) {
+            StudentFetch user = _users[index];
+            if(user.college == "INF183") {
+              return Card(
+                  color: Colors.white,
+                  margin: EdgeInsets.symmetric(
+                      vertical: 10.0, horizontal: 20.0),
+                  child: ListTile(
+                    title: Text("${user.fname} ${user.lname}",
+                        style: TextStyle(color: Colors.black)),
+                    subtitle: Text(
+                        user.college, style: TextStyle(color: Colors.black))
+                    ,
 
-            ],
-            source: _DataSource(context),
-          ),
-          SizedBox(
-            height: 30.0,
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.max,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: <Widget>[
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.all(3.0),
-                  child: FlatButton(
-                    onPressed: () {
-//                      CODE
-                    },
-                    height: 50,
-                    textColor: Colors.white,
-                    color: Colors.red,
-                    child: Text('DELETE'),
-                  ),
-                ),
-              ),
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.all(3.0),
-                  child: FlatButton(
-                    onPressed: () {
-//                     CODE
-                    },
-                    height: 50,
-                    textColor: Colors.white,
-                    color: Colors.green,
-                    child: Text('VERIFY STUDENTS'),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
+                  ));
+            }},
+        ),
       ),
     );
   }
 }
 
-class _Row {
-  _Row(
-      this.valueA,
-      this.valueB,
-      );
-
-  final String valueA;
-  final String valueB;
-
-  bool selected = false;
-}
-
-class _DataSource extends DataTableSource {
-  _DataSource(this.context) {
-    _rows = <_Row>[
-      _Row('John Wyatt',  'Not Safe'),
-      _Row('Bucky Barnes',   'Not Safe'),
-      _Row('Helmut Zemo',   'Not Safe'),
-      _Row('Clint Barton',  'Not Safe'),
-      _Row('Tony Stark',   'Not Safe'),
-      _Row('Wanda Maximoff',   'Not Safe'),
-      _Row('Natasha',   'Not Safe'),
-      _Row('Hulk Banner',  'Not Safe'),
-    ];
-  }
-
-  final BuildContext context;
-  List<_Row> _rows;
-
-  int _selectedCount = 0;
-
-  @override
-  DataRow getRow(int index) {
-    assert(index >= 0);
-    if (index >= _rows.length) return null;
-    final row = _rows[index];
-    return DataRow.byIndex(
-      index: index,
-      selected: row.selected,
-      onSelectChanged: (value) {
-        if (row.selected != value) {
-          _selectedCount += value ? 1 : -1;
-          assert(_selectedCount >= 0);
-          row.selected = value;
-          notifyListeners();
-        }
-      },
-      cells: [
-        DataCell(Text(row.valueA)),
-        DataCell(Text(row.valueB)),
-      ],
-    );
-  }
-
-  @override
-  int get rowCount => _rows.length;
-
-  @override
-  bool get isRowCountApproximate => false;
-
-  @override
-  int get selectedRowCount => _selectedCount;
-}

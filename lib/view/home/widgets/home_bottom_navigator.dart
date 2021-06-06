@@ -11,6 +11,7 @@ import 'package:nu_ready/view/Safety_GuideLines/safety.dart';
 class HomePage extends StatefulWidget {
   @override
   _HomePageState createState() => _HomePageState();
+  static final Route = '/studentHome';
 }
 
 class _HomePageState extends State<HomePage> {
@@ -146,10 +147,11 @@ class _HomePageState extends State<HomePage> {
           Text("NU-Ready",
             style: TextStyle(
               color: kFont,
-              fontSize: 28,
+              fontSize: 16,
             ),),
         ),
-        drawer: HomeDrawer(),
+        drawer:
+        HomeDrawer(),
       ),
 
     );

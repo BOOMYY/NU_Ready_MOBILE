@@ -1,0 +1,158 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:nu_ready/view/Profile/viewProfile.dart';
+import 'package:nu_ready/view/home/widgets/home_bottom_navigator.dart';
+import 'package:nu_ready/view/login_screen/login.dart';
+import 'package:nu_ready/view/Chats_UI/mainChatUI.dart';
+import 'package:nu_ready/view/signup_screen/student.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:http/http.dart' as http;
+
+class FacultyDrawer extends StatefulWidget {
+
+//TODO function para sa picture, name, faculty no. and dagdag ng student list na list tile.
+
+
+  @override
+  _FacultyDrawerState createState() => _FacultyDrawerState();
+}
+
+class _FacultyDrawerState extends State<FacultyDrawer> {
+
+  String id="asdas";
+  String name="STEVEEE";
+  String studentNo = "xxx";
+  String section;
+  String verify = "true";
+  String empID;
+  @override
+  void initState() {
+    super.initState();
+    getUserID();
+  }
+  Future<Null> getUserID()async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      id =prefs.getString("ids");
+      name = prefs.getString("fullname");
+      empID = prefs.getString("empID");
+    });
+    print(id);
+    print(name);
+    print(empID);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+//    StudentFetch user = _users[0];
+//    print(user);
+    return Drawer(
+      // column holds all the widgets in the drawer
+      child: Column(
+        children: <Widget>[
+          Expanded(
+            // ListView contains a group of widgets that scroll inside the drawer
+            child: ListView(
+              children: <Widget>[
+                new DrawerHeader(
+                  decoration: BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(
+                        color: Colors.grey,
+                        width: 1.0,
+                      ),
+                    ),
+                    color: Colors.white,
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      GestureDetector(
+//                        onTap: (){
+//                          setState(() {
+//                            Navigator.push(context, new MaterialPageRoute(builder: (context) =>  HomePage()));
+//                          });
+//                          print('im here');
+//                        },
+                        child: CircleAvatar(
+//              TODO DITO YUNG IMAGE
+                          backgroundImage: NetworkImage("https://i.pinimg.com/originals/f9/ee/d8/f9eed84134054f2cbe12f5a1365f57c5.jpg"),
+                          backgroundColor: Colors.black,
+                          radius: 50,
+                        ),
+                      ),
+                      const SizedBox(width: 15),
+
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            const SizedBox(height: 50),
+//                    TODO DITO YUNG NAME
+                            Text(name
+//                    style: ,
+                            ),
+                            const SizedBox(height: 4),
+//                    TODO DITO NAMAN STUDENT NUMBER
+                            Text(id,
+////                    style: ,
+                            ),
+
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                new ListTile(
+                  onTap: () {
+                    Navigator.push(
+                        context,MaterialPageRoute(builder: (context) => MainChatUI()));
+                  },
+                  leading: new ImageIcon(AssetImage("assets/icons/ic-inbox-title.png")),
+                  title: new Text("Inbox",
+//            style: ,)
+                  ),
+                ),
+
+              ],
+            ),
+          ),
+          // This container holds the align
+          Container(
+            // This align moves the children to the bottom
+              child: Align(
+                  alignment: FractionalOffset.bottomCenter,
+                  child: Container(
+                      child: Column(
+                        children: <Widget>[
+                          new ListTile(
+                            leading: const Icon(CupertinoIcons.square_arrow_left,
+                              color: Colors.red,),
+                            title: new Text('Log out',
+                              style: TextStyle(
+                                color: Colors.red,
+                              ),
+                            ),
+                            onTap: () async{
+                              SharedPreferences prefs = await SharedPreferences.getInstance();
+                              prefs.clear();
+
+                              print("EXIIIIIIIIIIIIT: ${prefs.getString("officerID")}");
+                              print("EXIIIIIIIIIIIIT name: ${prefs.getString("fullname")}");
+                              Navigator.push(
+                                  context,
+                                  new MaterialPageRoute(
+                                      builder: (context) => new loginPage()));
+                            },
+                          )
+                        ],
+                      )
+                  )
+              )
+          )
+        ],
+      ),
+    );
+  }
+}

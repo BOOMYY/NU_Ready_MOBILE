@@ -8,6 +8,7 @@ class Home_Announcement extends StatefulWidget {
 }
 
 class _Home_AnnouncementState extends State<Home_Announcement> {
+  static final Route = '/home';
   @override
   Widget build(BuildContext context) {
     return Scaffold(

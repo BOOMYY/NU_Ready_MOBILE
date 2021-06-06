@@ -1,3 +1,4 @@
+import 'package:email_auth/email_auth.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:nu_ready/style_widgets/animation/colors.dart';
@@ -19,29 +20,28 @@ class _SignupPageState extends State<SignupPage> {
   int _currentStep = 0;
   GlobalKey<FormState> _formKeys =  GlobalKey<FormState>();
   String _contButton = 'Continue';
-  Student student = Student();
+  Student student = Student('','',0,'','','','','YES');
   final TextEditingController _pass = TextEditingController();
   final TextEditingController _confirmPass = TextEditingController();
   final TextEditingController fname = TextEditingController();
   final TextEditingController lname = TextEditingController();
   final TextEditingController contactNo = TextEditingController();
   final TextEditingController studentNo = TextEditingController();
-  final TextEditingController section = TextEditingController();
+  final TextEditingController college = TextEditingController();
   final TextEditingController adviser = TextEditingController();
   final TextEditingController email = TextEditingController();
-
+  String _pwd='YES';
+  String selectedCollege;
   Future save() async{
     Map data ={
       "fname":student.fname,
       "lname":student.lname,
-      "contact":student.contact,
+      "contact":student.contact.toString(),
       "studentNo":student.studentNo,
-      "section":student.section,
-      "adviser":student.adviser,
+      "college":student.college,
       "email":student.email,
       "password":student.password,
-      "pwd":true
-
+      "pwd":student.pwd,
     };
     String body = json.encode(data);
     http.Response response = await http.post('http://192.168.254.198:4000/users/signup',headers:{
@@ -50,37 +50,131 @@ class _SignupPageState extends State<SignupPage> {
       body:body,
     );
     print(response.body);
-    Fluttertoast.showToast(
-        msg: "Sign Up Successfully",
-        toastLength: Toast.LENGTH_SHORT,
-        gravity: ToastGravity.BOTTOM,
-        backgroundColor: Colors.green,
-        textColor: Colors.white,
-        fontSize: 16.0);
+    if(response.body != null) {
+      Fluttertoast.showToast(
+          msg: "Sign Up Successfully",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+          backgroundColor: Colors.green,
+          textColor: Colors.white,
+          fontSize: 16.0);
 
-      Navigator.push(context, new MaterialPageRoute(builder: (context) =>  loginPage()));
-
-
+      Navigator.push(
+          context, new MaterialPageRoute(builder: (context) => loginPage()));
+    }else{
+      Fluttertoast.showToast(
+          msg: "Sign Up Failed",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+          backgroundColor: Colors.green,
+          textColor: Colors.white,
+          fontSize: 16.0);
+    }
   }
+
+  Widget _buildPWDType(){
+    return new Theme(
+      data: Theme.of(context).copyWith(
+        canvasColor: Colors.black,
+      ),
+      child: DropdownButtonFormField(
+        value: _pwd,
+        onChanged: (String newValue){
+          setState(() {
+            _pwd = newValue;
+            student.pwd = newValue;
+          });
+        },
+        onSaved: (String value){
+          _pwd = value;
+          student.pwd = value;
+        },
+        items: <String>['YES', 'NO']
+            .map<DropdownMenuItem<String>>((String value) {
+          return DropdownMenuItem<String>(
+            value: value,
+            child: Text(value,style: TextStyle(color: Colors.white),),
+          );
+        }).toList(),
+      ),
+    );
+  }
+  final TextEditingController _otpController = TextEditingController();
+
+  void sendOTP() async {
+    EmailAuth.sessionName = "NU Ready";
+    var res = await EmailAuth.sendOtp(receiverMail: student.email);
+    if(student.email.contains(RegExp("\b*@students.national-u\.edu.ph\$"))) {
+      if (res) {
+        Fluttertoast.showToast(
+            msg: "Check your email for the OTP",
+            toastLength: Toast.LENGTH_SHORT,
+            gravity: ToastGravity.BOTTOM,
+            backgroundColor: Colors.green,
+            textColor: Colors.white,
+            fontSize: 16.0);
+        print('OTP sent');
+      } else {
+        Fluttertoast.showToast(
+            msg: "There is a problem sending your OTP",
+            toastLength: Toast.LENGTH_SHORT,
+            gravity: ToastGravity.BOTTOM,
+            backgroundColor: Colors.green,
+            textColor: Colors.white,
+            fontSize: 16.0);
+        print('OTP sent');
+        print('OTP !sent');
+      }
+    }else{
+      Fluttertoast.showToast(
+          msg: "Sorry, we don't recognize this email address",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+          backgroundColor: Colors.green,
+          textColor: Colors.white,
+          fontSize: 16.0);
+      print('Invalid Email');
+    }
+  }
+
+  var verified = false;
+
+  void verifyOTP() {
+    var res = EmailAuth.validate(receiverMail: student.email, userOTP: _otpController.text);
+    if(res){
+      print('OTP Verified');
+      verified = res;
+    }else{
+      print('OTP !Verified');
+      verified = false;
+    }
+  }
+
 
 
   @override
   Widget build(BuildContext context) {
     return new Scaffold(
-      backgroundColor: kPrimaryColor,
+      backgroundColor: Color(0xFFF9BBBFC),
       appBar: AppBar(
-          backgroundColor: kPrimaryColor,
-          toolbarHeight: 120,
-          title:Text('Sign up',style: textStyle.copyWith(fontSize: 30.0,fontWeight: FontWeight.bold)),
+          backgroundColor: Color(0xFFF9BBBFC),
+          toolbarHeight: 50,
+          title:Text('Create an Account',
+              style: textStyle.copyWith(
+                  fontSize: 26.0,
+                  fontWeight: FontWeight.bold,
+                  color: kPrimaryColor,
+              )),
           elevation: 0,
           centerTitle: true,
       ),
       body: Container(
+        width: 500,
         child: ListView(
           children: <Widget>[
             Theme(
               data: ThemeData(
-                  primaryColor: Colors.yellow,
+                  primaryColor: kPrimaryColor,
                   buttonTheme: ButtonThemeData(
                     height: 50,
                     minWidth: 258,
@@ -88,19 +182,24 @@ class _SignupPageState extends State<SignupPage> {
       ),
 
               child: Container(
-                margin: const EdgeInsets.only(right: 50.0),
+                margin: const EdgeInsets.only(right: 0.0),
                 child: Form(
                   key: _formKeys,
                   child: Stepper(
                     steps: _signupSteps(),
                     currentStep: this._currentStep,
                     onStepTapped: (step){
-                      setState(() {
-                        this._currentStep = step;
-                        if(this._currentStep<3){
-                          _contButton = 'Continue';
-                        }else{_contButton = 'Finish';}
-                      });
+                     if(step<_currentStep){
+                       setState((){
+                       _currentStep=step;
+                     });}
+
+//                      setState(() {
+//                        this._currentStep = step;
+//                        if(this._currentStep<3){
+//                          _contButton = 'Continue';
+//                        }else{_contButton = 'Finish';}
+//                      });
                     },
                     onStepContinue: (){
                       setState(() {
@@ -117,13 +216,11 @@ class _SignupPageState extends State<SignupPage> {
                           lname.clear();
                           contactNo.clear();
                           studentNo.clear();
-                          section.clear();
+                          college.clear();
                           adviser.clear();
                           email.clear();
                           _pass.clear();
                           _confirmPass.clear();
-
-
                         }
                       });
                     },
@@ -132,11 +229,11 @@ class _SignupPageState extends State<SignupPage> {
                         children: <Widget>[
                           Expanded(
                             child: RaisedButton(
-                                color: Colors.yellow,
+                                color: kPrimaryColor,
                                 onPressed: () {
                                   if(_formKey[_currentStep].currentState.validate())
                                   onStepContinue();},
-                                child: Text(_contButton),
+                                child: Text(_contButton, style: TextStyle(color: Colors.white),),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: new BorderRadius.circular(15.0),
                                 )
@@ -158,11 +255,13 @@ class _SignupPageState extends State<SignupPage> {
                   textAlign: TextAlign.end,
                   text: TextSpan(children: <TextSpan>[
                     new TextSpan(
-                        text: "Already have an acoount?",
+                        text: "Already have an acoount?",style: TextStyle(
+                      color: Colors.black
+                    )
                             ),
                     new TextSpan(
                         text: " Sign in",
-                        style: TextStyle(color: Colors.blue),
+                        style: TextStyle(color: kPrimaryColor),
                       recognizer: new TapGestureRecognizer()..onTap = (){
                          Navigator.push(context, new MaterialPageRoute(builder: (context) => loginPage())) ;
                       }),
@@ -186,38 +285,47 @@ class _SignupPageState extends State<SignupPage> {
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text('First name',style: textStyle),
+              Text('First name*',style: textStyle),
               TextFormField(
+                textInputAction: TextInputAction.next,
+                textCapitalization: TextCapitalization.words,
                   controller: fname,
                   validator: (String value){
                     if(value.isEmpty){
-                      return 'INPUT FIRST NAME';
+                      return 'Invalid input of first name';
                     }
                     return null;
                   },
                   onChanged: (value){
                     student.fname = value;
                     },
-                  decoration: textInputDecoration),
-              Text('Last name',style: textStyle),
+                  decoration:
+                    textInputDecoration,
+
+              ),
+              Text('Last name*',style: textStyle),
               TextFormField(
+                  textInputAction: TextInputAction.next,
+                  textCapitalization: TextCapitalization.words,
                 controller: lname,
                   validator: (String value){
                     if(value.isEmpty){
-                      return 'INPUT LAST NAME';
+                      return 'Invalid input of last name';
                     }
                   },
                   onChanged: (value){
                     student.lname = value;
                   },
                   decoration: textInputDecoration),
-              Text('Contact Nos.',style: textStyle),
+              Text('Contact Nos.*',style: textStyle),
               TextFormField(
+                  textInputAction: TextInputAction.next,
+                  textCapitalization: TextCapitalization.words,
                   keyboardType: TextInputType.number,
                   controller: contactNo,
                   validator: (value){
                     if(value.length != 11){
-                      return 'INPUT VALID CONTACT NUMBER';
+                      return 'Invalid input of contact number, must contain 11 numbers only';
                     }
                   },
                   onChanged: (value)=> student.contact = num.tryParse(value),
@@ -239,42 +347,70 @@ class _SignupPageState extends State<SignupPage> {
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text('Student no.',style: textStyle),
+              Text('Student no.*',style: textStyle),
               TextFormField(
-                controller: studentNo,
+                  textInputAction: TextInputAction.next,
+                  keyboardType: TextInputType.number,
+                  controller: studentNo,
                   validator: (String value){
                     if(value.isEmpty){
-                      return 'INPUT STUDENT NUMBER';
+                      return 'Invalid input of student number';
                     }
                   },
                   onChanged: (value){
                     student.studentNo = value;
                   },
                   decoration: textInputDecoration),
-              Text('Section',style: textStyle),
-              TextFormField(
-                controller: section,
-                  validator: (String value){
-                    if(value.isEmpty){
-                      return 'INPUT COLLEGE SECTION';
-                    }
+              Text('College Department'
+                  '*',style: textStyle),
+//              TextFormField(
+//                  textInputAction: TextInputAction.next,
+//                  textCapitalization: TextCapitalization.characters,
+//                  controller: college,
+//                  validator: (String value){
+//                    if(value.isEmpty){
+//                      return 'INPUT COLLEGE';
+//                    }
+//                  },
+//                  onChanged: (value){
+//                    student.college = value;
+//                  },
+//                  decoration: textInputDecoration),s
+              SizedBox(
+                width: 400,
+                child: DropdownButtonFormField(
+                  decoration: InputDecoration(
+                    contentPadding: EdgeInsets.all(5.0),
+                    isDense: true,
+                    border: OutlineInputBorder(
+                      borderRadius: const BorderRadius.all(
+                        const Radius.circular(5.0),
+                      ),
+                    ),),
+                  value: selectedCollege,
+                  onChanged: (String newValue){
+                    setState(() {
+                      selectedCollege = newValue;
+                      student.college = newValue;
+                    });
                   },
-                  onChanged: (value){
-                    student.section = value;
-                  },
-                  decoration: textInputDecoration),
-              Text('Faculty Adviser',style: textStyle),
-              TextFormField(
-                controller: adviser,
-                  validator: (String value){
-                    if(value.isEmpty){
-                      return 'INPUT FACULTY ADVISER';
-                    }
-                  },
-                  onChanged: (value){
-                    student.adviser = value;
-                  },
-                  decoration: textInputDecoration),
+                  onSaved: (String value){
+                    selectedCollege = value;
+                  },validator: (String value){
+                  if(value==null){
+                    return 'Select college department!';
+                  }
+                },
+                  items: <String>['College of Architecture','College of \n Allied Health', 'College of Business\n and Accountancy','College of Computing and \n  Information Technology',
+                    'College of Dentistry', 'College of Education, \n  Arts and Science','College of Engineering','College of Tourism \n  and Hospitality Management']
+                      .map<DropdownMenuItem<String>>((String value) {
+                    return DropdownMenuItem<String>(
+                      value: value,
+                      child: Text(value),
+                    );
+                  }).toList(),
+                ),
+              ),
               Padding(padding: EdgeInsets.only(bottom: 10.0))
             ],
           ),
@@ -289,36 +425,65 @@ class _SignupPageState extends State<SignupPage> {
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text('Email',style: textStyle),
+              Text('Email*',style: textStyle),
               TextFormField(
+                  textInputAction: TextInputAction.next,
                   controller: email,
-                  validator: (value) => EmailValidator.validate(value)?null:"Please Enter Valid Email",
+                  validator: (value){
+                    if(!value.contains(RegExp("\b*@students.national-u\.edu.ph\$"))){
+                      return "Sorry, we don' t recognize this email address";
+                    }
+                    },
                   onChanged: (value){
                     student.email = value;
                   },
-                  decoration: textInputDecoration),
-              Text('Password',style: textStyle),
+                  decoration: textInputDecoration.copyWith(
+                    suffixIcon: TextButton(
+                      child: Text('Send OTP'),
+                        onPressed: ()=> sendOTP())
+                  )),
+
+              Text('OTP*',style: textStyle),
               TextFormField(
-                controller: _pass,
+                  textInputAction: TextInputAction.next,
+                  controller: _otpController,
+                  obscureText: true,
+                  onChanged: (value) => verifyOTP(),
+                  validator: (value){
+                    print(verified.runtimeType);
+                    print(verified);
+                    if(!verified || value.isEmpty){
+                      return 'Wrong OTP code!';
+                    }
+                  },
+
+                  decoration: textInputDecoration),
+
+              Text('Password*',style: textStyle),
+              TextFormField(
+                  textInputAction: TextInputAction.next,
+                  controller: _pass,
                   obscureText: true,
                   validator: (value){
-                    if(value.length < 8){
-                      return 'PASSWORD MUST BE 8 CHARACTERS';
+                    if(!value.contains(RegExp(r"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d]{8,}$"))){
+                      return 'must contain at least 8 characters\n 1 number 1 uppercase \n and lowercase letter';
                     }
+                    
                   },
                   onChanged: (value){
                     student.password = value;
                   },
                   decoration: textInputDecoration),
-              Text('Confirm Password',style: textStyle),
+              Text('Confirm Password*',style: textStyle),
               TextFormField(
+                  textInputAction: TextInputAction.next,
                   obscureText: true,
                   controller: _confirmPass,
                   validator: (value){
                     if(value.isEmpty){
-                      return 'CONFIRM PASSWORD';
+                      return 'Confirm password';
                     }else if(value != _pass.text){
-                      return 'Password not match';
+                      return 'Password did not match';
                     }
                   },decoration: textInputDecoration),
               Padding(padding: EdgeInsets.only(bottom: 10.0))
@@ -328,7 +493,7 @@ class _SignupPageState extends State<SignupPage> {
         isActive: _currentStep >= 2,
       ),
       Step(
-        title: Text('Others',style: textStyle),
+        title: Text('Others*',style: textStyle),
         content: Form(
           key: _formKey[3],
           child: Column(
@@ -336,12 +501,7 @@ class _SignupPageState extends State<SignupPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text('Person with disability (PWD)?',style: textStyle),
-              Row(children: <Widget>[
-                Radio(),
-                Text('No',style: textStyle),
-                Radio(),
-                Text('Yes',style: textStyle),
-              ])
+              _buildPWDType()
             ],
           ),
         ),
@@ -352,4 +512,9 @@ class _SignupPageState extends State<SignupPage> {
     return _steps;
   }
 
+}
+bool validateStructure(String value){
+  String  pattern = r'^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[!@#\$&*~]).{8,}$';
+  RegExp regExp = new RegExp(pattern);
+  return regExp.hasMatch(value);
 }

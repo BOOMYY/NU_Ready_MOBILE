@@ -4,7 +4,7 @@ import 'package:nu_ready/style_widgets/style.dart';
 import 'package:nu_ready/view/SafetyOfficer/announcement.dart';
 import 'package:nu_ready/view/home/widgets/home_drawer.dart';
 import 'package:http/http.dart' as http;
-
+import 'package:intl/intl.dart';
 class postAnnouncementPage extends StatefulWidget {
   @override
   _postAnnouncementPageState createState() => _postAnnouncementPageState();
@@ -23,14 +23,38 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
 
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
-  Announcement announcement = Announcement('','EARTQUAKE','EXTREMELY SEVERE','');
+  Announcement announcement = Announcement('','EARTQUAKE','EXTREMELY SEVERE','','','');
+
+
+  @override
+  void initState() {
+    super.initState();
+    date();
+    time();
+  }
+
+  String date() {
+    DateTime now = new DateTime.now();
+    String formatDate = DateFormat('MMM-dd-yyyy').format(now);
+    print(formatDate);
+    return formatDate.toString();
+  }
+  String time() {
+    DateTime now = new DateTime.now();
+    String formatDate = DateFormat.jm().format(now);
+    print(formatDate);
+    return formatDate.toString();
+  }
+
 
   Future save() async{
     Map data ={
       "subject":announcement.subject,
       "typeOfAnnouncement":announcement.type,
       "severity":announcement.severity,
-      "message":announcement.message
+      "message":announcement.message,
+      "date":announcement.date = date(),
+      "time":announcement.time = time()
     };
     String body = json.encode(data);
     http.Response response = await http.post('http://192.168.254.198:4000/announcement/post',headers:{

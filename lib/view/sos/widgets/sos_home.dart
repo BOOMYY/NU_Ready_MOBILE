@@ -6,6 +6,8 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
+import 'package:audioplayers/audioplayers.dart';
+import 'package:audioplayers/audio_cache.dart';
 
 class Sos_Home extends StatefulWidget {
   @override
@@ -14,7 +16,15 @@ class Sos_Home extends StatefulWidget {
 
 class _Sos_HomeState extends State<Sos_Home> {
 
-  String id,name,studentNo;
+  AudioCache _audioCache;
+  String id,name,studentNo,verify;
+
+  final List<String> mainBldg = ['1st Floor', '2nd Floor', '3rd Floor', '4th Floor', '5th Floor', '6th Floor', '7th Floor', '8th Floor','9th Floor','10th Floor','11th Floor','12th Floor'];
+  final List<String> annex  =['1st Floor', '2nd Floor', '3rd Floor', '4th Floor', '5th Floor', '6th Floor', '7th Floor', '8th Floor','9th Floor','10th Floor','11th Floor','12th Floor','13th Floor','14th Floor'];
+  String selectedBldg;
+  String selectedBldgVal;
+  List<String>FloorList=[];
+  String currentBldg;
 
   String date() {
     DateTime now = new DateTime.now();
@@ -30,7 +40,7 @@ class _Sos_HomeState extends State<Sos_Home> {
   }
 
 
-  SOS report = SOS('','','','','','');
+  SOS report = SOS('','','','','','','');
 
   Future save() async{
     Map data ={
@@ -55,20 +65,116 @@ class _Sos_HomeState extends State<Sos_Home> {
       id =prefs.getString("id");
       name = prefs.getString("name");
       studentNo = prefs.getString("studentNo");
-
+      verify = prefs.getString("verify");
     });
     report.ID = id;
     report.name = name;
     print(report.ID);
     print(report.name);
+    print(verify);
   }
 
   @override
   void initState() {
     super.initState();
+    _audioCache = AudioCache(prefix: "audios/",fixedPlayer: AudioPlayer()..setReleaseMode(ReleaseMode.STOP));
     getUserID();
     date();
     time();
+  }
+
+  Widget _buildBldgType(){
+    return Padding(
+      padding: const EdgeInsets.all(8.0),
+      child: Container(
+        child: SizedBox(
+          width: 250,
+          child: DropdownButtonFormField(
+            decoration: InputDecoration(
+              hintText: "Select building*",
+              contentPadding: EdgeInsets.all(10.0),
+              isDense: true,
+              border: OutlineInputBorder(
+                borderRadius: const BorderRadius.all(
+                  const Radius.circular(5.0),
+                ),
+              ),),
+            value: currentBldg,
+            onChanged: (String newValue){
+              FloorList = newValue == 'Main Bldg' ? mainBldg : annex;
+              setState(() {
+                if(newValue=='Main Bldg'){
+                  selectedBldg='1st Floor';
+                  //report.possibleReport='1st Floor';
+                }else if(newValue=='Annex'){
+                  selectedBldg='1st Floor';
+                  //report.possibleReport='1st Floor';
+                }
+                currentBldg = newValue;
+                //report.report = newValue;
+              });
+            },
+            onSaved: (String value){
+              currentBldg = value;
+            },validator: (String value){
+            if(value==null){
+              return 'Select what building!';
+            }
+          },
+            items: <String>['Main Bldg', 'Annex']
+                .map<DropdownMenuItem<String>>((String value) {
+              return DropdownMenuItem<String>(
+                value: value,
+                child: Text(value),
+              );
+            }).toList(),
+          ),
+        ),
+      ),
+    );
+  }
+
+
+  Widget _buildFloor(){
+    return Padding(
+      padding: const EdgeInsets.all(5.0),
+      child: Container(
+        child: SizedBox(
+          width: 250,
+          child: DropdownButtonFormField(
+            decoration: InputDecoration(
+              hintText: "Select floor level*",
+              contentPadding: EdgeInsets.all(10.0),
+              isDense: true,
+              border: OutlineInputBorder(
+                borderRadius: const BorderRadius.all(
+                  const Radius.circular(5.0),
+                ),
+              ),),
+            value: selectedBldg,
+            onChanged: (String newValue){
+              selectedBldg = newValue;
+              //report.possibleReport = newValue;
+            },
+            onSaved: (String newValue){
+              selectedBldg = newValue;
+              //report.possibleReport = newValue;
+            },
+            validator: (String value){
+              if(value==null){
+                return 'Select a floor!';
+              }
+            },
+            items: FloorList.map((e){
+              return DropdownMenuItem<String>(
+                value: e,
+                child: Text('$e'),
+              );
+            }).toList(),
+          ),
+        ),
+      ),
+    );
   }
 
 
@@ -82,10 +188,7 @@ class _Sos_HomeState extends State<Sos_Home> {
           children: <Widget> [
             Padding(
               padding: const EdgeInsets.all(10.0),
-              child: Container(
-                color: gray,
-                height: 70,
-                child: Expanded(
+
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: <Widget>[
@@ -100,12 +203,14 @@ class _Sos_HomeState extends State<Sos_Home> {
                     ],
                   ),
                 ),
-              ),
-            ),
+            _buildBldgType(),
+            _buildFloor(),
+
             //TODO SOS BUTTON HERE
             FlatButton(
                 onLongPress: (){
                   save();
+//                  _audioCache.play('purge.mp3');
                 },
                 onPressed: (){
                   debugPrint('SOS clicked!');
@@ -130,13 +235,7 @@ class _Sos_HomeState extends State<Sos_Home> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.location_on,
-                      color: Colors.red,
-                    ),
-                    Text("Location here",
-                      style: TextStyle(
-                        fontSize: 14,
-                      ),),
+
                   ],
                 ),
               ),
