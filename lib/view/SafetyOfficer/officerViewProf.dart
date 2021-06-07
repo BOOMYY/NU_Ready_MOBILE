@@ -34,7 +34,7 @@ class _officerViewProfileState extends State<officerViewProfile> {
     };
     String body = json.encode(data);
     http.Response response = await http.patch(
-      'http://192.168.254.198:4000/users/${id}', headers: {
+      'http://192.168.100.48:4000/users/${id}', headers: {
       'Content-Type': 'application/json; charset=utf-8'
     },
       body: body,

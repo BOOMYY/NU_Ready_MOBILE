@@ -50,7 +50,7 @@ class _officerSOSState extends State<officerSOS> {
       "location":report.location = "SAMPLE"
     };
     String body = json.encode(data);
-    http.Response response = await http.post('http://192.168.254.198:4000/sos/post',headers:{
+    http.Response response = await http.post('http://192.168.100.48:4000/sos/post',headers:{
       'Content-Type':'application/json; charset=utf-8'
     },
       body:body,

@@ -69,14 +69,14 @@ class _facultyReportState extends State<facultyReport> {
       "time":report.time = time()
     };
     String body = json.encode(data);
-    http.Response response = await http.post('http://192.168.254.198:4000/report/post',headers:{
+    http.Response response = await http.post('http://192.168.100.48:4000/report/post',headers:{
       'Content-Type':'application/json; charset=utf-8'
     },
       body:body,
     );
     print(response.body);
     print("andito ako");
-    if(response.statusCode == 200){
+    if(response.statusCode == 201){
       print("checking");
       Fluttertoast.showToast(
           msg: "Report Successfully",
@@ -426,12 +426,7 @@ class _facultyReportState extends State<facultyReport> {
                           ),
                           onPressed: ()  {
                             if(_formKey.currentState.validate()){
-                                showDialog(
-                                    context: context,
-                                    builder: (BuildContext context) {
-                                      return SimpleDialog();
-                                    });
-
+                                _showMyDialog();
                             }}),
                     ],
                   ))

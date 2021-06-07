@@ -45,7 +45,7 @@ class _Status_ListState extends State<Status_List> {
 
   Future<List<StudentFetch>> fetchAlbum() async {
     try {
-      final String jsonplaceholder = "http://192.168.254.198:4000/users";
+      final String jsonplaceholder = "http://192.168.100.48:4000/users";
       final response = await http.get(jsonplaceholder);
       print(response.body);
 

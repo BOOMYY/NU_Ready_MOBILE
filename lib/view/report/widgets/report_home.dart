@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
 import 'package:nu_ready/style_widgets/style.dart';
-import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:nu_ready/view/report/widgets/report.dart';
 import 'package:progress_state_button/iconed_button.dart';
 import 'package:progress_state_button/progress_button.dart';
@@ -374,7 +373,7 @@ class _Report_HomeState extends State<Report_Home> {
       "time":report.time = time()
     };
     String body = json.encode(data);
-    http.Response response = await http.post('http://192.168.254.198:4000/report/post',headers:{
+    http.Response response = await http.post('http://192.168.100.48:4000/report/post',headers:{
       'Content-Type':'application/json; charset=utf-8'
     },
       body:body,

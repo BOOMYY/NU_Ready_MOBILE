@@ -19,7 +19,7 @@ class _ViewProfileState extends State<ViewProfile> {
   String section = "inf";
   String adviser = "ss";
   Student student = Student('','',0,'','','','','YES');
-
+  bool isEnabled = false;
   Future<Null> getUserID()async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     setState(() {
@@ -38,7 +38,7 @@ class _ViewProfileState extends State<ViewProfile> {
     };
     String body = json.encode(data);
     http.Response response = await http.patch(
-      'http://192.168.254.198:4000/users/${id}', headers: {
+      'http://192.168.100.48:4000/users/${id}', headers: {
       'Content-Type': 'application/json; charset=utf-8'
     },
       body: body,
@@ -102,13 +102,16 @@ class _ViewProfileState extends State<ViewProfile> {
                   Container(
                     width: 300,
                     child: TextField(
+                      enabled:  isEnabled,
                       decoration: InputDecoration(
                         border: OutlineInputBorder(
                           borderSide: BorderSide(color: Colors.white30),
                         ),
                         isDense: true,
                           contentPadding: EdgeInsets.all(8),
-                          labelText: name
+                          labelText: name,
+                          labelStyle: TextStyle(color: isEnabled ? Colors.black : Colors.black),
+
                       ),
                     ),
                   ),
@@ -116,13 +119,15 @@ class _ViewProfileState extends State<ViewProfile> {
                   Container(
                     width: 300,
                     child: TextField(
+                      enabled: false,
                       decoration: InputDecoration(
                           border: OutlineInputBorder(
                             borderSide: BorderSide(color: Colors.white30),
                           ),
                           isDense: true,
                           contentPadding: EdgeInsets.all(8),
-                          labelText: studentNo
+                          labelText: studentNo,
+                          labelStyle: TextStyle(color: isEnabled ? Colors.black : Colors.black),
                       ),
                     ),
                   ),
@@ -136,7 +141,8 @@ class _ViewProfileState extends State<ViewProfile> {
                           ),
                           isDense: true,
                           contentPadding: EdgeInsets.all(8),
-                          labelText: section
+                          labelText: section,
+                          labelStyle: TextStyle(color: isEnabled ? Colors.black : Colors.black),
                       ),
                       onChanged: (val) {
                         setState(() {
