@@ -1,7 +1,9 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:nu_ready/style_widgets/animation/colors.dart';
 import 'package:nu_ready/view/signup_screen/student.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -19,6 +21,18 @@ class _ViewProfileState extends State<ViewProfile> {
   String section = "inf";
   String adviser = "ss";
   Student student = Student('','',0,'','','','','YES');
+  File _pickedimage;
+
+  Future getImages() async {
+    var pickedFile = await ImagePicker.pickImage(source: ImageSource.gallery);
+    setState(() {
+      if (pickedFile != null) {
+        _pickedimage = pickedFile;
+      } else {
+        print('No image selected.');
+      }
+    });
+  }
 
   Future<Null> getUserID()async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -88,16 +102,41 @@ class _ViewProfileState extends State<ViewProfile> {
       ),
       body: SingleChildScrollView(
         child: Container(
-          padding: EdgeInsets.all(10),
+          padding: EdgeInsets.all(5),
           child: Center(
               child: Column(
                 children: <Widget>[
-                  CircleAvatar(
-  //              TODO DITO YUNG IMAGE
-                    backgroundImage: NetworkImage("https://i.pinimg.com/originals/f9/ee/d8/f9eed84134054f2cbe12f5a1365f57c5.jpg"),
-                    backgroundColor: Colors.black,
-                    radius: 60,
+                  Stack(children: [
+                    Container(
+                      margin: EdgeInsets.symmetric(vertical: 30, horizontal: 30),
+                      child: CircleAvatar(radius: 71,
+                        backgroundColor: kPrimaryColor,
+                        child: CircleAvatar(
+                          radius: 65,
+                          backgroundColor: kPrimaryColor,
+                          backgroundImage: _pickedimage == null
+                              ? null
+                              : FileImage(_pickedimage),
+
+
+                   ),
                   ),
+                 ),
+                   Positioned(
+                     top: 120,
+                       left: 110,
+                       child: InkWell(
+                         onTap: getImages,
+                         child: RawMaterialButton(
+                           elevation: 10,
+                           fillColor: Colors.red,
+                           child: Icon(Icons.add_a_photo),
+                           padding: EdgeInsets.all(15.0),
+                           shape: CircleBorder(),
+
+                         ),
+                       )),
+                  ]),
                   SizedBox(height: 15,),
                   Container(
                     width: 300,
@@ -185,11 +224,11 @@ class _ViewProfileState extends State<ViewProfile> {
                       ],
                     ),
                   )
-                  ],
-              ),
-          ),
+
+
+          ]),
         ),
-      ),
+      ),)
     );
   }
 }

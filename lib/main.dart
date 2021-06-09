@@ -35,7 +35,7 @@ Future <void> main() async{
      }else{
       runApp(MaterialApp(
 
-          home: facultyHomePage()));
+          home: loginPage()));
     }
 }
 

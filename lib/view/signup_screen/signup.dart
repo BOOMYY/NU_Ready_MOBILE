@@ -2,6 +2,7 @@ import 'package:email_auth/email_auth.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:nu_ready/style_widgets/animation/colors.dart';
+import 'package:nu_ready/view/Faculty/widgets/facultyCons.dart';
 import 'package:nu_ready/view/login_screen/login.dart';
 import 'shared/constants.dart';
 import './student.dart';
@@ -21,17 +22,20 @@ class _SignupPageState extends State<SignupPage> {
   GlobalKey<FormState> _formKeys =  GlobalKey<FormState>();
   String _contButton = 'Continue';
   Student student = Student('','',0,'','','','','YES');
+  Faculty faculty = Faculty();
   final TextEditingController _pass = TextEditingController();
   final TextEditingController _confirmPass = TextEditingController();
   final TextEditingController fname = TextEditingController();
   final TextEditingController lname = TextEditingController();
   final TextEditingController contactNo = TextEditingController();
   final TextEditingController studentNo = TextEditingController();
+  final TextEditingController facultyNo = TextEditingController();
   final TextEditingController college = TextEditingController();
   final TextEditingController adviser = TextEditingController();
   final TextEditingController email = TextEditingController();
   String _pwd='YES';
   String selectedCollege;
+  String selectedUsers;
   Future save() async{
     Map data ={
       "fname":student.fname,
@@ -45,6 +49,45 @@ class _SignupPageState extends State<SignupPage> {
     };
     String body = json.encode(data);
     http.Response response = await http.post('http://192.168.254.198:4000/users/signup',headers:{
+      'Content-Type':'application/json; charset=utf-8'
+    },
+      body:body,
+    );
+    print(response.body);
+    if(response.body != null) {
+      Fluttertoast.showToast(
+          msg: "Sign Up Successfully",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+          backgroundColor: Colors.green,
+          textColor: Colors.white,
+          fontSize: 16.0);
+
+      Navigator.push(
+          context, new MaterialPageRoute(builder: (context) => loginPage()));
+    }else{
+      Fluttertoast.showToast(
+          msg: "Sign Up Failed",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+          backgroundColor: Colors.green,
+          textColor: Colors.white,
+          fontSize: 16.0);
+    }
+  }
+  Future facultySave() async{
+    Map data ={
+      "fname":faculty.fname,
+      "lname":faculty.lname,
+//      "contact":student.contact.toString(),
+      "employeeID":faculty.employeeID,
+      "college":faculty.college,
+      "email":faculty.email,
+      "password":faculty.password,
+//      "pwd":student.pwd,
+    };
+    String body = json.encode(data);
+    http.Response response = await http.post('http://192.168.254.198:4000/faculty/signup',headers:{
       'Content-Type':'application/json; charset=utf-8'
     },
       body:body,
@@ -204,23 +247,29 @@ class _SignupPageState extends State<SignupPage> {
                     onStepContinue: (){
                       setState(() {
                         if(this._currentStep==2){
-                          _contButton = 'Finish';
+                          _contButton = 'Continue';
                           this._currentStep = this._currentStep+1;
                         }else if(this._currentStep < this._signupSteps().length -1){
                           _contButton = 'Continue';
                           this._currentStep = this._currentStep+1;
                           print(this._currentStep);
                         }else{
-                          save();
-                          fname.clear();
-                          lname.clear();
-                          contactNo.clear();
-                          studentNo.clear();
-                          college.clear();
-                          adviser.clear();
-                          email.clear();
-                          _pass.clear();
-                          _confirmPass.clear();
+                          if(selectedUsers == 'Students'){
+                            print("Andito students");
+                          }else if(selectedUsers == 'Faculty'){
+                            print("ANDITO AKO");
+//                            facultySave();
+                          }
+//
+//                          fname.clear();
+//                          lname.clear();
+//                          contactNo.clear();
+//                          studentNo.clear();
+//                          college.clear();
+//                          adviser.clear();
+//                          email.clear();
+//                          _pass.clear();
+//                          _confirmPass.clear();
                         }
                       });
                     },
@@ -347,7 +396,43 @@ class _SignupPageState extends State<SignupPage> {
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text('Student no.*',style: textStyle),
+              SizedBox(
+                width: 400,
+                child: DropdownButtonFormField(
+                  decoration: InputDecoration(
+                    contentPadding: EdgeInsets.all(5.0),
+                    isDense: true,
+                    border: OutlineInputBorder(
+                      borderRadius: const BorderRadius.all(
+                        const Radius.circular(5.0),
+                      ),
+                    ),),
+                  value: selectedUsers,
+                  onChanged: (String newValue){
+                    setState(() {
+                      selectedUsers = newValue;
+//                      student.college = newValue;
+                    });
+                  },
+                  onSaved: (String value){
+//                    selectedCollege = value;
+                  },validator: (String value){
+                  if(value==null){
+                    return 'Select college department!';
+                  }
+                },
+                  items: <String>['Students','Faculty','Safety Officer']
+                      .map<DropdownMenuItem<String>>((String value) {
+                    return DropdownMenuItem<String>(
+                      value: value,
+                      child: Text(value),
+                    );
+                  }).toList(),
+                ),
+              ),
+              selectedUsers =='Students'?
+              Text('Student no.*',style: textStyle):Text('Faculty.*',style: textStyle),
+              selectedUsers == 'Students'?
               TextFormField(
                   textInputAction: TextInputAction.next,
                   keyboardType: TextInputType.number,
@@ -359,6 +444,19 @@ class _SignupPageState extends State<SignupPage> {
                   },
                   onChanged: (value){
                     student.studentNo = value;
+                  },
+                  decoration: textInputDecoration):
+              TextFormField(
+                  textInputAction: TextInputAction.next,
+                  keyboardType: TextInputType.number,
+                  controller: facultyNo,
+                  validator: (String value){
+                    if(value.isEmpty){
+                      return 'Invalid input of faculty number';
+                    }
+                  },
+                  onChanged: (value){
+                    faculty.employeeID = value;
                   },
                   decoration: textInputDecoration),
               Text('College Department'
@@ -468,7 +566,7 @@ class _SignupPageState extends State<SignupPage> {
                     if(!value.contains(RegExp(r"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d]{8,}$"))){
                       return 'must contain at least 8 characters\n 1 number 1 uppercase \n and lowercase letter';
                     }
-                    
+
                   },
                   onChanged: (value){
                     student.password = value;
