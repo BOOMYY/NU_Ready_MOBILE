@@ -32,7 +32,8 @@ class _facultyHomePageState extends State<facultyHomePage> {
   }
 
   void _onItemTapped(int selectedIndex) {
-    _pageController.jumpToPage(selectedIndex);
+//    _pageController.jumpToPage(selectedIndex);
+    _pageController.animateToPage(selectedIndex, duration: Duration(milliseconds: 500), curve: Curves.ease);
   }
 
   btnNav({ImageIcon icon, Text title}){

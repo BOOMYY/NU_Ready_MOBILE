@@ -85,7 +85,7 @@ class _facultySOSState extends State<facultySOS> {
       padding: const EdgeInsets.all(8.0),
       child: Container(
         child: SizedBox(
-          width: 250,
+          width: 150,
           child: DropdownButtonFormField(
             decoration: InputDecoration(
               hintText: "Select building*",
@@ -137,7 +137,7 @@ class _facultySOSState extends State<facultySOS> {
       padding: const EdgeInsets.all(5.0),
       child: Container(
         child: SizedBox(
-          width: 250,
+          width: 150,
           child: DropdownButtonFormField(
             decoration: InputDecoration(
               hintText: "Select floor level*",
@@ -179,66 +179,90 @@ class _facultySOSState extends State<facultySOS> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: Container(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: <Widget> [
-            Padding(
-              padding: const EdgeInsets.all(10.0),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-
-                    Center(
-                      child: Text("Press and Hold for 3 seconds to activate",
-                        style: TextStyle(
-                          color: Colors.black,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w500,
-                        ),),
-                    ),
-                  ],
-                ),
-              ),
-            _buildBldgType(),
-            _buildFloor(),
-            //TODO SOS BUTTON HERE
-            FlatButton(
-              onLongPress: (){
-                save();
-                _audioCache.play('purge.mp3');
-              },
-              onPressed: (){
-                debugPrint('SOS clicked!');
-              },
-//                child: Padding(
-//                  padding: EdgeInsets.symmetric(vertical: 1 * SizeConfig.heightMultiplier),
-              child: Image.asset("assets/icons/sos-button.png",
-                  height: 250,
-                  fit: BoxFit.fill),
-//                ),
+      appBar: AppBar(
+        backgroundColor: kPrimaryColor,
+        title: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Image.asset(
+              "assets/icons/ic-title-request-help.png",
+              height: 30,
             ),
-            //TODO CONTEXT: WILL APPEAR ONLY AFTER CLICKING SO DAPAT NA-KAHIDE MUNA
-            Text("Looking for help!!!",
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-              ),),
-            //TODO LOCATION: WILL APPEAR ONLY AFTER CLICKING SO DAPAT NA-KAHIDE MUNA
-            Container(
-              alignment: Alignment.bottomCenter,
-              child: Container(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-
-                  ],
-                ),
-              ),
-            ),
+            const SizedBox(width: 10),
+            Text("REQUEST FOR HELP"),
           ],
         ),
+      ),
+      body: SingleChildScrollView(
+        child: Container(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: <Widget> [
+              SizedBox(
+                height: 20.0,
+              ),
+              Padding(
+                padding: const EdgeInsets.all(10.0),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
 
+                      Center(
+                        child: Text("Press and Hold for 3 seconds to activate",
+                          style: TextStyle(
+                            color: Colors.black,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w500,
+                          ),),
+                      ),
+                    ],
+                  ),
+                ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  _buildBldgType(),
+                  _buildFloor(),
+                ],
+              ),
+              //TODO SOS BUTTON HERE
+              FlatButton(
+                onLongPress: (){
+                  save();
+                  _audioCache.play('purge.mp3');
+                },
+                onPressed: (){
+                  debugPrint('SOS clicked!');
+                },
+//                child: Padding(
+//                  padding: EdgeInsets.symmetric(vertical: 1 * SizeConfig.heightMultiplier),
+                child: Image.asset("assets/icons/sos-button.png",
+                    height: 250,
+                    fit: BoxFit.fill),
+//                ),
+              ),
+              //TODO CONTEXT: WILL APPEAR ONLY AFTER CLICKING SO DAPAT NA-KAHIDE MUNA
+              Text("Looking for help!!!",
+                style: TextStyle(
+                  fontSize: 32.0,
+                  fontWeight: FontWeight.bold,
+                ),),
+              //TODO LOCATION: WILL APPEAR ONLY AFTER CLICKING SO DAPAT NA-KAHIDE MUNA
+              Container(
+                alignment: Alignment.bottomCenter,
+                child: Container(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+
+        ),
       ),
     );
   }

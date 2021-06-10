@@ -114,7 +114,7 @@ class _Report_HomeState extends State<Report_Home> {
               _currentReport = value;
             },validator: (String value){
             if(value==null){
-              return 'Select type of report!';
+              return 'Please select possible report/threat!';
             }
           },
             items: <String>['Slippery Floor','Unprotected Electrical Wires', 'Broken Equipment', 'Water Leakage', 'Faulty Pavement/Floor','Head Injuries', 'Sprains/Stains', 'Dislocated Joints', 'Fractures/Broken Bones', 'Slip/Fall', 'Panic Attacks', 'Passed Out']
@@ -157,7 +157,7 @@ class _Report_HomeState extends State<Report_Home> {
             },
             validator: (String value){
               if(value==null){
-                return 'Select possible report/threat!';
+                return 'Please select possible report/threat!';
               }
             },
             items: listahan.map((e){
@@ -206,7 +206,7 @@ class _Report_HomeState extends State<Report_Home> {
               currentBldg = value;
             },validator: (String value){
             if(value==null){
-              return 'Select what building!';
+              return 'Please select a building';
             }
           },
             items: <String>['Main Bldg', 'Annex']
@@ -250,7 +250,7 @@ class _Report_HomeState extends State<Report_Home> {
             },
             validator: (String value){
               if(value==null){
-                return 'Select a floor!';
+                return 'Please select a building';
               }
             },
             items: FloorList.map((e){
@@ -287,7 +287,7 @@ class _Report_HomeState extends State<Report_Home> {
             minLines: 7,
             validator: (String value){
               if(value.isEmpty){
-                return 'PLEASE ENTER SOMETHING';
+                return 'Please select in the options';
               }
             },onSaved: (String value){
             report.message = value;

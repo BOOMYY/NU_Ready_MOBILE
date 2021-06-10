@@ -195,7 +195,7 @@ class _facultyReportState extends State<facultyReport> {
             },
             validator: (String value) {
               if (value == null) {
-                return 'PLEASE ENTER SOMETHING';
+                return 'Please select possible report/threat!';
               }
             },
             items: <String>['HAZARD', 'ACCIDENT/INCIDENT']
@@ -239,7 +239,7 @@ class _facultyReportState extends State<facultyReport> {
             },
             validator: (String value) {
               if (value == null) {
-                return 'PLEASE ENTER SOMETHING';
+                return 'Please select possible report/threat!';
               }
             },
             items: listahan.map((e) {
@@ -291,7 +291,7 @@ class _facultyReportState extends State<facultyReport> {
             },
             validator: (String value) {
               if (value == null) {
-                return 'PLEASE ENTER SOMETHING';
+                return 'Please select a building';
               }
             },
             items: <String>['Main Bldg', 'Annex']
@@ -335,7 +335,7 @@ class _facultyReportState extends State<facultyReport> {
             },
             validator: (String value) {
               if (value == null) {
-                return 'PLEASE ENTER SOMETHING';
+                return 'Please select a building';
               }
             },
             items: FloorList.map((e) {
@@ -372,11 +372,6 @@ class _facultyReportState extends State<facultyReport> {
             ),
             maxLines: 10,
             minLines: 7,
-            validator: (String value) {
-              if (value.isEmpty) {
-                return 'PLEASE ENTER SOMETHING';
-              }
-            },
             onSaved: (String value) {
               report.message = value;
             },
@@ -405,7 +400,7 @@ class _facultyReportState extends State<facultyReport> {
           ),
           actions: <Widget>[
             TextButton(
-              child: const Text('Report'),
+              child: const Text('Okay, report it'),
               onPressed: () {
                 print("DITO BOI");
                 save();

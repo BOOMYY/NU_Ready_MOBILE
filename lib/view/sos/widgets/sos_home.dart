@@ -259,11 +259,9 @@ class _Sos_HomeState extends State<Sos_Home> {
                   _buildFloor(),
                 ],
               ),
-
               SizedBox(
                 height: 20.0,
               ),
-
               //TODO SOS BUTTON HERE
               FlatButton(
                 onLongPress: () {
