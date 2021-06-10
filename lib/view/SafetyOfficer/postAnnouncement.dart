@@ -57,7 +57,7 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
       "time":announcement.time = time()
     };
     String body = json.encode(data);
-    http.Response response = await http.post('http://192.168.254.198:4000/announcement/post',headers:{
+    http.Response response = await http.post(Uri.parse('http://192.168.254.198:4000/announcement/post'),headers:{
       'Content-Type':'application/json; charset=utf-8'
     },
       body:body,

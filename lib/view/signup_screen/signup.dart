@@ -54,8 +54,8 @@ class _SignupPageState extends State<SignupPage> {
       "pwd": student.pwd,
     };
     String body = json.encode(data);
-    http.Response response = await http.post(
-      'http://192.168.254.198:4000/users/signup',
+    http.Response response = await http.post(Uri.parse(
+      'http://192.168.254.198:4000/users/signup'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
@@ -94,8 +94,8 @@ class _SignupPageState extends State<SignupPage> {
 //      "pwd":student.pwd,
     };
     String body = json.encode(data);
-    http.Response response = await http.post(
-      'http://192.168.254.198:4000/faculty/signup',
+    http.Response response = await http.post(Uri.parse(
+      'http://192.168.254.198:4000/faculty/signup'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );

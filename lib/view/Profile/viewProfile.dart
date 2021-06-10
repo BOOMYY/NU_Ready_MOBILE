@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:image_picker/image_picker.dart';
@@ -22,12 +21,13 @@ class _ViewProfileState extends State<ViewProfile> {
   String adviser = "ss";
   Student student = Student('', '', 0, '', '', '', '', '');
   File _pickedimage;
+  final picker = ImagePicker();
 
   Future getImages() async {
-    var pickedFile = await ImagePicker.pickImage(source: ImageSource.gallery);
+    var pickedFile = await picker.getImage(source: ImageSource.gallery);
     setState(() {
       if (pickedFile != null) {
-        _pickedimage = pickedFile;
+        _pickedimage = File(pickedFile.path);
       } else {
         print('No image selected.');
       }
@@ -51,8 +51,8 @@ class _ViewProfileState extends State<ViewProfile> {
       "college": student.college,
     };
     String body = json.encode(data);
-    http.Response response = await http.patch(
-      'http://192.168.254.198:4000/users/${id}',
+    http.Response response = await http.patch(Uri.parse(
+      'http://192.168.254.198:4000/users/${id}'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );

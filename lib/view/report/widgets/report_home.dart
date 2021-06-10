@@ -369,7 +369,7 @@ class _Report_HomeState extends State<Report_Home> {
       "time":report.time = time()
     };
     String body = json.encode(data);
-    http.Response response = await http.post('http://192.168.254.198:4000/report/post',headers:{
+    http.Response response = await http.post(Uri.parse('http://192.168.254.198:4000/report/post'),headers:{
       'Content-Type':'application/json; charset=utf-8'
     },
       body:body,
@@ -396,10 +396,16 @@ class _Report_HomeState extends State<Report_Home> {
         return AlertDialog(
           title: const Text('REPORT'),
           content: SingleChildScrollView(
-            child: ListBody(
-              children: const <Widget>[
-
-                Text('Are you sure you want to report?'),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                ListBody(
+                  children: const <Widget>[
+                    Icon(Icons.warning_amber_outlined,size: 24.0,),
+                    SizedBox(height: 10.0,),
+                    Text('Are you sure you want to report?'),
+                  ],
+                ),
               ],
             ),
           ),

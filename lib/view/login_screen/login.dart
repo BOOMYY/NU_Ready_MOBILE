@@ -39,7 +39,7 @@ class _loginPageState extends State<loginPage> {
       "password":student.password,
     };
       String body = json.encode(data);
-      http.Response response = await http.post('http://192.168.254.198:3000/users/signin', headers: {
+      http.Response response = await http.post(Uri.parse('http://192.168.254.198:3000/users/signin'), headers: {
         'Content-Type': 'application/json; charset=utf-8'
       },
         body: body,
@@ -79,7 +79,7 @@ class _loginPageState extends State<loginPage> {
 
 
     String body = json.encode(data);
-    http.Response response = await http.post('http://192.168.254.198:3000/faculty/signin',headers:{
+    http.Response response = await http.post(Uri.parse('http://192.168.254.198:3000/faculty/signin'),headers:{
       'Content-Type':'application/json; charset=utf-8'
     },
       body:body,
@@ -107,7 +107,7 @@ class _loginPageState extends State<loginPage> {
 
 
     String body = json.encode(data);
-    http.Response response = await http.post('http://192.168.254.198:3000/officer/signin',headers:{
+    http.Response response = await http.post(Uri.parse('http://192.168.254.198:3000/officer/signin'),headers:{
       'Content-Type':'application/json; charset=utf-8'
     },
       body:body,

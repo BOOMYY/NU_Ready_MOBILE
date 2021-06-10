@@ -66,7 +66,7 @@ class _officerReportState extends State<officerReport> {
       "time":report.time = time()
     };
     String body = json.encode(data);
-    http.Response response = await http.post('http://192.168.254.198:4000/report/post',headers:{
+    http.Response response = await http.post(Uri.parse('http://192.168.254.198:4000/report/post'),headers:{
       'Content-Type':'application/json; charset=utf-8'
     },
       body:body,

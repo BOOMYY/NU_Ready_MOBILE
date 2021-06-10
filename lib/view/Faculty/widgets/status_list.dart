@@ -46,7 +46,7 @@ class _Status_ListState extends State<Status_List> {
   Future<List<StudentFetch>> fetchAlbum() async {
     try {
       final String jsonplaceholder = "http://192.168.254.198:4000/users";
-      final response = await http.get(jsonplaceholder);
+      final response = await http.get(Uri.parse(jsonplaceholder));
       print(response.body);
 
       if(200 == response.statusCode){

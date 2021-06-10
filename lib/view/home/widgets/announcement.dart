@@ -30,7 +30,7 @@ class _announcementPageState extends State<announcementPage> {
   Future<List<AnnouncementFetch>> fetchAnnouncement() async {
     try {
     final String jsonplaceholder = "http://192.168.254.198:4000/announcement";
-    final response = await http.get(jsonplaceholder);
+    final response = await http.get(Uri.parse(jsonplaceholder));
     print(response.body);
 
     if(200 == response.statusCode){

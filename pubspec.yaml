@@ -24,14 +24,14 @@ dependencies:
   email_auth: ^0.0.1
   fluttertoast: ^7.1.6
   email_validator: '^1.0.6'
-  shared_preferences: ^2.0.5
-  http: ^0.12.2
+  shared_preferences: ^0.5.12+4
+  http: ^0.13.3
   flutter:
     sdk: flutter
   cupertino_icons: ^1.0.1
-  audioplayers: ^0.13.0
+  audioplayers: ^0.17.0
   intl: ^0.15.7
-  image_picker:
+  image_picker: ^0.8.0
 
 dev_dependencies:
   flutter_test:

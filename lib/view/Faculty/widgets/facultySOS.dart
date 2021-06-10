@@ -1,3 +1,4 @@
+import 'package:audioplayers/audio_cache.dart';
 import 'package:flutter/material.dart';
 import 'package:nu_ready/style_widgets/style.dart';
 import 'package:intl/intl.dart';
@@ -6,7 +7,6 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:audioplayers/audioplayers.dart';
-import 'package:audioplayers/audio_cache.dart';
 
 class facultySOS extends StatefulWidget {
   @override
@@ -50,10 +50,10 @@ class _facultySOSState extends State<facultySOS> {
       "location":report.location = "SAMPLE"
     };
     String body = json.encode(data);
-    http.Response response = await http.post('http://192.168.254.198:4000/sos/post',headers:{
+    http.Response response = await http.post(Uri.parse('http://192.168.254.198:4000/sos/post'),headers:{
       'Content-Type':'application/json; charset=utf-8'
     },
-      body:body,
+      body: body,
     );
     print(response.body);
   }
