@@ -63,10 +63,15 @@ class _announcementPageState extends State<announcementPage> {
               _users?.isEmpty ?? true ?
               Center(child:
                 Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: <Widget>[
-                    SizedBox(height: 30,),
                     Image.asset('assets/images/1/empty_announcement.png',height: 250,width: 250,),
-                    Text("No Announcement for Today",style: TextStyle(fontWeight: FontWeight.bold,fontSize: 16
+                    Text("No announcement for today",
+                      style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                          color: Colors.black54,
                     ),),
                     Text("Enjoy the class",style: TextStyle(color: Colors.grey,fontSize: 14),),
                   ],

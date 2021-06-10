@@ -6,7 +6,7 @@ const textInputDecoration = InputDecoration(
   contentPadding: const EdgeInsets.symmetric(vertical: 10.0, horizontal: 10.0),
   border: OutlineInputBorder(
     borderRadius: const BorderRadius.all(
-      const Radius.circular(15.0),
+      const Radius.circular(4.0),
     ),
   ),
 );

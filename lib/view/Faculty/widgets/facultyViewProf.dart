@@ -17,7 +17,7 @@ class _facultyViewProfileState extends State<facultyViewProfile> {
   String id;
   String name = "Steeeeeve";
   String empNo = "xxx";
-  Student student = Student('','',0,'','','','','YES');
+  Student student = Student('','',0,'','','','','');
 
   Future<Null> getUserID()async {
     SharedPreferences prefs = await SharedPreferences.getInstance();

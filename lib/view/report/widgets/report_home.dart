@@ -280,7 +280,7 @@ class _Report_HomeState extends State<Report_Home> {
           child: TextFormField(
             textInputAction: TextInputAction.next,
             decoration: InputDecoration(
-              contentPadding: new EdgeInsets.symmetric(vertical:0 ,horizontal: 10.0),
+              contentPadding: new EdgeInsets.symmetric(vertical:10.0 ,horizontal: 10.0),
               hintText: "Enter a description",
               fillColor: Colors.white30,
               filled: true,
@@ -462,7 +462,11 @@ class _Report_HomeState extends State<Report_Home> {
                       Divider(
                         thickness: 3,
                       ),
-                      Text("DESCRIPTION(OPTIONAL)",style: TextStyle(fontSize: 18,fontWeight: FontWeight.bold ),),
+                      Text("Description (optional)",
+                        style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                        ),),
                       Padding(
                         padding: const EdgeInsets.all(10.0),
                         child: _buildMessage(),
