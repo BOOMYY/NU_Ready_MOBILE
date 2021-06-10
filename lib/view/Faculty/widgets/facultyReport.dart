@@ -3,7 +3,6 @@ import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
 import 'package:nu_ready/style_widgets/style.dart';
 import 'package:nu_ready/view/report/widgets/report.dart';
-import 'package:progress_state_button/progress_button.dart';
 import 'dart:async';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -16,8 +15,6 @@ class facultyReport extends StatefulWidget {
 
 class _facultyReportState extends State<facultyReport> {
 
-  ButtonState stateOnlyText = ButtonState.idle;
-  ButtonState stateTextWithIcon = ButtonState.idle;
   String reportName="";
   String _currentReport;
   String _possibleReport;

@@ -3,8 +3,6 @@ import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
 import 'package:nu_ready/style_widgets/style.dart';
 import 'package:nu_ready/view/report/widgets/report.dart';
-import 'package:progress_state_button/iconed_button.dart';
-import 'package:progress_state_button/progress_button.dart';
 import 'dart:async';
 import 'dart:math';
 import 'package:intl/intl.dart';
@@ -18,8 +16,6 @@ class Report_Home extends StatefulWidget {
 
 class _Report_HomeState extends State<Report_Home> {
 
-  ButtonState stateOnlyText = ButtonState.idle;
-  ButtonState stateTextWithIcon = ButtonState.idle;
   String reportName="";
   String _currentReport;
   String currentBldg;
@@ -428,6 +424,9 @@ class _Report_HomeState extends State<Report_Home> {
         body: SingleChildScrollView(
           child: Column(
             children: <Widget> [
+              SizedBox(
+                height: 20.0,
+              ),
               Center(
                 child: Padding(
                   padding: const EdgeInsets.all(10.0),
@@ -458,8 +457,14 @@ class _Report_HomeState extends State<Report_Home> {
                         padding: const EdgeInsets.all(2.0),
                         child: _buildFloor(),
                       ),
+                      SizedBox(
+                        height: 20.0,
+                      ),
                       Divider(
-                        thickness: 3,
+                        thickness: 2,
+                      ),
+                      SizedBox(
+                        height: 20.0,
                       ),
                       Text("Description (optional)",
                         style: TextStyle(
@@ -471,19 +476,22 @@ class _Report_HomeState extends State<Report_Home> {
                         child: _buildMessage(),
                       ),
 
-                      ElevatedButton.icon(
-                        icon: Icon(Icons.send),
-                        label: Text('SEND REPORT'),
-                        style: ElevatedButton.styleFrom(
-                        primary: kPrimaryColor,
-                        shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.all(Radius.circular(5.0)))
-                        ),
-                        onPressed: ()  {
-                        if(_formKey.currentState.validate()){
-                        _showMyDialog();
+                      Container(
+                        width: 300.0,
+                        child: ElevatedButton.icon(
+                          icon: Icon(Icons.send),
+                          label: Text('SEND REPORT'),
+                          style: ElevatedButton.styleFrom(
+                          primary: kPrimaryColor,
+                          shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(5.0)))
+                          ),
+                          onPressed: ()  {
+                          if(_formKey.currentState.validate()){
+                          _showMyDialog();
 
-                        }}),
+                          }}),
+                      ),
                     ],
                   ))
             ],

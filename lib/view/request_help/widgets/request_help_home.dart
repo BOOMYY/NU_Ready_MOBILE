@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:nu_ready/style_widgets/style.dart';
-import 'package:nu_ready/components/button/progress_state_button.dart';
 
 class Request_Help_Home extends StatefulWidget {
   @override
@@ -13,6 +12,19 @@ class _Request_Help_HomeState extends State<Request_Help_Home> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: AppBar(
+        backgroundColor: kPrimaryColor,
+        title: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Image.asset("assets/icons/ic-title-request-help.png",
+              height: 30,
+            ),
+            const SizedBox(width: 10),
+            Text("REQUEST FOR HELP"),
+          ],
+        ),
+      ),
       body: SingleChildScrollView(
         child: Column(
           children: <Widget> [
@@ -29,19 +41,7 @@ class _Request_Help_HomeState extends State<Request_Help_Home> {
           ],
         ),
       ),
-        appBar: AppBar(
-          backgroundColor: kPrimaryColor,
-          title: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Image.asset("assets/icons/ic-title-request-help.png",
-                height: 30,
-              ),
-              const SizedBox(width: 10),
-              Text("REQUEST FOR HELP"),
-            ],
-          ),
-        )
+
     );
   }
 }
