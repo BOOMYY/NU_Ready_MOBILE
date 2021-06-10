@@ -7,6 +7,7 @@ import 'package:nu_ready/style_widgets/animation/colors.dart';
 import 'package:nu_ready/view/signup_screen/student.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
+import 'shared/curved.dart';
 
 class ViewProfile extends StatefulWidget {
   @override
@@ -51,8 +52,8 @@ class _ViewProfileState extends State<ViewProfile> {
       "college": student.college,
     };
     String body = json.encode(data);
-    http.Response response = await http.patch(Uri.parse(
-      'http://192.168.254.198:4000/users/${id}'),
+    http.Response response = await http.patch(
+      Uri.parse('http://192.168.254.198:4000/users/${id}'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
@@ -98,7 +99,14 @@ class _ViewProfileState extends State<ViewProfile> {
             padding: EdgeInsets.all(5),
             child: Center(
               child: Column(children: <Widget>[
-                Stack(children: [
+                Stack(alignment: Alignment.center, children: [
+//                  CustomPaint(
+//                    child: Container(
+//                      width: MediaQuery.of(context).size.width,
+//                      height: MediaQuery.of(context).size.height,
+//                    ),
+//                    painter: HeaderCurvedContainer(),
+//                  ),
                   Container(
                     margin: EdgeInsets.symmetric(vertical: 30, horizontal: 30),
                     child: CircleAvatar(

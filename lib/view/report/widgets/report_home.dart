@@ -27,8 +27,8 @@ class _Report_HomeState extends State<Report_Home> {
   String verify ="true";
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
-  final List<String> curPort = ['Head Injuries', 'Sprains/Stains', 'Dislocated Joints', 'Fractures/Broken Bones', 'Slip/Fall', 'Panic Attacks', 'Passed Out'];
-  final List<String> hazPort  =['Slippery Floor','Unprotected Electrical Wires', 'Broken Equipment', 'Water Leakage', 'Faulty Pavement/Floor'];
+  final List<String> curPort = ['Accident/Incident'];
+  final List<String> hazPort  =['Hazard'];
   String selectedReport;
   String selectedVal;
   List<String>listahan=[];
@@ -84,10 +84,10 @@ class _Report_HomeState extends State<Report_Home> {
       padding: const EdgeInsets.all(5.0),
       child: Container(
         child: SizedBox(
-          width: 250,
+          width: 300,
           child: DropdownButtonFormField(
             decoration: InputDecoration(
-              hintText: "Select a report type*",
+              hintText: "Report type*",
               contentPadding: EdgeInsets.all(10.0),
               isDense: true,
               border: OutlineInputBorder(
@@ -97,18 +97,18 @@ class _Report_HomeState extends State<Report_Home> {
               ),),
             value: _currentReport,
             onChanged: (String newValue){
-              listahan = newValue == 'HAZARD' ? hazPort : curPort;
+              listahan = newValue == 'Slippery Floor'? hazPort : listahan = newValue == 'Unprotected Electrical Wires'? hazPort :listahan = newValue == 'Broken Equipment'? hazPort :listahan = newValue == 'Water Leakage'? hazPort :listahan = newValue == 'Faulty Pavement/Floor'? hazPort : curPort;
               setState(() {
-                if(newValue=='HAZARD'){
-                  selectedReport='Slippery Floor';
-                  report.possibleReport='Slippery Floor';
-                }else if(newValue=='ACCIDENT/INCIDENT'){
-                  selectedReport='Head Injuries';
-                  report.possibleReport='Head Injuries';
+              if(newValue=='Slippery Floor'){
+                  selectedReport='Hazard';
+                  report.possibleReport='Hazard';
+                }else if(newValue=='Head Injuries'){
+                  selectedReport='Accident/Incident';
+                  report.possibleReport='Accident/Incident';
                 }
                 _currentReport = newValue;
                 report.report = newValue;
-              });
+            });
             },
             onSaved: (String value){
               _currentReport = value;
@@ -117,7 +117,7 @@ class _Report_HomeState extends State<Report_Home> {
               return 'Select type of report!';
             }
           },
-            items: <String>['HAZARD', 'ACCIDENT/INCIDENT']
+            items: <String>['Slippery Floor','Unprotected Electrical Wires', 'Broken Equipment', 'Water Leakage', 'Faulty Pavement/Floor','Head Injuries', 'Sprains/Stains', 'Dislocated Joints', 'Fractures/Broken Bones', 'Slip/Fall', 'Panic Attacks', 'Passed Out']
                 .map<DropdownMenuItem<String>>((String value) {
               return DropdownMenuItem<String>(
                 value: value,
@@ -125,8 +125,7 @@ class _Report_HomeState extends State<Report_Home> {
               );
             }).toList(),
           ),
-        ),
-      ),
+    ),),
     );
   }
 
@@ -136,7 +135,7 @@ class _Report_HomeState extends State<Report_Home> {
       padding: const EdgeInsets.all(5.0),
       child: Container(
         child: SizedBox(
-          width: 250,
+          width: 300,
           child: DropdownButtonFormField(
             decoration: InputDecoration(
               hintText: "Select possible report/threat*",
@@ -177,7 +176,7 @@ class _Report_HomeState extends State<Report_Home> {
       padding: const EdgeInsets.all(8.0),
       child: Container(
         child: SizedBox(
-          width: 250,
+          width: 300,
           child: DropdownButtonFormField(
             decoration: InputDecoration(
               hintText: "Select building*",
@@ -229,7 +228,7 @@ class _Report_HomeState extends State<Report_Home> {
       padding: const EdgeInsets.all(5.0),
       child: Container(
         child: SizedBox(
-          width: 250,
+          width: 300,
           child: DropdownButtonFormField(
             decoration: InputDecoration(
               hintText: "Select floor level*",
@@ -481,7 +480,6 @@ class _Report_HomeState extends State<Report_Home> {
                         padding: const EdgeInsets.all(10.0),
                         child: _buildMessage(),
                       ),
-
                       Container(
                         width: 300.0,
                         child: ElevatedButton.icon(

@@ -137,8 +137,7 @@ class _HomeDrawerState extends State<HomeDrawer> {
                               SharedPreferences prefs = await SharedPreferences.getInstance();
                               prefs.clear();
                               print("EXIIIIIIIIIIIIT: ${prefs.getString("id")}");
-                              print("EXIIIIIIIIIIIIT: ${prefs.getString("ids")}");
-                              print("EXIIIIIIIIIIIIT name: ${prefs.getString("fullName")}");
+                              print("EXIIIIIIIIIIIIT name: ${prefs.getString("name")}");
                               print("EXIIIIIIIIIIIIT student num: ${prefs.getString("studentNo")}");
                               Navigator.push(
                                   context,
