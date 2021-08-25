@@ -45,7 +45,7 @@ class _Status_ListState extends State<Status_List> {
 
   Future<List<StudentFetch>> fetchAlbum() async {
     try {
-      final String jsonplaceholder = "http://192.168.254.198:4000/users";
+      final String jsonplaceholder = "http://192.168.254.198:3000/users";
       final response = await http.get(Uri.parse(jsonplaceholder));
       print(response.body);
 
@@ -68,7 +68,7 @@ class _Status_ListState extends State<Status_List> {
           itemCount: null == _users ? 0 : _users.length,
           itemBuilder: (context, index) {
             StudentFetch user = _users[index];
-            if(user.college == "INF183") {
+            if(user.section == "rawrswrawrs") {
               return Card(
                   color: Colors.white,
                   margin: EdgeInsets.symmetric(
@@ -79,7 +79,7 @@ class _Status_ListState extends State<Status_List> {
                         title: Text("${user.fname} ${user.lname}",
                             style: TextStyle(color: Colors.black)),
                         subtitle: Text(
-                            user.college, style: TextStyle(color: Colors.black))
+                            user.section, style: TextStyle(color: Colors.black))
                         ,
                       ),
                       ButtonBar(

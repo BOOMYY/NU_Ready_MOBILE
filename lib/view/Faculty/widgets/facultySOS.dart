@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:audioplayers/audio_cache.dart';
 import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:nu_ready/style_widgets/style.dart';
 import 'package:intl/intl.dart';
 import 'package:nu_ready/view/sos/widgets/sos.dart';
@@ -17,13 +20,13 @@ class _facultySOSState extends State<facultySOS> {
 
   AudioCache _audioCache;
   String id,name,empNo,verify;
-  final List<String> mainBldg = ['1st Floor', '2nd Floor', '3rd Floor', '4th Floor', '5th Floor', '6th Floor', '7th Floor', '8th Floor','9th Floor','10th Floor','11th Floor','12th Floor'];
-  final List<String> annex  =['1st Floor', '2nd Floor', '3rd Floor', '4th Floor', '5th Floor', '6th Floor', '7th Floor', '8th Floor','9th Floor','10th Floor','11th Floor','12th Floor','13th Floor','14th Floor'];
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  List<String> currentBldg =['Main Building', 'Annex', 'JMB'];
+  final List<String> floors = ['1st Floor', '2nd Floor', '3rd Floor', '4th Floor', '5th Floor', '6th Floor', '7th Floor', '8th Floor','9th Floor','10th Floor','11th Floor','12th Floor','13th Floor','14th Floor'];
   String selectedBldg;
-  String selectedBldgVal;
+  String selectedFlr;
   List<String>FloorList=[];
-  String currentBldg;
-
+  Timer _timer;
   String date() {
     DateTime now = new DateTime.now();
     String formatDate = DateFormat('MMM-dd-yyyy').format(now);
@@ -47,15 +50,33 @@ class _facultySOSState extends State<facultySOS> {
       "status":report.status = "Pending",
       "date":report.date = date(),
       "time":report.time = time(),
-      "location":report.location = "SAMPLE"
+      "building":report.building,
+      "floor":report.floor,
     };
     String body = json.encode(data);
-    http.Response response = await http.post(Uri.parse('http://192.168.254.198:4000/sos/post'),headers:{
+    http.Response response = await http.post(Uri.parse('http://192.168.254.198:3000/sos/post'),headers:{
       'Content-Type':'application/json; charset=utf-8'
     },
       body: body,
     );
     print(response.body);
+    if(json.decode(response.body)==201){
+      Fluttertoast.showToast(
+          msg: "SOS SEND",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+          backgroundColor: Colors.green,
+          textColor: Colors.white,
+          fontSize: 16.0);
+    }else{
+      Fluttertoast.showToast(
+          msg: "SOS FAILED TO SEND",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+          backgroundColor: Colors.green,
+          textColor: Colors.white,
+          fontSize: 16.0);
+    }
   }
   Future<Null> getUserID()async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -86,7 +107,7 @@ class _facultySOSState extends State<facultySOS> {
       child: Container(
         child: SizedBox(
           width: 150,
-          child: DropdownButtonFormField(
+          child: DropdownButtonFormField<String>(
             decoration: InputDecoration(
               hintText: "Select building*",
               contentPadding: EdgeInsets.all(10.0),
@@ -96,33 +117,36 @@ class _facultySOSState extends State<facultySOS> {
                   const Radius.circular(5.0),
                 ),
               ),),
-            value: currentBldg,
-            onChanged: (String newValue){
-              FloorList = newValue == 'Main Bldg' ? mainBldg : annex;
+            value: selectedBldg,
+            onChanged: (val){
+              selectedBldg = val;
+              report.building  = selectedBldg;
+              if(selectedBldg == currentBldg[0]){
+                FloorList = floors.sublist(0,floors.length-2);
+                print(report.building);
+              }else if(selectedBldg == currentBldg[1]){
+                FloorList = floors.sublist(0,floors.length);
+                print(report.building);
+              }else if(selectedBldg == currentBldg[2]){
+                print(report.building);
+              }else{
+                FloorList = [];
+              }
+              print(FloorList);
               setState(() {
-                if(newValue=='Main Bldg'){
-                  selectedBldg='1st Floor';
-                  //report.possibleReport='1st Floor';
-                }else if(newValue=='Annex'){
-                  selectedBldg='1st Floor';
-                  //report.possibleReport='1st Floor';
-                }
-                currentBldg = newValue;
-                //report.report = newValue;
+                selectedFlr='1st Floor';
               });
             },
-            onSaved: (String value){
-              currentBldg = value;
-            },validator: (String value){
-            if(value==null){
-              return 'Select what building!';
-            }
-          },
-            items: <String>['Main Bldg', 'Annex']
+            validator: (String value){
+              if(value==null){
+                return 'Please select a building';
+              }
+            },
+            items: currentBldg
                 .map<DropdownMenuItem<String>>((String value) {
               return DropdownMenuItem<String>(
                 value: value,
-                child: Text(value),
+                child: Text('$value'),
               );
             }).toList(),
           ),
@@ -148,18 +172,16 @@ class _facultySOSState extends State<facultySOS> {
                   const Radius.circular(5.0),
                 ),
               ),),
-            value: selectedBldg,
+            value: selectedFlr,
             onChanged: (String newValue){
-              selectedBldg = newValue;
-              //report.possibleReport = newValue;
-            },
-            onSaved: (String newValue){
-              selectedBldg = newValue;
-              //report.possibleReport = newValue;
+              setState((){
+                selectedFlr = newValue;
+                report.floor = newValue;
+              });
             },
             validator: (String value){
               if(value==null){
-                return 'Select a floor!';
+                return 'Please select a building';
               }
             },
             items: FloorList.map((e){
@@ -173,7 +195,6 @@ class _facultySOSState extends State<facultySOS> {
       ),
     );
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -218,22 +239,28 @@ class _facultySOSState extends State<facultySOS> {
                     ],
                   ),
                 ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  _buildBldgType(),
-                  _buildFloor(),
-                ],
+              Form(
+                key: _formKey,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _buildBldgType(),
+                    _buildFloor(),
+                  ],
+                ),
               ),
               //TODO SOS BUTTON HERE
-              FlatButton(
-                onLongPress: (){
-                  save();
-                  _audioCache.play('purge.mp3');
-                },
-                onPressed: (){
-                  debugPrint('SOS clicked!');
-                },
+              GestureDetector(
+                onPanCancel: ()=> _timer?.cancel(),
+                onPanDown: (_) =>{
+                  _timer = Timer(Duration(seconds: 3), (){
+                    if(_formKey.currentState.validate()){
+                      save();
+
+                    }
+                    // _audioCache.play('purge.mp3');
+                  })},
+
 //                child: Padding(
 //                  padding: EdgeInsets.symmetric(vertical: 1 * SizeConfig.heightMultiplier),
                 child: Image.asset("assets/icons/sos-button.png",

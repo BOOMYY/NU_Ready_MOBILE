@@ -1,5 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:nu_ready/view/Safety_GuideLines/widgets/annexBuildingEvac.dart';
+import 'package:nu_ready/view/Safety_GuideLines/widgets/jmbEvac.dart';
+import 'package:nu_ready/view/Safety_GuideLines/widgets/mainBuildingEvac.dart';
 import '../../../style_widgets/style.dart';
 
 class evacutaion_plan extends StatelessWidget {
@@ -14,6 +17,11 @@ class evacutaion_plan extends StatelessWidget {
     'assets/images/evac.png',
     'assets/images/evac.png'
   ];
+  var pages=[
+    ['Main Building',mainBuildingEvac()],
+    ['Annex Building',annexBuildingEvac()],
+    ['JMB Building',jmbEvac()]
+  ];
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -23,7 +31,8 @@ class evacutaion_plan extends StatelessWidget {
           itemBuilder: (context, index) {
             return GestureDetector(
                 onTap: () {
-                  showDialogFunc(context, image[index], type[index]);
+                  //showDialogFunc(context, image[index], type[index]);
+                  Navigator.push(context,MaterialPageRoute(builder:(context)=>pages[index][1]));
                 },
                 child: Card(
                   child:Row(

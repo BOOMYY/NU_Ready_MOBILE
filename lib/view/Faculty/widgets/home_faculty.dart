@@ -3,6 +3,7 @@ import 'package:nu_ready/style_widgets/style.dart';
 import 'package:nu_ready/view/Faculty/widgets/facultyDrawer.dart';
 import 'package:nu_ready/view/Faculty/widgets/status_list.dart';
 import 'package:nu_ready/view/Faculty/widgets/verify_students.dart';
+import 'package:nu_ready/view/home/widgets/announcement.dart';
 import 'package:nu_ready/view/home/widgets/home_drawer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -80,18 +81,19 @@ class _homeFacultyState extends State<homeFaculty> with SingleTickerProviderStat
                 controller: _tabcontroller,
                 tabs: <Widget>[
                   Tab(
-                    text: 'Safety Status List',
+                    text: 'Announcement',
                   ),
                   Tab(
-                    text: 'Verify Students',
+                    text: 'Safety Status List',
                   ),
                 ],
               ),
               body: TabBarView(
                 controller: _tabcontroller,
                 children: <Widget>[
+                  announcementPage(),
                   Status_List(),
-                  Verify_Students(),
+
                 ],
               ),
             ),

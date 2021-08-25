@@ -4,12 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:nu_ready/style_widgets/style.dart';
 import 'package:nu_ready/view/Faculty/widgets/facultyBottomNav.dart';
 import 'package:nu_ready/view/Faculty/widgets/facultyCons.dart';
-import 'package:nu_ready/view/Faculty/widgets/home_faculty.dart';
+import 'package:nu_ready/view/Responders/responders.dart';
+import 'package:nu_ready/view/Responders/respondersBottomNav.dart';
+import 'package:nu_ready/view/SafetyOfficer/disasterCons.dart';
 import 'package:nu_ready/view/SafetyOfficer/officerBottomNav.dart';
 import 'package:nu_ready/view/SafetyOfficer/officerCons.dart';
-import 'package:nu_ready/view/SafetyOfficer/officerHome.dart';
 import 'package:nu_ready/view/home/home_view.dart';
-import 'package:nu_ready/view/login_screen/facultySignIn.dart';
 import 'package:nu_ready/view/signup_screen/signup.dart';
 import 'package:nu_ready/view/signup_screen/student.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -26,107 +26,207 @@ class _loginPageState extends State<loginPage> {
   GlobalKey<FormState> _formKeys = GlobalKey<FormState>();
   TextEditingController _passwordController = new TextEditingController();
   bool _obscureText = true;
-  Student student = Student('', '', 0, '', '', '', '', '');
+  Student student = Student('', '', 0, '','', '', '', '', '','');
   Faculty faculty = Faculty();
   Officer officer = Officer();
+  Responders responders = Responders();
   static final Route = '/login';
+  http.Response response;
 
-  Future save() async {
+  Future<Student> save() async {
     Map data = {
       "email": student.email,
       "password": student.password,
     };
     String body = json.encode(data);
-    http.Response response = await http.post(
+      final responsed =
+      await http.get(Uri.parse('http://192.168.254.198:3000/disasterMode/6113c0643acb1c0ad717acc4'));
+      response = await http.post(
       Uri.parse('http://192.168.254.198:3000/users/signin'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
     print(response);
     print(json.decode(response.body));
-
-    StudentFetch studentFetch =
-        StudentFetch.fromJson(json.decode(response.body));
-    print(studentFetch.id);
-    print(studentFetch.college);
-    print(studentFetch.fname);
-    print(studentFetch.contact);
-    print(studentFetch.password);
-    print(studentFetch.pwd);
-    print(studentFetch.studentNo);
-    print(studentFetch.email);
-
-    if (response.body != 'null') {
+    if (json.decode(response.body) != null) {
+      StudentFetch studentFetch = StudentFetch.fromJson(json.decode(response.body));
+      Disaster disaster = Disaster.fromJson(json.decode(responsed.body));
+      print(disaster.disaster);
+      print(studentFetch.id);
+      print(studentFetch.college);
+      print(studentFetch.fname);
+      print(studentFetch.lname);
+      print(studentFetch.contact);
+      print(studentFetch.password);
+      print(studentFetch.pwd);
+      print(studentFetch.studentNo);
+      print(studentFetch.email);
       SharedPreferences prefs = await SharedPreferences.getInstance();
       prefs.setString('id', studentFetch.id);
       prefs.setString('name', "${studentFetch.fname} ${studentFetch.lname}");
       prefs.setString('studentNo', studentFetch.studentNo);
       prefs.setString('sectionMo', studentFetch.college);
-//        prefs.setString('adviser', studentFetch.adviser);
+      prefs.setString('imahe',studentFetch.img);
+      prefs.setInt('contact', studentFetch.contact);
       Navigator.pushAndRemoveUntil(context, MaterialPageRoute(
         builder: (BuildContext context) {
           return HomePage();
         },
       ), (route) => false);
+    }else{
+      saves();
     }
   }
-
-  Future saves() async {
+  Future<void> _showMyDialog() async {
+    return showDialog<void>(
+      context: context,
+      barrierDismissible: false, // user must tap button!
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Sign in'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                ListBody(
+                  children: const <Widget>[
+//                    Icon(Icons.email,size: 24.0,),
+                    SizedBox(height: 10.0,),
+                    Text('Are you sure you want to sign in?'),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          actions: <Widget>[
+            TextButton(
+              child: const Text('Sign in'),
+              onPressed: () {
+                save();
+                Navigator.of(context).pop();
+              },
+            ),
+            TextButton(
+              child: const Text('Cancel'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+  Future<Faculty> saves() async {
     Map data = {
       "email": faculty.email,
       "password": faculty.password,
     };
 
     String body = json.encode(data);
-    http.Response response = await http.post(
+    response = await http.post(
       Uri.parse('http://192.168.254.198:3000/faculty/signin'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
+    print(response);
     print(json.decode(response.body));
-    FacultyFetch facultyFetch =
-        FacultyFetch.fromJson(json.decode(response.body));
-    print(facultyFetch.id);
-    print(facultyFetch.fname);
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    prefs.setString('ids', facultyFetch.id);
-    prefs.setString('fullname', "${facultyFetch.fname} ${facultyFetch.lname}");
-    prefs.setString('empID', facultyFetch.employeeID);
-    if (response.body != 'null')
+    if (json.decode(response.body)!=null) {
+      FacultyFetch facultyFetch = FacultyFetch.fromJson(json.decode(response.body));
+      print(facultyFetch.id);
+      print(facultyFetch.fname);
+      print(facultyFetch.lname);
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      prefs.setString('ids', facultyFetch.id);
+      prefs.setString('fullname', "${facultyFetch.fname} ${facultyFetch.lname}");
+      prefs.setString('empID', facultyFetch.employeeID);
+      prefs.setString('college', facultyFetch.college);
+      prefs.setString('imahe', facultyFetch.img);
+      prefs.setInt('contact',facultyFetch.contact);
       Navigator.pushAndRemoveUntil(context, MaterialPageRoute(
         builder: (BuildContext context) {
           return facultyHomePage();
         },
       ), (route) => false);
+    }else{
+      officerSave();
+    }
   }
 
-  Future officerSave() async {
+  Future<Officer> officerSave() async {
     Map data = {
       "email": officer.email,
       "password": officer.password,
     };
 
     String body = json.encode(data);
-    http.Response response = await http.post(
+    response = await http.post(
       Uri.parse('http://192.168.254.198:3000/officer/signin'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
     print(json.decode(response.body));
-    OfficerFetch officerFetch =
-        OfficerFetch.fromJson(json.decode(response.body));
-    print(officerFetch.id);
-    print(officerFetch.fname);
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    prefs.setString('officerID', officerFetch.id);
-    prefs.setString('fullname', "${officerFetch.fname} ${officerFetch.lname}");
-    prefs.setString('empID', officerFetch.employeeID);
-    if (response.body != 'null')
+    if (json.decode(response.body)!=null){
+      OfficerFetch officerFetch = OfficerFetch.fromJson(json.decode(response.body));
+      print(officerFetch.id);
+      print(officerFetch.fname);
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      prefs.setString('officerID', officerFetch.id);
+      prefs.setString('fullname', "${officerFetch.fname} ${officerFetch.lname}");
+      prefs.setString('empID', officerFetch.employeeID);
+      prefs.setInt('contact',officerFetch.contact);
+      prefs.setString('college', officerFetch.college);
+      prefs.setString('imahe',officerFetch.img);
+
       Navigator.pushAndRemoveUntil(context, MaterialPageRoute(
         builder: (BuildContext context) {
           return officerHomePage();
         },
       ), (route) => false);
+  }else{
+      respondersSave();
+    }
+  }
+
+  Future<Officer> respondersSave() async {
+    Map data = {
+      "email": officer.email,
+      "password": officer.password,
+    };
+
+    String body = json.encode(data);
+    response = await http.post(
+      Uri.parse('http://192.168.254.198:3000/responders/signin'),
+      headers: {'Content-Type': 'application/json; charset=utf-8'},
+      body: body,
+    );
+    print(json.decode(response.body));
+    print("DITO BOSS");
+    if (json.decode(response.body)!=null){
+      RespondersFetch respondersFetch = RespondersFetch.fromJson(json.decode(response.body));
+      print(respondersFetch.id);
+      print(respondersFetch.fname);
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      prefs.setString('respondersID', respondersFetch.id);
+      prefs.setString('fullname', "${respondersFetch.fname} ${respondersFetch.lname}");
+      prefs.setString('empID', respondersFetch.employeeID);
+      prefs.setInt('contact',respondersFetch.contact);
+      prefs.setString('college', respondersFetch.college);
+      prefs.setString('imahe',respondersFetch.img);
+      Navigator.pushAndRemoveUntil(context, MaterialPageRoute(
+        builder: (BuildContext context) {
+          return respondersHomePage();
+        },
+      ), (route) => false);
+    }else{  _passwordController.clear();
+    Fluttertoast.showToast(
+        msg: "Sign in Failed!",
+        toastLength: Toast.LENGTH_SHORT,
+        gravity: ToastGravity.BOTTOM,
+        backgroundColor: Colors.red,
+        textColor: Colors.white,
+        fontSize: 16.0);
+    }
   }
 
   void successfulToast() {
@@ -138,16 +238,6 @@ class _loginPageState extends State<loginPage> {
         textColor: Colors.white,
         fontSize: 16.0);
   }
-
-  void validateAndSave() {
-    final FormState form = _formKeys.currentState;
-    if (form.validate()) {
-      print('Form is valid');
-    } else {
-      print('Form is invalid');
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     double height_var = MediaQuery.of(context).size.height;
@@ -243,9 +333,13 @@ class _loginPageState extends State<loginPage> {
                                           officer.email = val;
                                         });
                                       },
-                                      validator: (value) => value.isEmpty
-                                          ? 'Invalid email/password'
-                                          : null,
+                                      validator: (value) {
+                                        if (!(value.contains(
+                                            RegExp("\b*@students.national-u\.edu.ph\$")) || value.contains(
+                                            RegExp("\b*@national-u\.edu.ph\$")))){
+                                          return "Sorry, we don' t recognize this email address";
+                                        }
+                                      },
                                       // onSaved: (value) => _password = value,
                                     ),
                                   ),
@@ -281,7 +375,6 @@ class _loginPageState extends State<loginPage> {
                                       ),
                                       obscureText: _obscureText,
                                       controller: _passwordController,
-
                                       onChanged: (val) {
                                         setState(() {
                                           student.password = val;
@@ -289,9 +382,12 @@ class _loginPageState extends State<loginPage> {
                                           officer.password = val;
                                         });
                                       },
-                                      validator: (value) => value.isEmpty
-                                          ? 'Invalid email/password'
-                                          : null,
+                                      validator: (value) {
+                                        if (!value.contains(RegExp(
+                                            r'^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])[\w~@#$%^&*+=`|{}:;!.?\"()\/\\[\]-]{8,25}$'))) {
+                                          return 'invalid password';
+                                        }
+                                      }
                                       // onSaved: (value) => _password = value,
                                     ),
                                   ),
@@ -310,10 +406,11 @@ class _loginPageState extends State<loginPage> {
                                         minWidth: width_var / 1.2,
                                         height: height_var / 13,
                                         onPressed: () {
-                                          validateAndSave();
-                                          save();
-                                          saves();
-                                          officerSave();
+                                          if(_formKeys.currentState.validate()) {
+                                            _showMyDialog();
+                                          }
+//                                          }  saves();
+//                                            officerSave();
 //                TODO: Dito lalagay yung code hahaha
                                         },
                                         color: appBar,

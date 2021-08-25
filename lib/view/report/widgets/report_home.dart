@@ -18,7 +18,7 @@ class _Report_HomeState extends State<Report_Home> {
 
   String reportName="";
   String _currentReport;
-  String currentBldg;
+  //String currentBldg;
   String _possibleReport;
   String message;
   String id;
@@ -26,18 +26,20 @@ class _Report_HomeState extends State<Report_Home> {
   String studentNo = "xxx";
   String verify ="true";
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  TextEditingController _message = TextEditingController();
 
   final List<String> curPort = ['Accident/Incident'];
   final List<String> hazPort  =['Hazard'];
   String selectedReport;
   String selectedVal;
+  String bldg;
   List<String>listahan=[];
+  List<String> currentBldg =['Main Building', 'Annex', 'JMB'];
+  final List<String> floors = ['1st Floor', '2nd Floor', '3rd Floor', '4th Floor', '5th Floor', '6th Floor', '7th Floor', '8th Floor','9th Floor','10th Floor','11th Floor','12th Floor','13th Floor','14th Floor'];
 
-  final List<String> mainBldg = ['1st Floor', '2nd Floor', '3rd Floor', '4th Floor', '5th Floor', '6th Floor', '7th Floor', '8th Floor','9th Floor','10th Floor','11th Floor','12th Floor'];
-  final List<String> annex  =['1st Floor', '2nd Floor', '3rd Floor', '4th Floor', '5th Floor', '6th Floor', '7th Floor', '8th Floor','9th Floor','10th Floor','11th Floor','12th Floor','13th Floor','14th Floor'];
   String selectedBldg;
-  String selectedBldgVal;
-  List<String>FloorList=[];
+  String selectedFlr;
+  List<String>FloorList=['1st Floor', '2nd Floor', '3rd Floor', '4th Floor', '5th Floor', '6th Floor', '7th Floor', '8th Floor','9th Floor','10th Floor','11th Floor','12th Floor'];
 
   String date() {
     DateTime now = new DateTime.now();
@@ -53,7 +55,7 @@ class _Report_HomeState extends State<Report_Home> {
   }
 
 
-  Report report = Report('','','','','','','','');
+  Report report = Report('','','','','','','','','','1st Floor');
 
   Future<Null> getUserID()async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -72,6 +74,7 @@ class _Report_HomeState extends State<Report_Home> {
 
   @override
   void initState() {
+    _buildReportType();
     _buildReportType();
     super.initState();
     getUserID();
@@ -97,12 +100,12 @@ class _Report_HomeState extends State<Report_Home> {
               ),),
             value: _currentReport,
             onChanged: (String newValue){
-              listahan = newValue == 'Slippery Floor'? hazPort : listahan = newValue == 'Unprotected Electrical Wires'? hazPort :listahan = newValue == 'Broken Equipment'? hazPort :listahan = newValue == 'Water Leakage'? hazPort :listahan = newValue == 'Faulty Pavement/Floor'? hazPort : curPort;
+              listahan = newValue == 'Slippery Floor' || newValue =='Unprotected Electrical Wires' || newValue == 'Broken Equipment' || newValue == 'Water Leakage' ||  newValue == 'Faulty Pavement/Floor'?hazPort : listahan = newValue == 'Unprotected Electrical Wires'? hazPort : curPort;
               setState(() {
-              if(newValue=='Slippery Floor'){
+              if(newValue=='Slippery Floor' || newValue=='Unprotected Electrical Wires' || newValue=='Broken Equipment' ||  newValue == 'Water Leakage' ||newValue == 'Faulty Pavement/Floor'){
                   selectedReport='Hazard';
                   report.possibleReport='Hazard';
-                }else if(newValue=='Head Injuries'){
+                }else if(newValue=='Head Injuries' || newValue=='Sprains/Stains'||newValue=='Dislocated Joints'||newValue=='Fractures/Broken Bones'||newValue=='Slip/Fall'||newValue=='Panic Attacks'||newValue=='Passed Out'){
                   selectedReport='Accident/Incident';
                   report.possibleReport='Accident/Incident';
                 }
@@ -128,7 +131,6 @@ class _Report_HomeState extends State<Report_Home> {
     ),),
     );
   }
-
 
   Widget _buildPossibleReport(){
     return Padding(
@@ -171,13 +173,14 @@ class _Report_HomeState extends State<Report_Home> {
       ),
     );
   }
+
   Widget _buildBldgType(){
     return Padding(
       padding: const EdgeInsets.all(8.0),
       child: Container(
         child: SizedBox(
           width: 300,
-          child: DropdownButtonFormField(
+          child: DropdownButtonFormField<String>(
             decoration: InputDecoration(
               hintText: "Select building*",
               contentPadding: EdgeInsets.all(10.0),
@@ -187,30 +190,32 @@ class _Report_HomeState extends State<Report_Home> {
                   const Radius.circular(5.0),
                 ),
               ),),
-            value: currentBldg,
-            onChanged: (String newValue){
-              FloorList = newValue == 'Main Bldg' ? mainBldg : annex;
-              setState(() {
-                if(newValue=='Main Bldg'){
-                  selectedBldg='1st Floor';
-                  //report.possibleReport='1st Floor';
-                }else if(newValue=='Annex'){
-                  selectedBldg='1st Floor';
-                  //report.possibleReport='1st Floor';
+              value: selectedBldg,
+              onChanged: (val){
+                selectedBldg = val;
+                report.building  = selectedBldg;
+                if(selectedBldg == currentBldg[0]){
+                  FloorList = floors.sublist(0,floors.length-2);
+                  print(report.building);
+                }else if(selectedBldg == currentBldg[1]){
+                  FloorList = floors.sublist(0,floors.length);
+                  print(report.building);
+                }else if(selectedBldg == currentBldg[2]){
+                  print(report.building);
+                }else{
+                  FloorList = [];
                 }
-                currentBldg = newValue;
-                //report.report = newValue;
+                print(FloorList);
+                setState(() {
+                  selectedFlr='1st Floor';
               });
             },
-            onSaved: (String value){
-              currentBldg = value;
-            },validator: (String value){
+            validator: (String value){
             if(value==null){
               return 'Please select a building';
             }
           },
-            items: <String>['Main Bldg', 'Annex']
-                .map<DropdownMenuItem<String>>((String value) {
+            items: currentBldg.map<DropdownMenuItem<String>>((String value) {
               return DropdownMenuItem<String>(
                 value: value,
                 child: Text(value),
@@ -239,14 +244,12 @@ class _Report_HomeState extends State<Report_Home> {
                   const Radius.circular(5.0),
                 ),
               ),),
-            value: selectedBldg,
+            value: selectedFlr,
             onChanged: (String newValue){
-              selectedBldg = newValue;
-              //report.possibleReport = newValue;
-            },
-            onSaved: (String newValue){
-              selectedBldg = newValue;
-              //report.possibleReport = newValue;
+              setState((){
+                selectedFlr = newValue;
+                report.floor = newValue;
+              });
             },
             validator: (String value){
               if(value==null){
@@ -272,6 +275,7 @@ class _Report_HomeState extends State<Report_Home> {
         child: SizedBox(
           width: 300,
           child: TextFormField(
+            controller: _message,
             textInputAction: TextInputAction.next,
             decoration: InputDecoration(
               contentPadding: new EdgeInsets.symmetric(vertical:10.0 ,horizontal: 10.0),
@@ -285,11 +289,7 @@ class _Report_HomeState extends State<Report_Home> {
               ),),
             maxLines: 10,
             minLines: 7,
-            validator: (String value){
-              if(value.isEmpty){
-                return 'Please select in the options';
-              }
-            },onSaved: (String value){
+            onSaved: (String value){
             report.message = value;
           },onChanged: (String value){
             report.message = value;
@@ -300,63 +300,7 @@ class _Report_HomeState extends State<Report_Home> {
     );
   }
 
-  Widget showSuccess(){
-    return Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4.0)),
-        child: Stack(
-          overflow: Overflow.visible,
-          alignment: Alignment.topCenter,
-          children: [
-            Container(
-              height: 200,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(10, 70, 10, 10),
-                child: Column(
-                  children: [
-                    Text(
-                      'Success',
-                      style:
-                      TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
-                    ),
-                    SizedBox(
-                      height: 5,
-                    ),
-                    Text(
-                      'You have done the action successfuly!',
-                      style: TextStyle(fontSize: 14),
-                    ),
-                    SizedBox(
-                      height: 20,
-                    ),
-                    RaisedButton(
-                      onPressed: () {
-                        Navigator.of(context).pop();
-                      },
-                      color: Colors.green,
-                      child: Text(
-                        'Okay',
-                        style: TextStyle(color: Colors.white),
-                      ),
-                    )
-                  ],
-                ),
-              ),
-            ),
-            Positioned(
-                top: -60,
-                child: CircleAvatar(
-                  backgroundColor: Colors.green,
-                  radius: 60,
-                  child: Icon(
-                    Icons.check,
-                    color: Colors.white,
-                    size: 50,
-                  ),
-                )),
-          ],
-        ));
-  }
-  Future save() async{
+  Future sendReport() async{
     Map data ={
       "report":report.report,
       "possibleReport":report.possibleReport,
@@ -365,10 +309,12 @@ class _Report_HomeState extends State<Report_Home> {
       "name":report.name,
       "status":report.status = "Pending",
       "date":report.date = date(),
-      "time":report.time = time()
+      "time":report.time = time(),
+      "building":report.building,
+      "floor":report.floor
     };
     String body = json.encode(data);
-    http.Response response = await http.post(Uri.parse('http://192.168.254.198:4000/report/post'),headers:{
+    http.Response response = await http.post(Uri.parse('http://192.168.254.198:3000/report/post'),headers:{
       'Content-Type':'application/json; charset=utf-8'
     },
       body:body,
@@ -376,17 +322,24 @@ class _Report_HomeState extends State<Report_Home> {
     print(response.body);
     if(response.statusCode == 201){
         print("andito ako");
-        showSuccess();
+        Fluttertoast.showToast(
+            msg: "Report Successfully",
+            toastLength: Toast.LENGTH_LONG,
+            gravity: ToastGravity.BOTTOM,
+            backgroundColor: Colors.green,
+            textColor: Colors.white,
+            fontSize: 16.0);
     }else{
       Fluttertoast.showToast(
           msg: "Report Failed!",
-          toastLength: Toast.LENGTH_SHORT,
+          toastLength: Toast.LENGTH_LONG,
           gravity: ToastGravity.BOTTOM,
           backgroundColor: Colors.green,
           textColor: Colors.white,
           fontSize: 16.0);
     }
   }
+
   Future<void> _showMyDialog() async {
     return showDialog<void>(
       context: context,
@@ -400,8 +353,6 @@ class _Report_HomeState extends State<Report_Home> {
               children: [
                 ListBody(
                   children: const <Widget>[
-                    Icon(Icons.warning_amber_outlined,size: 24.0,),
-                    SizedBox(height: 10.0,),
                     Text('Are you sure you want to report?'),
                   ],
                 ),
@@ -410,9 +361,25 @@ class _Report_HomeState extends State<Report_Home> {
           ),
           actions: <Widget>[
             TextButton(
-              child: const Text('Report'),
+              child: const Text('Okay, report it'),
               onPressed: () {
-                save();
+                sendReport();
+                setState(() {
+                  selectedReport=null;
+                  _currentReport=null;
+                  selectedBldg=currentBldg[0];
+                  selectedFlr = floors[0];
+                  _message.clear();
+                  report.floor = selectedFlr;
+                  report.building =selectedBldg;
+                  report.message = _message.text;
+                });
+                Navigator.of(context).pop();
+              },
+            ),
+            TextButton(
+              child: const Text('Cancel'),
+              onPressed: () {
                 Navigator.of(context).pop();
               },
             ),
@@ -501,19 +468,7 @@ class _Report_HomeState extends State<Report_Home> {
             ],
           ),
         ),
-        appBar: AppBar(
-          backgroundColor: kPrimaryColor,
-          title: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Image.asset("assets/icons/ic-title-report.png",
-                height: 30,
-              ),
-              const SizedBox(width: 10),
-              Text("REPORT"),
-            ],
-          ),
-        )
+
     );
   }
 }

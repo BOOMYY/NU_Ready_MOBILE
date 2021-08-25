@@ -29,7 +29,7 @@ class _announcementPageState extends State<announcementPage> {
   }
   Future<List<AnnouncementFetch>> fetchAnnouncement() async {
     try {
-    final String jsonplaceholder = "http://192.168.254.198:4000/announcement";
+    final String jsonplaceholder = "http://192.168.254.198:3000/announcement";
     final response = await http.get(Uri.parse(jsonplaceholder));
     print(response.body);
 
@@ -61,20 +61,23 @@ class _announcementPageState extends State<announcementPage> {
               color: Colors.white,
               child: 
               _users?.isEmpty ?? true ?
-              Center(child:
-                Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: <Widget>[
-                    Image.asset('assets/images/1/empty_announcement.png',height: 250,width: 250,),
-                    Text("No announcement for today",
-                      style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                          color: Colors.black54,
-                    ),),
-                    Text("Enjoy the class",style: TextStyle(color: Colors.grey,fontSize: 14),),
-                  ],
+              Center(
+                child:
+                SingleChildScrollView(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: <Widget>[
+                      Image.asset('assets/images/1/empty_announcement.png',height: 250,width: 250,),
+                      Text("No announcement for today",
+                        style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                            color: Colors.black54,
+                      ),),
+                      Text("Enjoy the class",style: TextStyle(color: Colors.grey,fontSize: 14),),
+                    ],
+                  ),
                 ),
               ): ListView.builder(
                 itemCount: null == _users ? 0 : _users.length,
@@ -82,40 +85,16 @@ class _announcementPageState extends State<announcementPage> {
                   AnnouncementFetch user = _users[index];
                   return Card(
                     child: Column(
-//                  color: (user.severity == 'EXTREMELY SEVERE' ? Colors.red : user.severity == 'MILD SEVERE' ? Colors.yellow : Colors.white),
-//                  margin: EdgeInsets.symmetric(vertical: 10.0, horizontal: 20.0),
-//                  child: ListTile(
-//                  title: (user.severity == 'EXTREMELY SEVERE' ? Text(
-//                        user.message, maxLines: 2,
-//                        overflow: TextOverflow.ellipsis,
-//                        style: TextStyle(color: Colors.white,fontSize: 20.0,
-//                        fontWeight: FontWeight.bold,))
-//                      : Text(user.message,
-//                        maxLines: 2,
-//                        overflow: TextOverflow.ellipsis,
-//                        style: TextStyle(color: Colors.black,fontSize: 20.0,
-//                        fontWeight: FontWeight.bold,),
-//                  )),
-//                  subtitle: (user.severity == 'EXTREMELY SEVERE' ? Text(
-//                        user.severity,
-//                        maxLines: 2,
-//                        overflow: TextOverflow.ellipsis,
-//                        style: TextStyle(color: Colors.white))
-//                      : Text(
-//                        user.severity,
-//                        maxLines: 2,
-//                        overflow: TextOverflow.ellipsis,
-//                        style: TextStyle(color: Colors.black),
-//                  )),
-//                  trailing: Icon(Icons.house),
                         children: <Widget>[
                       CustomListItemTwo(
                       thumbnail: Container(
                         decoration:
                         BoxDecoration(
-                        color: (user.severity == 'EXTREMELY SEVERE' ? Colors.red : user.severity == 'MILD SEVERE' ? Colors.yellow : Colors.white),
-                      ),
-                      ),
+                          image: DecorationImage(
+                            image: (user.severity=='EXTREMELY SEVERE' ? new ExactAssetImage('assets/images/red.png'):(user.severity=='SEVERE' ? new ExactAssetImage('assets/images/orange.png'):new ExactAssetImage('assets/images/yellow.png'))),
+                        ),
+                        //color: (user.severity == 'EXTREMELY SEVERE' ? Colors.red : user.severity == 'SEVERE' ? Colors.yellow : Colors.white),
+                      ),),
                       announcementType: user.type,
                       subject: user.subject,
                       message: user.message,

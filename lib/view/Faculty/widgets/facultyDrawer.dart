@@ -1,12 +1,11 @@
+import 'dart:convert';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:nu_ready/view/Profile/viewProfile.dart';
-import 'package:nu_ready/view/home/widgets/home_bottom_navigator.dart';
 import 'package:nu_ready/view/login_screen/login.dart';
 import 'package:nu_ready/view/Chats_UI/mainChatUI.dart';
-import 'package:nu_ready/view/signup_screen/student.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:http/http.dart' as http;
+
 
 class FacultyDrawer extends StatefulWidget {
 
@@ -25,6 +24,7 @@ class _FacultyDrawerState extends State<FacultyDrawer> {
   String section;
   String verify = "true";
   String empID;
+  String img;
   @override
   void initState() {
     super.initState();
@@ -36,12 +36,67 @@ class _FacultyDrawerState extends State<FacultyDrawer> {
       id =prefs.getString("ids");
       name = prefs.getString("fullname");
       empID = prefs.getString("empID");
+      img = prefs.getString("imahe");
     });
     print(id);
     print(name);
     print(empID);
   }
-
+  Future<void> _showMyDialog() async {
+    return showDialog<void>(
+      context: context,
+      barrierDismissible: false, // user must tap button!
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Sign in'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                ListBody(
+                  children: const <Widget>[
+//                    Icon(Icons.email,size: 24.0,),
+                    SizedBox(height: 10.0,),
+                    Text('Are you sure you want to log out?'),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          actions: <Widget>[
+            TextButton(
+              child: const Text('Log out'),
+              onPressed: () async {
+                SharedPreferences prefs = await SharedPreferences.getInstance();
+                prefs.clear();
+                print("EXIIIIIIIIIIIIT: ${prefs.getString("id")}");
+                print("EXIIIIIIIIIIIIT name: ${prefs.getString("name")}");
+                print("EXIIIIIIIIIIIIT student num: ${prefs.getString("studentNo")}");
+                Navigator.pushAndRemoveUntil(context, MaterialPageRoute(
+                  builder: (BuildContext context) {
+                    return loginPage();
+                  },
+                ), (route) => false);
+              },
+            ),
+            TextButton(
+              child: const Text('Cancel'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+  Uint8List bytesImage;
+  Image base64ToImage(String img){
+    print(img);
+    String imgString = img;
+    bytesImage = Base64Decoder().convert(imgString);
+    return Image.memory(bytesImage);
+  }
   @override
   Widget build(BuildContext context) {
 //    StudentFetch user = _users[0];
@@ -76,7 +131,13 @@ class _FacultyDrawerState extends State<FacultyDrawer> {
 //                        },
                         child: CircleAvatar(
 //              TODO DITO YUNG IMAGE
-                          backgroundImage: NetworkImage("https://i.pinimg.com/originals/f9/ee/d8/f9eed84134054f2cbe12f5a1365f57c5.jpg"),
+                          child: ClipOval(
+                            child: Container(
+                              color: Colors.lightBlue,
+
+                              child: Center(child: img == null ||img==""?Image(image: AssetImage('assets/images/no.png')):base64ToImage(img)),
+                            ),
+                          ),
                           backgroundColor: Colors.black,
                           radius: 50,
                         ),
@@ -135,15 +196,7 @@ class _FacultyDrawerState extends State<FacultyDrawer> {
                               ),
                             ),
                             onTap: () async{
-                              SharedPreferences prefs = await SharedPreferences.getInstance();
-                              prefs.clear();
-
-                              print("EXIIIIIIIIIIIIT: ${prefs.getString("officerID")}");
-                              print("EXIIIIIIIIIIIIT name: ${prefs.getString("fullname")}");
-                              Navigator.push(
-                                  context,
-                                  new MaterialPageRoute(
-                                      builder: (context) => new loginPage()));
+                              _showMyDialog();
                             },
                           )
                         ],

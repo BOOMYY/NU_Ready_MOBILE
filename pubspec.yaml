@@ -23,7 +23,8 @@ environment:
 dependencies:
   email_auth: ^0.0.1
   fluttertoast: ^7.1.6
-  email_validator: '^1.0.6'
+  email_validator: '^2.0.1'
+  mailer: ^3.0.4
   shared_preferences: ^0.5.12+4
   http: ^0.13.3
   flutter:
@@ -32,6 +33,8 @@ dependencies:
   audioplayers: ^0.17.0
   intl: ^0.15.7
   image_picker: ^0.8.0
+  animated_text_kit: ^4.2.1
+
 
 dev_dependencies:
   flutter_test:
@@ -60,6 +63,23 @@ flutter:
       - assets/images/6/
       - assets/images/7/
       - assets/images/evac.png
+      - assets/images/red.png
+      - assets/images/orange.png
+      - assets/images/yellow.png
+      - assets/images/no.png
+      - assets/icons/ri_earthquake-fill.png
+      - assets/icons/bomb.png
+      - assets/icons/emojione-monotone_fire.png
+      - assets/icons/Group 1.png
+      - assets/images/Main 1st.gif
+      - assets/images/Main 2nd.gif
+      - assets/images/Main 3rd.gif
+      - assets/images/Main 4th.gif
+      - assets/images/Main 5th.gif
+      - assets/images/JMB 1st.gif
+      - assets/images/JMB 2nd.gif
+      - assets/images/JMB 3rd.gif
+      - assets/images/JMB 4th.gif
 
   # To add custom fonts to your application, add a fonts section here,
   # in this "flutter" section. Each entry in this list should have a
@@ -70,6 +90,10 @@ flutter:
     - family: Open Sans
       fonts:
         - asset: fonts/OpenSans-Regular.ttf
+    - family: Permanent Marker
+      fonts:
+        - asset: assets/font/PermanentMarker-Regular.ttf
+
 
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/custom-fonts/#from-packages

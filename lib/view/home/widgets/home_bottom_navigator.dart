@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:nu_ready/view/Profile/viewProfile.dart';
 import 'package:nu_ready/view/home/widgets/home_announcement.dart';
-import 'package:nu_ready/view/report/widgets/report_home.dart';
-import 'package:nu_ready/view/sos/widgets/sos_home.dart';
-import 'package:nu_ready/view/request_help/widgets/request_help_home.dart';
+import 'package:nu_ready/view/report/widgets/reportAndSOS.dart';
 import 'home_drawer.dart';
 import 'package:nu_ready/style_widgets/style.dart';
 import 'package:nu_ready/view/Safety_GuideLines/safety.dart';
@@ -20,8 +18,7 @@ class _HomePageState extends State<HomePage> {
 
   List<Widget> _screens =[
     Home_Announcement(),
-    Report_Home(),
-    Sos_Home(),
+    Request_Help(),
     ViewProfile(),
     Safety_Home()
   ];
@@ -87,7 +84,7 @@ class _HomePageState extends State<HomePage> {
                 : Colors.white,
             size: 20,
           ),
-           title: new Text("Report",
+           title: new Text("Request Help",
               style: TextStyle(
                 fontSize: 12 ,
                 color: _selectedIndex == 1
@@ -96,20 +93,20 @@ class _HomePageState extends State<HomePage> {
           ),
           ),
 //          SOS
-          btnNav(icon: new ImageIcon(AssetImage("assets/icons/sos.png"),
-            color: _selectedIndex == 2
-                ? Colors.red
-                : Colors.white,
-            size: 50,
-          ),
-            title: new Text("",
-              style: TextStyle(
-                fontSize: 0,
-                color: _selectedIndex == 2
-                    ? kFont
-                    : Colors.white,)
-          ),
-          ),
+//          btnNav(icon: new ImageIcon(AssetImage("assets/icons/sos.png"),
+//            color: _selectedIndex == 2
+//                ? Colors.red
+//                : Colors.white,
+//            size: 50,
+//          ),
+//            title: new Text("",
+//              style: TextStyle(
+//                fontSize: 0,
+//                color: _selectedIndex == 2
+//                    ? kFont
+//                    : Colors.white,)
+//          ),
+          //),
 //          REQUEST HELP
           btnNav(icon: new ImageIcon(AssetImage("assets/icons/ic-request-help.png"),
             color: _selectedIndex == 3

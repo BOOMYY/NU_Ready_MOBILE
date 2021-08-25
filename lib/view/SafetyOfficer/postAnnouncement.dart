@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:nu_ready/style_widgets/style.dart';
 import 'package:nu_ready/view/SafetyOfficer/announcement.dart';
 import 'package:nu_ready/view/home/widgets/home_drawer.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 class postAnnouncementPage extends StatefulWidget {
@@ -20,10 +21,11 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
   String sev,cur;
   String _currentType='EARTHQUAKE';
   String _severeType='EXTREMELY SEVERE';
-
+  TextEditingController _message = TextEditingController();
+  TextEditingController _subj = TextEditingController();
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
-  Announcement announcement = Announcement('','EARTQUAKE','EXTREMELY SEVERE','','','');
+  Announcement announcement = Announcement('','EARTHQUAKE','EXTREMELY SEVERE','','','');
 
 
   @override
@@ -57,18 +59,75 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
       "time":announcement.time = time()
     };
     String body = json.encode(data);
-    http.Response response = await http.post(Uri.parse('http://192.168.254.198:4000/announcement/post'),headers:{
+    http.Response response = await http.post(Uri.parse('http://192.168.254.198:3000/announcement/post'),headers:{
       'Content-Type':'application/json; charset=utf-8'
     },
       body:body,
     );
     print(response.body);
+    if(response.statusCode==201){
+      Fluttertoast.showToast(
+          msg: "Post Successfully",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+          backgroundColor: Colors.green,
+          textColor: Colors.white,
+          fontSize: 16.0);
+    }else{
+      Fluttertoast.showToast(
+          msg: "Post Failed",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+          backgroundColor: Colors.green,
+          textColor: Colors.white,
+          fontSize: 16.0);
+    }
+  }
+
+  Future<void> _showMyDialog() async {
+    return showDialog<void>(
+      context: context,
+      barrierDismissible: false, // user must tap button!
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Post Announcement'),
+          content: SingleChildScrollView(
+            child: ListBody(
+              children: const <Widget>[
+                Text('Are you sure you want to post announcement?'),
+              ],
+            ),
+          ),
+          actions: <Widget>[
+            TextButton(
+              child: const Text('Okay, post it'),
+              onPressed: () {
+                print("DITO BOI");
+                save();
+                setState(() {
+                  _message.clear();
+                  _subj.clear();
+                });
+                Navigator.of(context).pop();
+              },
+            ),
+            TextButton(
+              child: const Text('Cancel'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+          ],
+        );
+      },
+    );
   }
 
 
 
   Widget _buildAlertType(){
     return TextFormField(
+      controller: _subj,
       decoration: InputDecoration(
           border: OutlineInputBorder(
               borderRadius: BorderRadius.all(Radius.circular(10)
@@ -125,7 +184,7 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
         _severeType = value;
         announcement.severity = value;
       },
-      items: <String>['EXTREMELY SEVERE', 'MILD SEVERE', 'SEVERE']
+      items: <String>['EXTREMELY SEVERE', 'SEVERE', 'WARNING']
           .map<DropdownMenuItem<String>>((String value) {
         return DropdownMenuItem<String>(
           value: value,
@@ -137,12 +196,19 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
 
   Widget _buildMessage(){
     return  TextFormField(
-        decoration: InputDecoration(
-          contentPadding: new EdgeInsets.symmetric(vertical:0 ,horizontal: 10.0),
-          hintText: "Enter a message",
-          fillColor: Colors.white30,
-          filled: true,
+      controller: _message,
+      decoration: InputDecoration(
+        contentPadding:
+        new EdgeInsets.symmetric(vertical: 10.0, horizontal: 10.0),
+        hintText: "Enter a description",
+        fillColor: Colors.white30,
+        filled: true,
+        border: OutlineInputBorder(
+          borderRadius: const BorderRadius.all(
+            const Radius.circular(5.0),
+          ),
         ),
+      ),
       maxLines: 10,
       minLines: 5,
       validator: (String value){
@@ -193,6 +259,7 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
                       _buildDisasterType(),
                       Text('Type of Severity',style: TextStyle(fontSize: 12)),
                       _buildSeverity(),
+                      SizedBox(height: 10,),
                       Text('Message',style: TextStyle(fontSize: 12)),
                       _buildMessage(),
                       ElevatedButton.icon(
@@ -205,7 +272,7 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
                         ),
                         onPressed: ()  {
                           if(_formKey.currentState.validate()){
-                            save();
+                            _showMyDialog();
 
                           }
                           _formKey.currentState.save();

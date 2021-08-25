@@ -19,25 +19,26 @@ class _officerReportState extends State<officerReport> {
   String reportName="";
   String _currentReport;
   String _possibleReport;
-  String currentBldg;
   String message;
   String id;
   String name = "Steeeeeve";
   String empNo = "xxx";
   String verify ="true";
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
-
-  final List<String> curPort = ['Head Injuries', 'Sprains/Stains', 'Dislocated Joints', 'Fractures/Broken Bones', 'Slip/Fall', 'Panic Attacks', 'Passed Out'];
-  final List<String> hazPort  =['Slippery Floor','Unprotected Electrical Wires', 'Broken Equipment', 'Water Leakage', 'Faulty Pavement/Floor'];
+  TextEditingController _message = TextEditingController();
+  final List<String> curPort = ['Accident/Incident'];
+  final List<String> hazPort  =['Hazard'];
   String selectedReport;
   String selectedVal;
   List<String>listahan=[];
 
-  final List<String> mainBldg = ['1st Floor', '2nd Floor', '3rd Floor', '4th Floor', '5th Floor', '6th Floor', '7th Floor', '8th Floor','9th Floor','10th Floor','11th Floor','12th Floor'];
-  final List<String> annex  =['1st Floor', '2nd Floor', '3rd Floor', '4th Floor', '5th Floor', '6th Floor', '7th Floor', '8th Floor','9th Floor','10th Floor','11th Floor','12th Floor','13th Floor','14th Floor'];
+  List<String> currentBldg =['Main Building', 'Annex', 'JMB'];
+  final List<String> floors = ['1st Floor', '2nd Floor', '3rd Floor', '4th Floor', '5th Floor', '6th Floor', '7th Floor', '8th Floor','9th Floor','10th Floor','11th Floor','12th Floor','13th Floor','14th Floor'];
+
   String selectedBldg;
-  String selectedBldgVal;
-  List<String>FloorList=[];
+  String selectedFlr;
+  List<String>FloorList=['1st Floor', '2nd Floor', '3rd Floor', '4th Floor', '5th Floor', '6th Floor', '7th Floor', '8th Floor','9th Floor','10th Floor','11th Floor','12th Floor'];
+
   String date() {
     DateTime now = new DateTime.now();
     String formatDate = DateFormat('MMM-dd-yyyy').format(now);
@@ -52,9 +53,9 @@ class _officerReportState extends State<officerReport> {
   }
 
 
-  Report report = Report('','','','','','','','');
+  Report report = Report('','','','','','','','','Main Building','1st Floor');
 
-  Future save() async{
+  Future sendOfficerReport() async{
     Map data ={
       "report":report.report,
       "possibleReport":report.possibleReport,
@@ -63,10 +64,12 @@ class _officerReportState extends State<officerReport> {
       "name":report.name,
       "status":report.status = "Pending",
       "date":report.date = date(),
-      "time":report.time = time()
+      "time":report.time = time(),
+      "building":report.building,
+      "floor":report.floor,
     };
     String body = json.encode(data);
-    http.Response response = await http.post(Uri.parse('http://192.168.254.198:4000/report/post'),headers:{
+    http.Response response = await http.post(Uri.parse('http://192.168.254.198:3000/report/post'),headers:{
       'Content-Type':'application/json; charset=utf-8'
     },
       body:body,
@@ -75,7 +78,7 @@ class _officerReportState extends State<officerReport> {
     if(response.body!=null){
       Fluttertoast.showToast(
           msg: "Report Successfully",
-          toastLength: Toast.LENGTH_SHORT,
+          toastLength: Toast.LENGTH_LONG,
           gravity: ToastGravity.BOTTOM,
           backgroundColor: Colors.green,
           textColor: Colors.white,
@@ -84,7 +87,7 @@ class _officerReportState extends State<officerReport> {
     }else{
       Fluttertoast.showToast(
           msg: "Report Failed",
-          toastLength: Toast.LENGTH_SHORT,
+          toastLength: Toast.LENGTH_LONG,
           gravity: ToastGravity.BOTTOM,
           backgroundColor: Colors.green,
           textColor: Colors.white,
@@ -121,9 +124,10 @@ class _officerReportState extends State<officerReport> {
       padding: const EdgeInsets.all(5.0),
       child: Container(
         child: SizedBox(
-          width: 230,
+          width: 300,
           child: DropdownButtonFormField(
             decoration: InputDecoration(
+              hintText: "Report type*",
               contentPadding: EdgeInsets.all(10.0),
               isDense: true,
               border: OutlineInputBorder(
@@ -133,14 +137,14 @@ class _officerReportState extends State<officerReport> {
               ),),
             value: _currentReport,
             onChanged: (String newValue){
-              listahan = newValue == 'HAZARD' ? hazPort : curPort;
+              listahan = newValue == 'Slippery Floor' || newValue =='Unprotected Electrical Wires' || newValue == 'Broken Equipment' || newValue == 'Water Leakage' ||  newValue == 'Faulty Pavement/Floor'?hazPort : listahan = newValue == 'Unprotected Electrical Wires'? hazPort : curPort;
               setState(() {
-                if(newValue=='HAZARD'){
-                  selectedReport='Slippery Floor';
-                  report.possibleReport='Slippery Floor';
-                }else if(newValue=='ACCIDENT/INCIDENT'){
-                  selectedReport='Head Injuries';
-                  report.possibleReport='Head Injuries';
+                if(newValue=='Slippery Floor' || newValue=='Unprotected Electrical Wires' || newValue=='Broken Equipment' ||  newValue == 'Water Leakage' ||newValue == 'Faulty Pavement/Floor'){
+                  selectedReport='Hazard';
+                  report.possibleReport='Hazard';
+                }else if(newValue=='Head Injuries' || newValue=='Sprain Stains'||newValue=='Dislocated Joints'||newValue=='Fractures/Broken Bones'||newValue=='Slip/Fall'||newValue=='Panic Attacks'||newValue=='Passed Out'){
+                  selectedReport='Accident/Incident';
+                  report.possibleReport='Accident/Incident';
                 }
                 _currentReport = newValue;
                 report.report = newValue;
@@ -150,10 +154,10 @@ class _officerReportState extends State<officerReport> {
               _currentReport = value;
             },validator: (String value){
             if(value==null){
-              return 'PLEASE ENTER SOMETHING';
+              return 'Please select possible report/threat!';
             }
           },
-            items: <String>['HAZARD', 'ACCIDENT/INCIDENT']
+            items: <String>['Slippery Floor','Unprotected Electrical Wires', 'Broken Equipment', 'Water Leakage', 'Faulty Pavement/Floor','Head Injuries', 'Sprains/Stains', 'Dislocated Joints', 'Fractures/Broken Bones', 'Slip/Fall', 'Panic Attacks', 'Passed Out']
                 .map<DropdownMenuItem<String>>((String value) {
               return DropdownMenuItem<String>(
                 value: value,
@@ -161,8 +165,7 @@ class _officerReportState extends State<officerReport> {
               );
             }).toList(),
           ),
-        ),
-      ),
+        ),),
     );
   }
 
@@ -172,16 +175,17 @@ class _officerReportState extends State<officerReport> {
       padding: const EdgeInsets.all(5.0),
       child: Container(
         child: SizedBox(
-          width: 230,
+          width: 300,
           child: DropdownButtonFormField(
-              decoration: InputDecoration(
-                contentPadding: EdgeInsets.all(10.0),
-                isDense: true,
+            decoration: InputDecoration(
+              hintText: "Select possible report/threat*",
+              contentPadding: EdgeInsets.all(10.0),
+              isDense: true,
               border: OutlineInputBorder(
-              borderRadius: const BorderRadius.all(
-              const Radius.circular(5.0),
-          ),
-          ),),
+                borderRadius: const BorderRadius.all(
+                  const Radius.circular(5.0),
+                ),
+              ),),
             value: selectedReport,
             onChanged: (String newValue){
               selectedReport = newValue;
@@ -193,7 +197,7 @@ class _officerReportState extends State<officerReport> {
             },
             validator: (String value){
               if(value==null){
-                return 'PLEASE ENTER SOMETHING';
+                return 'Please select possible report/threat!';
               }
             },
             items: listahan.map((e){
@@ -212,9 +216,10 @@ class _officerReportState extends State<officerReport> {
       padding: const EdgeInsets.all(8.0),
       child: Container(
         child: SizedBox(
-          width: 230,
-          child: DropdownButtonFormField(
+          width: 300,
+          child: DropdownButtonFormField<String>(
             decoration: InputDecoration(
+              hintText: "Select building*",
               contentPadding: EdgeInsets.all(10.0),
               isDense: true,
               border: OutlineInputBorder(
@@ -222,33 +227,36 @@ class _officerReportState extends State<officerReport> {
                   const Radius.circular(5.0),
                 ),
               ),),
-            value: currentBldg,
-            onChanged: (String newValue){
-              FloorList = newValue == 'Main Bldg' ? mainBldg : annex;
+            value: selectedBldg,
+            onChanged: (val){
+              selectedBldg = val;
+              report.building  = selectedBldg;
+              if(selectedBldg == currentBldg[0]){
+                FloorList = floors.sublist(0,floors.length-2);
+                print(report.building);
+              }else if(selectedBldg == currentBldg[1]){
+                FloorList = floors.sublist(0,floors.length);
+                print(report.building);
+              }else if(selectedBldg == currentBldg[2]){
+                print(report.building);
+              }else{
+                FloorList = [];
+              }
+              print(FloorList);
               setState(() {
-                if(newValue=='Main Bldg'){
-                  selectedBldg='1st Floor';
-                  //report.possibleReport='1st Floor';
-                }else if(newValue=='Annex'){
-                  selectedBldg='1st Floor';
-                  //report.possibleReport='1st Floor';
-                }
-                currentBldg = newValue;
-                //report.report = newValue;
+                selectedFlr='1st Floor';
               });
             },
-            onSaved: (String value){
-              currentBldg = value;
-            },validator: (String value){
-            if(value==null){
-              return 'PLEASE ENTER SOMETHING';
-            }
-          },
-            items: <String>['Main Bldg', 'Annex']
+            validator: (String value){
+              if(value==null){
+                return 'Please select a building';
+              }
+            },
+            items: currentBldg
                 .map<DropdownMenuItem<String>>((String value) {
               return DropdownMenuItem<String>(
                 value: value,
-                child: Text(value),
+                child: Text('$value'),
               );
             }).toList(),
           ),
@@ -263,9 +271,10 @@ class _officerReportState extends State<officerReport> {
       padding: const EdgeInsets.all(5.0),
       child: Container(
         child: SizedBox(
-          width: 230,
+          width: 300,
           child: DropdownButtonFormField(
             decoration: InputDecoration(
+              hintText: "Select floor level*",
               contentPadding: EdgeInsets.all(10.0),
               isDense: true,
               border: OutlineInputBorder(
@@ -273,18 +282,16 @@ class _officerReportState extends State<officerReport> {
                   const Radius.circular(5.0),
                 ),
               ),),
-            value: selectedBldg,
+            value: selectedFlr,
             onChanged: (String newValue){
-              selectedBldg = newValue;
-              //report.possibleReport = newValue;
-            },
-            onSaved: (String newValue){
-              selectedBldg = newValue;
-              //report.possibleReport = newValue;
+              setState((){
+                selectedFlr = newValue;
+                report.floor = newValue;
+              });
             },
             validator: (String value){
               if(value==null){
-                return 'PLEASE ENTER SOMETHING';
+                return 'Please select a building';
               }
             },
             items: FloorList.map((e){
@@ -306,6 +313,7 @@ class _officerReportState extends State<officerReport> {
         child: SizedBox(
           width: 300,
           child: TextFormField(
+            controller: _message,
             textInputAction: TextInputAction.next,
             decoration: InputDecoration(
               contentPadding: new EdgeInsets.symmetric(vertical:0 ,horizontal: 10.0),
@@ -319,11 +327,7 @@ class _officerReportState extends State<officerReport> {
             ),),
             maxLines: 10,
             minLines: 7,
-            validator: (String value){
-              if(value.isEmpty){
-                return 'PLEASE ENTER SOMETHING';
-              }
-            },onSaved: (String value){
+            onSaved: (String value){
             report.message = value;
           },onChanged: (String value){
             report.message = value;
@@ -331,6 +335,52 @@ class _officerReportState extends State<officerReport> {
           ),
         ),
       ),
+    );
+  }
+
+
+  Future<void> _showMyDialog() async {
+    return showDialog<void>(
+      context: context,
+      barrierDismissible: false, // user must tap button!
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('REPORT'),
+          content: SingleChildScrollView(
+            child: ListBody(
+              children: const <Widget>[
+                Text('Are you sure you want to report?'),
+              ],
+            ),
+          ),
+          actions: <Widget>[
+            TextButton(
+              child: const Text('Okay, report it'),
+              onPressed: () {
+                print("DITO BOI");
+                sendOfficerReport();
+                setState(() {
+                  selectedReport=null;
+                  _currentReport=null;
+                  selectedBldg=currentBldg[0];
+                  selectedFlr = floors[0];
+                  _message.clear();
+                  report.floor = selectedFlr;
+                  report.building =selectedBldg;
+                  report.message = _message.text;
+                });
+                Navigator.of(context).pop();
+              },
+            ),
+            TextButton(
+              child: const Text('Cancel'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -391,7 +441,7 @@ class _officerReportState extends State<officerReport> {
                           ),
                           onPressed: ()  {
                             if(_formKey.currentState.validate()){
-                              save();
+                              _showMyDialog();
 
                             }}),
                     ],

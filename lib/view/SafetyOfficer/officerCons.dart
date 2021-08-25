@@ -1,15 +1,16 @@
 import 'dart:convert';
 
 class Officer{
-  String id;
+  String employeeID;
   String fname;
   String lname;
-  String employeeID;
-
+  String status;
   String email;
   String password;
-
-  Officer({this.id,this.fname,this.employeeID,this.lname,this.email,this.password});
+  int contact;
+  String img;
+  String college;
+  Officer({this.employeeID,this.fname,this.lname,this.email,this.password,this.status,this.contact,this.img,this.college});
 }
 
 List<OfficerFetch> officerFromJson(String str) => List<OfficerFetch>.from(json.decode(str).map((x) => OfficerFetch.fromJson(x)));
@@ -17,28 +18,38 @@ List<OfficerFetch> officerFromJson(String str) => List<OfficerFetch>.from(json.d
 String officerToJson(List<OfficerFetch> data) => json.encode(List<dynamic>.from(data.map((x) => x.toJson())));
 class OfficerFetch{
   String id;
+  String employeeID;
   String fname;
   String lname;
-  String employeeID;
+  String status;
   String email;
   String password;
+  int contact;
+  String img;
+  String college;
 
-  OfficerFetch({this.id,this.fname,this.employeeID,this.lname,this.email,this.password});
+  OfficerFetch({this.id,this.employeeID,this.fname,this.lname,this.email,this.password,this.status,this.contact,this.img,this.college});
 
   factory OfficerFetch.fromJson(Map<String, dynamic> json) => OfficerFetch(
       id: json["_id"],
+      employeeID: json["employeeID"],
       fname: json["fname"],
       lname: json["lname"],
-      employeeID: json["employeeID"],
       email: json["email"],
-      password: json["password"]
+      password: json["password"],
+      contact: json["contact"],
+      img: json["img"],
+      college: json["college"]
   );
   Map<String, dynamic > toJson() =>{
     "_id":id,
+    "employeeID": employeeID,
     "fname": fname,
     "lname": lname,
-    "employeeID": employeeID,
     "email": email,
     "password": password,
+    "contact":contact,
+    "img":img,
+    "college":college
   };
 }
