@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nu_ready/view/Profile/profileAndCM.dart';
 import 'package:nu_ready/view/Profile/viewProfile.dart';
 import 'package:nu_ready/view/home/widgets/home_announcement.dart';
 import 'package:nu_ready/view/report/widgets/reportAndSOS.dart';
@@ -19,7 +20,7 @@ class _HomePageState extends State<HomePage> {
   List<Widget> _screens =[
     Home_Announcement(),
     Request_Help(),
-    ViewProfile(),
+    ProfileCM(),
     Safety_Home()
   ];
 

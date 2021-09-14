@@ -64,6 +64,10 @@ class _ViewProfileState extends State<ViewProfile> {
     print(college);
   }
 
+  Future<Null> _refreshAnnouncement() async {
+    return getUserID();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -74,123 +78,126 @@ class _ViewProfileState extends State<ViewProfile> {
   Widget build(BuildContext context) {
 
     return Scaffold(
-        appBar: AppBar(
-          centerTitle: true,
-          title: Text("PROFILE"),
-          automaticallyImplyLeading: false,
-          backgroundColor: kPrimaryColor,
-          actions: <Widget>[
-            IconButton(
-              icon: Icon(
-                Icons.border_color_outlined,
-                color: Colors.black,
-              ),
-              onPressed: () {
-                showDialog(
-                  barrierDismissible: false,
-                    context: context,
-                    builder: (BuildContext context) {
-                      return updateDialog();
-                    }).then((_) => setState((){
-                      getUserID();
-                }));
-              },
-            )
-          ],
-        ),
-        body: SingleChildScrollView(
-          child: Container(
-            padding: EdgeInsets.all(5),
-            child: Center(
-              child: Column(children: <Widget>[
-                Container(
-                    width: 150,
-                    height: 150,
-                    decoration: BoxDecoration(
-                        border: Border.all(color: Colors.blueAccent,width: 4),
-                    ),
-                        child: img == null||img==""?Image(image: AssetImage('assets/images/no.png'),width: 150,height: 150,): base64ToImage(img)),
-                SizedBox(
-                  height: 15,
-                ),
-                Container(
-                  width: 300,
-                  child: TextField(
-                    enabled: false,
-                    decoration: InputDecoration(
-                        contentPadding: const EdgeInsets.symmetric(
-                            vertical: 10.0, horizontal: 10.0),
-                        border: OutlineInputBorder(
-                          borderRadius: const BorderRadius.all(
-                            const Radius.circular(4.0),
+//        appBar: AppBar(
+//          centerTitle: true,
+//          title: Text("PROFILE"),
+//          automaticallyImplyLeading: false,
+//          backgroundColor: kPrimaryColor,
+//          actions: <Widget>[
+//            IconButton(
+//              icon: Icon(
+//                Icons.border_color_outlined,
+//                color: Colors.black,
+//              ),
+//              onPressed: () {
+//                showDialog(
+//                  barrierDismissible: false,
+//                    context: context,
+//                    builder: (BuildContext context) {
+//                      return updateDialog();
+//                    }).then((_) => setState((){
+//                      getUserID();
+//                }));
+//              },
+//            )
+//          ],
+//        ),
+        body: RefreshIndicator(
+          onRefresh: _refreshAnnouncement,
+          child: SingleChildScrollView(
+            child: Container(
+              padding: EdgeInsets.all(5),
+              child: Center(
+                child: Column(children: <Widget>[
+                  Container(
+                      width: 150,
+                      height: 150,
+                      decoration: BoxDecoration(
+                          border: Border.all(color: Colors.blueAccent,width: 4),
+                      ),
+                          child: img == null||img==""?Image(image: AssetImage('assets/images/no.png'),width: 150,height: 150,): base64ToImage(img)),
+                  SizedBox(
+                    height: 15,
+                  ),
+                  Container(
+                    width: 300,
+                    child: TextField(
+                      enabled: false,
+                      decoration: InputDecoration(
+                          contentPadding: const EdgeInsets.symmetric(
+                              vertical: 10.0, horizontal: 10.0),
+                          border: OutlineInputBorder(
+                            borderRadius: const BorderRadius.all(
+                              const Radius.circular(4.0),
+                            ),
                           ),
-                        ),
-                        isDense: false,
-                        labelText: name,
-                        labelStyle: TextStyle(color: Colors.black)),
+                          isDense: false,
+                          labelText: name,
+                          labelStyle: TextStyle(color: Colors.black)),
+                    ),
                   ),
-                ),
-                SizedBox(
-                  height: 15,
-                ),
-                Container(
-                  width: 300,
-                  child: TextField(
-                    enabled: false,
-                    decoration: InputDecoration(
-                        border: OutlineInputBorder(
-                          borderSide: BorderSide(color: Colors.white30),
-                        ),
-                        isDense: false,
-                        contentPadding: EdgeInsets.all(8),
-                        labelText: studentNo,
-                        labelStyle: TextStyle(color: Colors.black)),
+                  SizedBox(
+                    height: 15,
+                  ),
+                  Container(
+                    width: 300,
+                    child: TextField(
+                      enabled: false,
+                      decoration: InputDecoration(
+                          border: OutlineInputBorder(
+                            borderSide: BorderSide(color: Colors.white30),
+                          ),
+                          isDense: false,
+                          contentPadding: EdgeInsets.all(8),
+                          labelText: studentNo,
+                          labelStyle: TextStyle(color: Colors.black)),
 
+                    ),
                   ),
-                ),
-                SizedBox(
-                  height: 15,
-                ),
-                Container(
-                  width: 300,
-                  child: TextFormField(
-                    enabled: false,
-                    decoration: InputDecoration(
-                        border: OutlineInputBorder(
-                          borderSide: BorderSide(color: Colors.white30),
-                        ),
-                        isDense: false,
-                        contentPadding: EdgeInsets.all(8),
-                        labelText: section,
-                        labelStyle: TextStyle(color: Colors.black)),
-                    onChanged: (val) {
-                      setState(() {
-                        student.college = val;
-                      });
-                    },
+                  SizedBox(
+                    height: 15,
                   ),
-                ),
-                SizedBox(
-                  height: 15,
-                ),
-                Container(
-                  width: 300,
-                  child: TextField(
-                    enabled: false,
-                    decoration: InputDecoration(
-                        border: OutlineInputBorder(
-                          borderSide: BorderSide(color: Colors.white30),
-                        ),
-                        isDense: false,
-                        contentPadding: EdgeInsets.all(8),
-                        labelText: contact.toString(),
-                        labelStyle: TextStyle(color: Colors.black)),
+                  Container(
+                    width: 300,
+                    child: TextFormField(
+                      enabled: false,
+                      decoration: InputDecoration(
+                          border: OutlineInputBorder(
+                            borderSide: BorderSide(color: Colors.white30),
+                          ),
+                          isDense: false,
+                          contentPadding: EdgeInsets.all(8),
+                          labelText: section,
+                          labelStyle: TextStyle(color: Colors.black)),
+                      onChanged: (val) {
+                        setState(() {
+                          student.college = val;
+                        });
+                      },
+                    ),
                   ),
-                ),
-                SizedBox(
-                  height: 10.0,
-                ),
-              ]),
+                  SizedBox(
+                    height: 15,
+                  ),
+                  Container(
+                    width: 300,
+                    child: TextField(
+                      enabled: false,
+                      decoration: InputDecoration(
+                          border: OutlineInputBorder(
+                            borderSide: BorderSide(color: Colors.white30),
+                          ),
+                          isDense: false,
+                          contentPadding: EdgeInsets.all(8),
+                          labelText: contact.toString(),
+                          labelStyle: TextStyle(color: Colors.black)),
+                    ),
+                  ),
+                  SizedBox(
+                    height: 10.0,
+                  ),
+                ]),
+              ),
             ),
           ),
         ));
@@ -285,7 +292,7 @@ class _updateDialogState extends State<updateDialog> {
     print(img);
     if (response.statusCode == 200) {
       Fluttertoast.showToast(
-          msg: "Updated Successfully",
+          msg: "Updated Successfully pull to refresh to see changes",
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
           backgroundColor: Colors.green,
@@ -439,6 +446,7 @@ class _updateDialogState extends State<updateDialog> {
                TextButton(
                    child: new Text("Close"),
                    onPressed: () {
+                     getUserID();
                      Navigator.of(context).pop();
                    }
                )

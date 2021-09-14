@@ -23,6 +23,7 @@ class SignupPage extends StatefulWidget {
 }
 
 class _SignupPageState extends State<SignupPage> {
+  bool agree = false;
   final List<GlobalKey<FormState>> _formKey = [
     GlobalKey<FormState>(),
     GlobalKey<FormState>(),
@@ -61,6 +62,30 @@ class _SignupPageState extends State<SignupPage> {
           title: new Text("Privacy Notice"),
           content: new termsCondition(),
           actions: <Widget>[
+
+             Row(
+              children: <Widget>[
+                new Material(
+                  child: Checkbox(
+                    value: agree,
+                    onChanged: (value) {
+                      setState(() {
+                        agree = value;
+                      });
+                    },
+                  ),
+
+                ),
+                Flexible(
+                    child: Text(
+                      'I Accept NU Ready Terms and Condition',
+                      overflow: TextOverflow.ellipsis,maxLines: 2,
+                    ),
+
+                ),
+              ],
+            ),
+
             new FlatButton(
               child: new Text("OK"),
               onPressed: () {

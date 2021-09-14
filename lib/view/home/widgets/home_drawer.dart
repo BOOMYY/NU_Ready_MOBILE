@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:nu_ready/view/Profile/viewProfile.dart';
 import 'package:nu_ready/view/home/widgets/home_bottom_navigator.dart';
+import 'package:nu_ready/view/inCaseOfEmergency/icoE.dart';
 import 'package:nu_ready/view/login_screen/login.dart';
 import 'package:nu_ready/view/Chats_UI/mainChatUI.dart';
 import 'package:nu_ready/view/signup_screen/student.dart';
@@ -177,6 +178,16 @@ class _HomeDrawerState extends State<HomeDrawer> {
                   },
                   leading: new ImageIcon(AssetImage("assets/icons/ic-inbox-title.png")),
                   title: new Text("Inbox",
+//            style: ,)
+                  ),
+                ),
+                new ListTile(
+                  onTap: () {
+                    Navigator.push(
+                        context,MaterialPageRoute(builder: (context) => inCaseOfEmergency()));
+                  },
+                  leading: new ImageIcon(AssetImage("assets/icons/ic-inbox-title.png")),
+                  title: new Text("In Case Of Emergency",
 //            style: ,)
                   ),
                 ),

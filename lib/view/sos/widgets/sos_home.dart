@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:audioplayers/audio_cache.dart';
+//import 'package:audioplayers/audio_cache.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:nu_ready/style_widgets/style.dart';
@@ -9,7 +9,7 @@ import 'package:nu_ready/view/sos/widgets/sos.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:audioplayers/audioplayers.dart';
+//import 'package:audioplayers/audioplayers.dart';
 
 class Sos_Home extends StatefulWidget {
   @override
@@ -17,7 +17,7 @@ class Sos_Home extends StatefulWidget {
 }
 
 class _Sos_HomeState extends State<Sos_Home> {
-  AudioCache _audioCache;
+  //AudioCache _audioCache;
   String id, name, studentNo, verify;
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   List<String> currentBldg =['Main Building', 'Annex', 'JMB'];
@@ -97,9 +97,9 @@ class _Sos_HomeState extends State<Sos_Home> {
   @override
   void initState() {
     super.initState();
-    _audioCache = AudioCache(
-        prefix: "audios/",
-        fixedPlayer: AudioPlayer()..setReleaseMode(ReleaseMode.STOP));
+    //_audioCache = AudioCache(
+        //prefix: "audios/",
+   //     fixedPlayer: AudioPlayer()..setReleaseMode(ReleaseMode.STOP));
     getUserID();
     date();
     time();

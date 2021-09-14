@@ -1,7 +1,13 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:nu_ready/style_widgets/animation/colors.dart';
 import 'package:nu_ready/view/Responders/reportsFetching.dart';
 import 'package:http/http.dart' as http ;
+import 'package:flutter_slidable/flutter_slidable.dart';
+import 'package:nu_ready/view/my_flutter_app_icons.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class reportsPage extends StatefulWidget {
   @override
@@ -12,7 +18,8 @@ class _reportsPageState extends State<reportsPage> {
   List data;
   List<ReportsFetch> _reports;
   bool _loading;
-
+  String id;
+  String status;
   @override
   void initState() {
     super.initState();
@@ -46,6 +53,38 @@ class _reportsPageState extends State<reportsPage> {
         _loading = false;
       });
     });
+  }
+
+  Future<ReportsFetch> update(status) async {
+    SharedPreferences _prefs = await SharedPreferences.getInstance();
+    Map data = {
+      "status": status,
+    };
+    String body = json.encode(data);
+    http.Response response = await http.patch(
+      Uri.parse('http://192.168.254.198:3000/report/${id}'),
+      headers: {'Content-Type': 'application/json; charset=utf-8'},
+      body: body,
+    );
+    print(response.body);
+
+    if (response.statusCode == 200) {
+      Fluttertoast.showToast(
+          msg: "Updated Successfully",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+          backgroundColor: Colors.green,
+          textColor: Colors.white,
+          fontSize: 16.0);
+    } else {
+      Fluttertoast.showToast(
+          msg: "Failed Update",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+          backgroundColor: Colors.red,
+          textColor: Colors.white,
+          fontSize: 16.0);
+    }
   }
 
 
@@ -86,27 +125,68 @@ class _reportsPageState extends State<reportsPage> {
                 ReportsFetch reports = _reports[index];
                 print(reports.ID);
                 print(reports.id);
-                return Card(
+                return Slidable(
+                  actionPane: SlidableDrawerActionPane(),
 
-                  child: Column(
-                      children: <Widget>[
-                        CustomListItemTwo(
-                          thumbnail: Container(
-                            decoration:
-                            BoxDecoration(
-                              image: DecorationImage(
-                                image:  new ExactAssetImage('assets/images/red.png')
+                  child: Card(
+                    child: Column(
+                        children: <Widget>[
+                          CustomListItemTwo(
+                            thumbnail: Container(
+                              decoration:
+                              BoxDecoration(
+                                image: DecorationImage(
+                                  image:  new ExactAssetImage('assets/images/red.png')
+                                ),
+                                //color: (user.severity == 'EXTREMELY SEVERE' ? Colors.red : user.severity == 'SEVERE' ? Colors.yellow : Colors.white),
                               ),
-                              //color: (user.severity == 'EXTREMELY SEVERE' ? Colors.red : user.severity == 'SEVERE' ? Colors.yellow : Colors.white),
                             ),
-                          ),
-                          announcementType: reports.report,
-                          subject: reports.possibleReport,
-                          message: reports.message,
-                          publishDate: reports.date,
-                          publishTime: reports.time,
-                        ),]
+                            announcementType: reports.report,
+                            subject: reports.possibleReport,
+                            message: reports.message,
+                            publishDate: reports.date,
+                            publishTime: reports.time,
+                          ),]
+                    ),
                   ),
+                  secondaryActions:<Widget>[
+                    IconSlideAction(
+                      caption: 'Nike',
+                      color: Colors.green,
+                      icon: Icons.check_circle,
+                      onTap: (){
+                        id = reports.id;
+                        status = "Solved";
+                        update(status);
+                        print(reports.id);
+                        print('Anata no daijōbu');
+                      },
+                    ),
+                    IconSlideAction(
+                      caption: 'Warning',
+                      color: Colors.red,
+                      icon: IconData(59083, fontFamily: 'MaterialIcons'),
+                      onTap: (){
+                        id = reports.id;
+                        status = "Warning";
+                        update(status);
+                        print(reports.id);
+                        print('Omae wa mou shinderu');
+                      },
+                    ),
+                    IconSlideAction(
+                      caption: 'Running Man',
+                      color: Colors.yellow,
+                      icon:  MyFlutterApp.directions_run,
+                      onTap: (){
+                        id = reports.id;
+                        status = "Ongoing";
+                        update(status);
+                        print(reports.id);
+                        print('Chotto matte kudasai');
+                      },
+                    ),
+                  ],
                 );
            },
         ),
@@ -253,3 +333,4 @@ class __ArticleDescriptionState extends State<_ArticleDescription> {
     );
   }
 }
+

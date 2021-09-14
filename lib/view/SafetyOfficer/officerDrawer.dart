@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:nu_ready/view/Profile/viewProfile.dart';
 import 'package:nu_ready/view/SafetyOfficer/disasterMode.dart';
+import 'package:nu_ready/view/SafetyOfficer/officerReports.dart';
 import 'package:nu_ready/view/home/widgets/home_bottom_navigator.dart';
 import 'package:nu_ready/view/login_screen/login.dart';
 import 'package:nu_ready/view/Chats_UI/mainChatUI.dart';
@@ -186,6 +187,15 @@ class _OfficerDrawerState extends State<OfficerDrawer> {
                   },
                   leading: new ImageIcon(AssetImage("assets/icons/ic-inbox-title.png")),
                   title: new Text("Disaster Mode",
+//            style: ,)
+                  ),
+                ),new ListTile(
+                  onTap: () {
+                    Navigator.push(
+                        context,MaterialPageRoute(builder: (context) => SosPage()));
+                  },
+                  leading: new ImageIcon(AssetImage("assets/icons/ic-inbox-title.png")),
+                  title: new Text("Reports",
 //            style: ,)
                   ),
                 ),
