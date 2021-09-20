@@ -12,9 +12,9 @@ String usersToJson(List<ReportsFetch> data) => json.encode(List<dynamic>.from(da
 
 
 class ReportsFetch{
-  String id,report,possibleReport,message,ID,name,status,date,time;
+  String id,report,possibleReport,message,ID,name,status,date,time,building,floor;
 
-  ReportsFetch({this.id,this.report,this.possibleReport,this.message,this.ID,this.name,this.status,this.date,this.time});
+  ReportsFetch({this.id,this.report,this.possibleReport,this.message,this.ID,this.name,this.status,this.date,this.time,this.building,this.floor});
 
   factory ReportsFetch.fromJson(Map<String, dynamic> json) => ReportsFetch(
       id: json['_id'],
@@ -25,7 +25,9 @@ class ReportsFetch{
       name: json['name'],
       status: json['status'],
       date: json['date'],
-      time: json['time']
+      time: json['time'],
+      building: json['building'],
+      floor: json['floor']
   );
 
   Map<String,dynamic> toJson() =>{
@@ -37,6 +39,8 @@ class ReportsFetch{
     "name": name,
     "status":status,
     "date": date,
-    "time": time
+    "time": time,
+    "building": building,
+    "floor": floor
   };
 }

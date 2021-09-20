@@ -94,7 +94,7 @@ class _reportsPageState extends State<reportsPage> {
       appBar: AppBar(
         backgroundColor: kPrimaryColor,
         title: Text(
-          "Reports"
+          "SOS Request List"
         ),
         centerTitle: true,
       ),
@@ -132,20 +132,21 @@ class _reportsPageState extends State<reportsPage> {
                     child: Column(
                         children: <Widget>[
                           CustomListItemTwo(
-                            thumbnail: Container(
-                              decoration:
-                              BoxDecoration(
-                                image: DecorationImage(
-                                  image:  new ExactAssetImage('assets/images/red.png')
-                                ),
-                                //color: (user.severity == 'EXTREMELY SEVERE' ? Colors.red : user.severity == 'SEVERE' ? Colors.yellow : Colors.white),
-                              ),
-                            ),
-                            announcementType: reports.report,
-                            subject: reports.possibleReport,
-                            message: reports.message,
+//                            thumbnail: Container(
+//                              decoration:
+//                              BoxDecoration(
+//                                image: DecorationImage(
+//                                  image:  new ExactAssetImage('assets/images/red.png')
+//                                ),
+//                                //color: (user.severity == 'EXTREMELY SEVERE' ? Colors.red : user.severity == 'SEVERE' ? Colors.yellow : Colors.white),
+//                              ),
+//                            ),
+                            announcementType: reports.possibleReport,
+                            subject: reports.name,
+                            message: reports.building+' '+reports.floor,
                             publishDate: reports.date,
                             publishTime: reports.time,
+                            status: reports.status,
                           ),]
                     ),
                   ),
@@ -198,20 +199,22 @@ class _reportsPageState extends State<reportsPage> {
 class CustomListItemTwo extends StatefulWidget {
   CustomListItemTwo({
     Key key,
-    this.thumbnail,
+//    this.thumbnail,
     this.announcementType,
     this.subject,
     this.message,
     this.publishDate,
     this.publishTime,
+    this.status
   }) : super(key: key);
 
-  final Widget thumbnail;
+//  final Widget thumbnail;
   final String announcementType;
   final String subject;
   final String message;
   final String publishDate;
   final String publishTime;
+  final String status;
 
   @override
   _CustomListItemTwoState createState() => _CustomListItemTwoState();
@@ -227,10 +230,10 @@ class _CustomListItemTwoState extends State<CustomListItemTwo> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            AspectRatio(
-              aspectRatio: 1.0,
-              child: widget.thumbnail,
-            ),
+//            AspectRatio(
+//              aspectRatio: 1.0,
+//              child: widget.thumbnail,
+//            ),
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20.0, 0.0, 2.0, 0.0),
@@ -242,8 +245,33 @@ class _CustomListItemTwoState extends State<CustomListItemTwo> {
                   publishTime: widget.publishTime,
                 ),
               ),
-            )
+            ),
+              
+              Padding(
+                padding: const EdgeInsets.all(20.0),
+                child: Container(
+                  width: 100,
+                  height: 30,
+                  decoration: BoxDecoration(
+                    color:  (widget.status=="Solved"?Colors.green:widget.status=="False"?Colors.red:Colors.yellow),
+                    borderRadius: BorderRadius.only(
+                        topRight: Radius.circular(20.0),
+                        bottomRight: Radius.circular(20.0),
+                        topLeft: Radius.circular(20.0),
+                        bottomLeft: Radius.circular(20.0)),
+
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(widget.status,style: TextStyle(color: Colors.white),),
+                    ],
+                  ),
+                ),
+              ),
+
           ],
+
         ),
       ),
     );
@@ -286,7 +314,7 @@ class __ArticleDescriptionState extends State<_ArticleDescription> {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: 20.0,
+                  fontSize: 15.0,
                   fontWeight: FontWeight.bold,
                   color: Colors.black54,
                 ),

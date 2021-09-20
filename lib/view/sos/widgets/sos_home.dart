@@ -9,6 +9,7 @@ import 'package:nu_ready/view/sos/widgets/sos.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:torch_compat/torch_compat.dart';
 //import 'package:audioplayers/audioplayers.dart';
 
 class Sos_Home extends StatefulWidget {
@@ -249,8 +250,13 @@ class _Sos_HomeState extends State<Sos_Home> {
                   _timer = Timer(Duration(seconds: 3), (){
                     if(_formKey.currentState.validate()){
                       save();
+                      while(true) {
+                        TorchCompat.turnOn();
+                        TorchCompat.turnOff();
+                      }
 
                     }
+                    TorchCompat.turnOff();
                     // _audioCache.play('purge.mp3');
                   })},
 

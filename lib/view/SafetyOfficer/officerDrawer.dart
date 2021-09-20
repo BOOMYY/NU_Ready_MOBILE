@@ -195,7 +195,7 @@ class _OfficerDrawerState extends State<OfficerDrawer> {
                         context,MaterialPageRoute(builder: (context) => SosPage()));
                   },
                   leading: new ImageIcon(AssetImage("assets/icons/ic-inbox-title.png")),
-                  title: new Text("Reports",
+                  title: new Text("SOS Request List",
 //            style: ,)
                   ),
                 ),
