@@ -40,7 +40,6 @@ class _HomePageState extends State<HomePage> {
         icon: icon,
        title: title,
     );
-
 }
 
   @override
@@ -93,45 +92,29 @@ class _HomePageState extends State<HomePage> {
                     : Colors.white,)
           ),
           ),
-//          SOS
-//          btnNav(icon: new ImageIcon(AssetImage("assets/icons/sos.png"),
-//            color: _selectedIndex == 2
-//                ? Colors.red
-//                : Colors.white,
-//            size: 50,
-//          ),
-//            title: new Text("",
-//              style: TextStyle(
-//                fontSize: 0,
-//                color: _selectedIndex == 2
-//                    ? kFont
-//                    : Colors.white,)
-//          ),
-          //),
-//          REQUEST HELP
           btnNav(icon: new ImageIcon(AssetImage("assets/icons/ic-request-help.png"),
-            color: _selectedIndex == 3
+            color: _selectedIndex == 2
                 ? kFont
                 : Colors.white,
           ),
             title: new Text("View Profile",
               style: TextStyle(
                 fontSize: 12 ,
-                color: _selectedIndex == 3
+                color: _selectedIndex == 2
                     ? kFont
                     : Colors.white,)
           ),
           ),
 //          SAFETY GUIDES
           btnNav(icon: new ImageIcon(AssetImage("assets/icons/ic-first-aid.png"),
-            color: _selectedIndex == 4
+            color: _selectedIndex == 3
                 ? kFont
                 : Colors.white,
           ),
             title: new Text("Safety Guides",
               style: TextStyle(
                 fontSize: 11,
-                color: _selectedIndex == 4
+                color: _selectedIndex == 3
                     ? kFont
                     : Colors.white,)
           ),

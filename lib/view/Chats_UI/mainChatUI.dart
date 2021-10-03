@@ -13,7 +13,7 @@ class MainChatUI extends StatelessWidget {
       ),
       body: Column(
         children: <Widget>[
-          ChatsRecent(),
+          Convo(),
         ],
       ),
     );

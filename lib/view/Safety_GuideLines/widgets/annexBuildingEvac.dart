@@ -24,19 +24,19 @@ class _annexBuildingEvacState extends State<annexBuildingEvac> {
 
   ];
   var image=[
-    'assets/images/Annex/ANNEX 2nd.gif',
-    'assets/images/Annex/ANNEX 3rd.gif',
-    'assets/images/Annex/ANNEX 4th.gif',
-    'assets/images/Annex/ANNEX 5th.gif',
-    'assets/images/Annex/ANNEX 6th.gif',
-    'assets/images/Annex/ANNEX 7th.gif',
-    'assets/images/Annex/ANNEX 8th.gif',
-    'assets/images/Annex/ANNEX 9th.gif',
-    'assets/images/Annex/ANNEX 10th.gif',
-    'assets/images/Annex/ANNEX 11th.gif',
-    'assets/images/Annex/ANNEX 12th1.gif',
-    'assets/images/Annex/ANNEX 12th2.gif',
-    'assets/images/Annex/ANNEX 12th3.gif',
+//    'assets/images/Annex/Annex 2nd.gif',
+//    'assets/images/Annex/Annex 3rd.gif',
+//    'assets/images/Annex/Annex 4th.gif',
+//    'assets/images/Annex/Annex 5th.gif',
+//    'assets/images/Annex/Annex 6th.gif',
+//    'assets/images/Annex/Annex 7th.gif',
+//    'assets/images/Annex/Annex 8th.gif',
+//    'assets/images/Annex/Annex 9th.gif',
+//    'assets/images/Annex/Annex 10th.gif',
+//    'assets/images/Annex/Annex 11th.gif',
+//    'assets/images/Annex/Annex 12th1.gif',
+//    'assets/images/Annex/Annex 12th2.gif',
+//    'assets/images/Annex/Annex 12th3.gif',
 
   ];
   @override

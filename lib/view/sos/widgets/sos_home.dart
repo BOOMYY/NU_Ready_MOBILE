@@ -1,6 +1,4 @@
 import 'dart:async';
-
-//import 'package:audioplayers/audio_cache.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:nu_ready/style_widgets/style.dart';
@@ -10,7 +8,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:torch_compat/torch_compat.dart';
-//import 'package:audioplayers/audioplayers.dart';
+
 
 class Sos_Home extends StatefulWidget {
   @override
@@ -18,11 +16,13 @@ class Sos_Home extends StatefulWidget {
 }
 
 class _Sos_HomeState extends State<Sos_Home> {
-  //AudioCache _audioCache;
   String id, name, studentNo, verify;
+  bool musicIsOn=false;
+  bool torchIsOn=false;
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   List<String> currentBldg =['Main Building', 'Annex', 'JMB'];
   final List<String> floors = ['1st Floor', '2nd Floor', '3rd Floor', '4th Floor', '5th Floor', '6th Floor', '7th Floor', '8th Floor','9th Floor','10th Floor','11th Floor','12th Floor','13th Floor','14th Floor'];
+
 
   String selectedBldg;
   String selectedFlr;
@@ -98,9 +98,12 @@ class _Sos_HomeState extends State<Sos_Home> {
   @override
   void initState() {
     super.initState();
-    //_audioCache = AudioCache(
-        //prefix: "audios/",
-   //     fixedPlayer: AudioPlayer()..setReleaseMode(ReleaseMode.STOP));
+    setState(() {
+      print("torch value" +torchIsOn.toString());
+      if(torchIsOn == false){
+        TorchCompat.turnOff();
+      }
+    });
     getUserID();
     date();
     time();
@@ -133,6 +136,7 @@ class _Sos_HomeState extends State<Sos_Home> {
                 FloorList = floors.sublist(0,floors.length);
                 print(sos.building);
               }else if(selectedBldg == currentBldg[2]){
+                FloorList = floors.sublist(0,floors.length-9);
                 print(sos.building);
               }else{
                 FloorList = [];
@@ -209,11 +213,9 @@ class _Sos_HomeState extends State<Sos_Home> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             children: <Widget>[
-              SizedBox(
-                height: 20.0,
-              ),
+
               Padding(
-                padding: const EdgeInsets.all(10.0),
+                padding: const EdgeInsets.all(0.0),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
@@ -240,6 +242,7 @@ class _Sos_HomeState extends State<Sos_Home> {
                   ],
                 ),
               ),
+
               SizedBox(
                 height: 20.0,
               ),
@@ -250,16 +253,13 @@ class _Sos_HomeState extends State<Sos_Home> {
                   _timer = Timer(Duration(seconds: 3), (){
                     if(_formKey.currentState.validate()){
                       save();
-                      while(true) {
-                        TorchCompat.turnOn();
-                        TorchCompat.turnOff();
-                      }
-
                     }
-                    TorchCompat.turnOff();
-                    // _audioCache.play('purge.mp3');
-                  })},
+                    setState(() {
+                      torchIsOn = true;
+                      TorchCompat.turnOn();
+                    });
 
+                  })},
 //                child: Padding(
 //                  padding: EdgeInsets.symmetric(vertical: 1 * SizeConfig.heightMultiplier),
                 child: Image.asset("assets/icons/sos-button.png",
@@ -279,19 +279,54 @@ class _Sos_HomeState extends State<Sos_Home> {
                 ),
               ),
               //TODO LOCATION: WILL APPEAR ONLY AFTER CLICKING SO DAPAT NA-KAHIDE MUNA
-              Container(
-                alignment: Alignment.bottomCenter,
-                child: Container(
+              Padding(
+                  padding: EdgeInsets.fromLTRB(15, 0, 0, 0),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
-                    children: [],
+                    children: [
+                      Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children:<Widget>[
+                            Text(
+                                'TURN ON SOUNDS'
+                            ),
+                            Switch(
+                              value: musicIsOn,
+                              onChanged: (value){
+                                setState(() {
+                                  musicIsOn = value;
+                                  if(musicIsOn==true){
+
+                                  }else{
+                                  }
+                                  print(musicIsOn);
+                                });
+                              },
+                            ),Text(
+                                'TURN ON TORCH'
+                            ),
+                            Switch(
+                              value: torchIsOn,
+                              onChanged: (value){
+                                setState(() {
+                                  torchIsOn = value;
+                                  if(torchIsOn == true){
+                                  TorchCompat.turnOn();
+                                  }else{TorchCompat.turnOff();
+                                  }
+                                  print(torchIsOn);
+                                });
+                              },
+                            )]),
+                    ],
                   ),
                 ),
-              ),
             ],
           ),
         ),
       ),
     );
   }
+
 }
+

@@ -10,18 +10,22 @@ import 'package:nu_ready/view/SafetyOfficer/disasterCons.dart';
 import 'package:nu_ready/view/SafetyOfficer/officerBottomNav.dart';
 import 'package:nu_ready/view/SafetyOfficer/officerCons.dart';
 import 'package:nu_ready/view/home/home_view.dart';
+import 'package:nu_ready/view/signup_screen/faculty.dart';
 import 'package:nu_ready/view/signup_screen/signup.dart';
 import 'package:nu_ready/view/signup_screen/student.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 
 class loginPage extends StatefulWidget {
+
+
   @override
   _loginPageState createState() => _loginPageState();
   static final Route = '/';
 }
 
 class _loginPageState extends State<loginPage> {
+
   FocusNode myFocusNode = new FocusNode();
   GlobalKey<FormState> _formKeys = GlobalKey<FormState>();
   TextEditingController _passwordController = new TextEditingController();
@@ -39,9 +43,7 @@ class _loginPageState extends State<loginPage> {
       "password": student.password,
     };
     String body = json.encode(data);
-      final responsed =
-      await http.get(Uri.parse('http://192.168.254.198:3000/disasterMode/6113c0643acb1c0ad717acc4'));
-      response = await http.post(
+      final response = await http.post(
       Uri.parse('http://192.168.254.198:3000/users/signin'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
@@ -50,17 +52,6 @@ class _loginPageState extends State<loginPage> {
     print(json.decode(response.body));
     if (json.decode(response.body) != null) {
       StudentFetch studentFetch = StudentFetch.fromJson(json.decode(response.body));
-      Disaster disaster = Disaster.fromJson(json.decode(responsed.body));
-      print(disaster.disaster);
-      print(studentFetch.id);
-      print(studentFetch.college);
-      print(studentFetch.fname);
-      print(studentFetch.lname);
-      print(studentFetch.contact);
-      print(studentFetch.password);
-      print(studentFetch.pwd);
-      print(studentFetch.studentNo);
-      print(studentFetch.email);
       SharedPreferences prefs = await SharedPreferences.getInstance();
       prefs.setString('id', studentFetch.id);
       prefs.setString('name', "${studentFetch.fname} ${studentFetch.lname}");
@@ -452,6 +443,22 @@ class _loginPageState extends State<loginPage> {
 //                                    TODO: CODE ULET
                                           },
                                           child: Text(" Sign up here.",
+                                              style: TextStyle(
+                                                fontWeight: FontWeight.w600,
+                                                color: Color(0xFF2353FF),
+                                                fontSize: 14,
+                                              )),
+                                        ),
+                                        InkWell(
+                                          onTap: () {
+                                            Navigator.push(
+                                                context,
+                                                new MaterialPageRoute(
+                                                    builder: (context) =>
+                                                    new facultySignUp()));
+//                                    TODO: CODE ULET
+                                          },
+                                          child: Text(" Sign up as faculty.",
                                               style: TextStyle(
                                                 fontWeight: FontWeight.w600,
                                                 color: Color(0xFF2353FF),

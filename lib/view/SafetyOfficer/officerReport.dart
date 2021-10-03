@@ -238,6 +238,7 @@ class _officerReportState extends State<officerReport> {
                 FloorList = floors.sublist(0,floors.length);
                 print(report.building);
               }else if(selectedBldg == currentBldg[2]){
+                FloorList = floors.sublist(0,floors.length-9);
                 print(report.building);
               }else{
                 FloorList = [];

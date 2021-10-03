@@ -9,6 +9,7 @@ import 'package:nu_ready/view/sos/widgets/sos.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:torch_compat/torch_compat.dart';
 //import 'package:audioplayers/audioplayers.dart';
 
 class respondersSOS extends StatefulWidget {
@@ -17,9 +18,9 @@ class respondersSOS extends StatefulWidget {
 }
 
 class _respondersSOSState extends State<respondersSOS> {
-
-  //AudioCache _audioCache;
   String id,name,empNo,verify;
+  bool musicIsOn=false;
+  bool torchIsOn=false;
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   List<String> currentBldg =['Main Building', 'Annex', 'JMB'];
   final List<String> floors = ['1st Floor', '2nd Floor', '3rd Floor', '4th Floor', '5th Floor', '6th Floor', '7th Floor', '8th Floor','9th Floor','10th Floor','11th Floor','12th Floor','13th Floor','14th Floor'];
@@ -130,6 +131,7 @@ class _respondersSOSState extends State<respondersSOS> {
                 FloorList = floors.sublist(0,floors.length);
                 print(report.building);
               }else if(selectedBldg == currentBldg[2]){
+                FloorList = floors.sublist(0,floors.length-9);
                 print(report.building);
               }else{
                 FloorList = [];
@@ -278,15 +280,46 @@ class _respondersSOSState extends State<respondersSOS> {
                   fontWeight: FontWeight.bold,
                 ),),
               //TODO LOCATION: WILL APPEAR ONLY AFTER CLICKING SO DAPAT NA-KAHIDE MUNA
-              Container(
-                alignment: Alignment.bottomCenter,
-                child: Container(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
+              Padding(
+                padding: EdgeInsets.fromLTRB(15, 0, 0, 0),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children:<Widget>[
+                          Text(
+                              'TURN ON SOUNDS'
+                          ),
+                          Switch(
+                            value: musicIsOn,
+                            onChanged: (value){
+                              setState(() {
+                                musicIsOn = value;
+                                if(musicIsOn==true){
 
-                    ],
-                  ),
+                                }else{
+                                }
+                                print(musicIsOn);
+                              });
+                            },
+                          ),Text(
+                              'TURN ON TORCH'
+                          ),
+                          Switch(
+                            value: torchIsOn,
+                            onChanged: (value){
+                              setState(() {
+                                torchIsOn = value;
+                                if(torchIsOn == true){
+                                  TorchCompat.turnOn();
+                                }else{TorchCompat.turnOff();
+                                }
+                                print(torchIsOn);
+                              });
+                            },
+                          )]),
+                  ],
                 ),
               ),
             ],

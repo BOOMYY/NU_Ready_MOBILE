@@ -42,6 +42,8 @@ class _announcementPageState extends State<announcementPage> {
       return List<AnnouncementFetch>();
     }
   }
+
+
   Future<Null> _refreshAnnouncement() async {
     return fetchAnnouncement().then((users) {
       setState(() {
@@ -193,6 +195,7 @@ class __ArticleDescriptionState extends State<_ArticleDescription> {
       children: <Widget>[
         Expanded(
           flex: 3,
+          child: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
@@ -220,12 +223,15 @@ class __ArticleDescriptionState extends State<_ArticleDescription> {
               const Padding(padding: EdgeInsets.only(bottom: 2.0)),
               Text(
                 widget.message,
+                maxLines: 4,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   fontSize: 12.0,
                   color: Colors.black87,
                 ),
               ),
             ],
+          ),
           ),
         ),
         Expanded(

@@ -40,7 +40,7 @@ class _ChatScreenState extends State<ChatScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(message.time),
-          Text(message.chat),
+          Text(message.chat,maxLines: 10,),
         ],
       ),
     );
@@ -93,7 +93,7 @@ class _ChatScreenState extends State<ChatScreen> {
             Expanded(
               child: Container(
                 child: ListView.builder(
-                  itemCount: chats.length,
+                  itemCount: chatsME.length,
                   itemBuilder: (BuildContext context,int index){
                     final Message message = chatsME[index];
                     bool isMe = message.sender.id == currentUser.id;

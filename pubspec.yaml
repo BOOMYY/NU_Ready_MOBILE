@@ -24,19 +24,20 @@ dependencies:
   email_auth: ^0.0.1
   fluttertoast: ^7.1.6
   email_validator: '^2.0.1'
-  mailer: ^3.0.4
+  mailer: ^5.0.2
   shared_preferences: ^0.5.12+4
   http: ^0.13.3
   flutter:
     sdk: flutter
   cupertino_icons: ^1.0.1
-#  audioplayers: ^0.17.0
-  intl: ^0.15.7
+  intl: ^0.17.0
   image_picker: ^0.8.0
   animated_text_kit: ^4.2.1
   flutter_slidable: ^0.6.0
   torch_compat: ^1.0.2
-  flutter_local_notifications: ^6.0.0
+  socket_io_client: ^1.0.1
+  audioplayers: ^0.15.0
+
 
 
 dev_dependencies:
@@ -75,15 +76,8 @@ flutter:
       - assets/icons/bomb.png
       - assets/icons/emojione-monotone_fire.png
       - assets/icons/Group 1.png
-      - assets/images/Main 1st.gif
-      - assets/images/Main 2nd.gif
-      - assets/images/Main 3rd.gif
-      - assets/images/Main 4th.gif
-      - assets/images/Main 5th.gif
-      - assets/images/JMB 1st.gif
-      - assets/images/JMB 2nd.gif
-      - assets/images/JMB 3rd.gif
-      - assets/images/JMB 4th.gif
+      - assets/images/Main Building/
+      - assets/images/JMB/
       - assets/images/HC1.png
       - assets/images/covidGL/
       - assets/images/

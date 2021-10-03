@@ -45,6 +45,58 @@ List<Message> chatsME =[
     chat: 'IM GOING TO STOLE IT AGAIN MAN',
     unread: true,
   ),
+  Message(
+    sender: steveRogers,
+    time: '10:40 pm',
+    chat: 'SAM GET BACK THE SHIELD GOD DAMN IT',
+    unread: true,
+
+  ),
+  Message(
+    sender: currentUser,
+    time: '10:40 pm',
+    chat: 'IM GOING TO STOLE IT AGAIN MAN',
+    unread: true,
+  ),
+  Message(
+    sender: steveRogers,
+    time: '10:40 pm',
+    chat: 'SAM GET BACK THE SHIELD GOD DAMN IT',
+    unread: true,
+
+  ),
+  Message(
+    sender: currentUser,
+    time: '10:40 pm',
+    chat: 'IM GOING TO STOLE IT AGAIN MAN',
+    unread: true,
+  ),
+  Message(
+    sender: steveRogers,
+    time: '10:40 pm',
+    chat: 'SAM GET BACK THE SHIELD GOD DAMN IT',
+    unread: true,
+
+  ),
+  Message(
+    sender: currentUser,
+    time: '10:40 pm',
+    chat: 'IM GOING TO STOLE IT AGAIN MAN',
+    unread: true,
+  ),
+  Message(
+    sender: steveRogers,
+    time: '10:40 pm',
+    chat: 'SAM GET BACK THE SHIELD GOD DAMN IT',
+    unread: true,
+
+  ),
+  Message(
+    sender: currentUser,
+    time: '10:40 pm',
+    chat: 'IM GOING TO STOLE IT AGAIN MAN',
+    unread: true,
+  ),
 
 
 ];

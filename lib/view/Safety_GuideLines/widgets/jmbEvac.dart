@@ -15,10 +15,10 @@ class _jmbEvacState extends State<jmbEvac> {
 
   ];
   var image=[
-    'assets/images/JMB 1st.gif',
-    'assets/images/JMB 2nd.gif',
-    'assets/images/JMB 3rd.gif',
-    'assets/images/JMB 4th.gif',
+    'assets/images/JMB/JMB 1st.gif',
+    'assets/images/JMB/JMB 2nd.gif',
+    'assets/images/JMB/JMB 3rd.gif',
+    'assets/images/JMB/JMB 4th.gif',
 
   ];
   @override

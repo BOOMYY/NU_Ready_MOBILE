@@ -5,6 +5,7 @@ import 'package:nu_ready/style_widgets/animation/colors.dart';
 import 'package:http/http.dart' as http;
 import 'package:nu_ready/view/SafetyOfficer/officerCons.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:socket_io_client/socket_io_client.dart';
 
 import 'disasterCons.dart';
 
@@ -42,12 +43,13 @@ class _disasterModeState extends State<disasterMode> {
     }
 
     void fetchCPass() async{
+
     final response = await http.get(Uri.parse('http://192.168.254.198:3000/officer/${id}'));
     OfficerFetch disaster = OfficerFetch.fromJson(json.decode(response.body));
     print(disaster.password);
     if(response.statusCode == 200){
       pass = disaster.password;
-    }
+      }
     }
 
   @override

@@ -15,11 +15,11 @@ class _mainBuildingEvacState extends State<mainBuildingEvac> {
     '5th Floor',
   ];
   var image=[
-    'assets/images/Main 1st.gif',
-    'assets/images/Main 2nd.gif',
-    'assets/images/Main 3rd.gif',
-    'assets/images/Main 4th.gif',
-    'assets/images/Main 5th.gif'
+    'assets/images/Main Building 1st.gif',
+    'assets/images/Main Building 2nd.gif',
+    'assets/images/Main Building 3rd.gif',
+    'assets/images/Main Building 4th.gif',
+    'assets/images/Main Building 5th.gif'
   ];
   @override
   Widget build(BuildContext context) {

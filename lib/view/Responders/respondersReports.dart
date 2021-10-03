@@ -152,7 +152,7 @@ class _reportsPageState extends State<reportsPage> {
                   ),
                   secondaryActions:<Widget>[
                     IconSlideAction(
-                      caption: 'Nike',
+                      caption: 'Solved',
                       color: Colors.green,
                       icon: Icons.check_circle,
                       onTap: (){
@@ -176,7 +176,7 @@ class _reportsPageState extends State<reportsPage> {
                       },
                     ),
                     IconSlideAction(
-                      caption: 'Running Man',
+                      caption: 'On-Going',
                       color: Colors.yellow,
                       icon:  MyFlutterApp.directions_run,
                       onTap: (){
@@ -253,7 +253,7 @@ class _CustomListItemTwoState extends State<CustomListItemTwo> {
                   width: 100,
                   height: 30,
                   decoration: BoxDecoration(
-                    color:  (widget.status=="Solved"?Colors.green:widget.status=="False"?Colors.red:Colors.yellow),
+                    color:  (widget.status=="Solved"?Colors.green:widget.status=="Ongoing"?Colors.yellow:Colors.red),
                     borderRadius: BorderRadius.only(
                         topRight: Radius.circular(20.0),
                         bottomRight: Radius.circular(20.0),
@@ -264,7 +264,7 @@ class _CustomListItemTwoState extends State<CustomListItemTwo> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(widget.status,style: TextStyle(color: Colors.white),),
+                      Text(widget.status,style: TextStyle(color: Colors.black),),
                     ],
                   ),
                 ),

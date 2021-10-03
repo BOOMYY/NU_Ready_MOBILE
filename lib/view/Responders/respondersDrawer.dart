@@ -185,7 +185,7 @@ class _respondersDrawerState extends State<respondersDrawer> {
                         context,MaterialPageRoute(builder: (context) => reportsPage()));
                   },
                   leading: new ImageIcon(AssetImage("assets/icons/ic-inbox-title.png")),
-                  title: new Text("Reports",
+                  title: new Text("Request Help",
 //            style: ,)
                   ),
                 ),
