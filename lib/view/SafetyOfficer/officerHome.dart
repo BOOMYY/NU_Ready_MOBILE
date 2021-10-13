@@ -1,8 +1,8 @@
+
+
 import 'package:flutter/material.dart';
 import 'package:nu_ready/style_widgets/style.dart';
-import 'package:nu_ready/view/SafetyOfficer/officerDrawer.dart';
 import 'package:nu_ready/view/home/widgets/announcement.dart';
-import 'package:nu_ready/view/home/widgets/home_drawer.dart';
 import 'package:nu_ready/view/SafetyOfficer/postAnnouncement.dart';
 
 class officerHome extends StatefulWidget {
@@ -12,6 +12,8 @@ class officerHome extends StatefulWidget {
 
 class _officerHomeState extends State<officerHome> with TickerProviderStateMixin {
   TabController _tabcontroller;
+
+
 
   @override
   void initState(){
@@ -37,7 +39,7 @@ class _officerHomeState extends State<officerHome> with TickerProviderStateMixin
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
 //             TODO DITO YUNG TITLE NA ICON AND TEXT
-                Image.asset("assets/icons/ic-title-safety-guides.png", height: 30,
+                Image.asset("assets/icons/ic-title-announcement.png",height: 30,
                 ),
                 const SizedBox(width: 10),
                 Text("ANNOUNCEMENT")

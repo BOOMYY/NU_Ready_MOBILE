@@ -1,6 +1,8 @@
 import 'dart:async';
 
 //import 'package:audioplayers/audio_cache.dart';
+import 'package:audioplayers/audio_cache.dart';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:nu_ready/style_widgets/style.dart';
@@ -24,10 +26,18 @@ class _facultySOSState extends State<facultySOS> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   List<String> currentBldg =['Main Building', 'Annex', 'JMB'];
   final List<String> floors = ['1st Floor', '2nd Floor', '3rd Floor', '4th Floor', '5th Floor', '6th Floor', '7th Floor', '8th Floor','9th Floor','10th Floor','11th Floor','12th Floor','13th Floor','14th Floor'];
+
+  AudioCache player;
+  static const timerFinishedAudio = "purge.mp3";
+  static const audioFilesPrefix = '';
+  final audioPlayer = new AudioPlayer();
+
+
   String selectedBldg;
   String selectedFlr;
   List<String>FloorList=[];
   Timer _timer;
+
   String date() {
     DateTime now = new DateTime.now();
     String formatDate = DateFormat('MMM-dd-yyyy').format(now);
@@ -42,7 +52,7 @@ class _facultySOSState extends State<facultySOS> {
   }
 
 
-  SOS report = SOS('','','','','','','');
+  SOS report = SOS('','','','','','','1st Floor');
 
   Future save() async{
     Map data ={
@@ -95,10 +105,23 @@ class _facultySOSState extends State<facultySOS> {
 
   @override
   void initState() {
+    player  = new AudioCache(prefix: audioFilesPrefix, fixedPlayer: audioPlayer);
     super.initState();
     getUserID();
     date();
     time();
+  }
+
+  @override
+  void dispose() {
+    if(musicIsOn == true) {
+      audioPlayer.pause().whenComplete(() => audioPlayer.dispose());
+
+    }
+    TorchCompat.turnOff();
+    TorchCompat.dispose();
+    print("DISPOSE CONTROLLER...");
+    super.dispose();
   }
 
   Widget _buildBldgType(){
@@ -122,13 +145,13 @@ class _facultySOSState extends State<facultySOS> {
               selectedBldg = val;
               report.building  = selectedBldg;
               if(selectedBldg == currentBldg[0]){
-                FloorList = floors.sublist(0,floors.length-2);
+                FloorList = floors.sublist(0,floors.length-6);
                 print(report.building);
               }else if(selectedBldg == currentBldg[1]){
                 FloorList = floors.sublist(0,floors.length);
                 print(report.building);
               }else if(selectedBldg == currentBldg[2]){
-                FloorList = floors.sublist(0,floors.length-2);
+                FloorList = floors.sublist(0,floors.length-9);
                 print(report.building);
               }else{
                 FloorList = [];
@@ -257,7 +280,12 @@ class _facultySOSState extends State<facultySOS> {
                   _timer = Timer(Duration(seconds: 3), (){
                     if(_formKey.currentState.validate()){
                       save();
-
+                      setState(() {
+                        torchIsOn = true;
+                        TorchCompat.turnOn();
+                        musicIsOn = true;
+                        player.play("audios/purge.mp3");
+                      });
                     }
                     // _audioCache.play('purge.mp3');
                   })},
@@ -293,9 +321,14 @@ class _facultySOSState extends State<facultySOS> {
                               setState(() {
                                 musicIsOn = value;
                                 if(musicIsOn==true){
+                                  player.play("audios/purge.mp3");
 
                                 }else{
+                                  setState(() {
+                                    audioPlayer.stop();
+                                  });
                                 }
+                                print(musicIsOn);
                                 print(musicIsOn);
                               });
                             },

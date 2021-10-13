@@ -37,7 +37,12 @@ dependencies:
   torch_compat: ^1.0.2
   socket_io_client: ^1.0.1
   audioplayers: ^0.15.0
+  flutter_launcher_icons: ^0.8.1
 
+flutter_icons:
+  image_path: "assets/icons/LOCO-itzy.png"
+  android: true
+  ios: true
 
 
 dev_dependencies:
@@ -72,16 +77,13 @@ flutter:
       - assets/images/orange.png
       - assets/images/yellow.png
       - assets/images/no.png
-      - assets/icons/ri_earthquake-fill.png
-      - assets/icons/bomb.png
-      - assets/icons/emojione-monotone_fire.png
-      - assets/icons/Group 1.png
-      - assets/images/Main Building/
+      - assets/icons/
       - assets/images/JMB/
       - assets/images/HC1.png
       - assets/images/covidGL/
       - assets/images/
       - assets/images/Annex/
+      - assets/images/Main Building/
 
   # To add custom fonts to your application, add a fonts section here,
   # in this "flutter" section. Each entry in this list should have a

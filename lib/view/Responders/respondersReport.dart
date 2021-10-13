@@ -77,7 +77,7 @@ class _respondersReportState extends State<respondersReport> {
     print(response.body);
     if(response.body!=null){
       Fluttertoast.showToast(
-          msg: "Report Successfully",
+          msg: "Report sent successfully!",
           toastLength: Toast.LENGTH_LONG,
           gravity: ToastGravity.BOTTOM,
           backgroundColor: Colors.green,
@@ -86,7 +86,7 @@ class _respondersReportState extends State<respondersReport> {
 
     }else{
       Fluttertoast.showToast(
-          msg: "Report Failed",
+          msg: "Report Failed!",
           toastLength: Toast.LENGTH_LONG,
           gravity: ToastGravity.BOTTOM,
           backgroundColor: Colors.green,
@@ -142,7 +142,7 @@ class _respondersReportState extends State<respondersReport> {
                 if(newValue=='Slippery Floor' || newValue=='Unprotected Electrical Wires' || newValue=='Broken Equipment' ||  newValue == 'Water Leakage' ||newValue == 'Faulty Pavement/Floor'){
                   selectedReport='Hazard';
                   report.possibleReport='Hazard';
-                }else if(newValue=='Head Injuries' || newValue=='Sprain Stains'||newValue=='Dislocated Joints'||newValue=='Fractures/Broken Bones'||newValue=='Slip/Fall'||newValue=='Panic Attacks'||newValue=='Passed Out'){
+                }else if(newValue=='Head Injuries' || newValue=='Sprains/Stains'||newValue=='Dislocated Joints'||newValue=='Fractures/Broken Bones'||newValue=='Slip/Fall'||newValue=='Panic Attacks'||newValue=='Passed Out'){
                   selectedReport='Accident/Incident';
                   report.possibleReport='Accident/Incident';
                 }
@@ -232,7 +232,7 @@ class _respondersReportState extends State<respondersReport> {
               selectedBldg = val;
               report.building  = selectedBldg;
               if(selectedBldg == currentBldg[0]){
-                FloorList = floors.sublist(0,floors.length-2);
+                FloorList = floors.sublist(0,floors.length-6);
                 print(report.building);
               }else if(selectedBldg == currentBldg[1]){
                 FloorList = floors.sublist(0,floors.length);
@@ -291,7 +291,7 @@ class _respondersReportState extends State<respondersReport> {
             },
             validator: (String value){
               if(value==null){
-                return 'Please select a building';
+                return 'Please select a floor level';
               }
             },
             items: FloorList.map((e){
@@ -349,7 +349,7 @@ class _respondersReportState extends State<respondersReport> {
           content: SingleChildScrollView(
             child: ListBody(
               children: const <Widget>[
-                Text('Are you sure you want to report?'),
+                Text('Send this report?'),
               ],
             ),
           ),

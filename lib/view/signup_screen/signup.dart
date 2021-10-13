@@ -23,7 +23,7 @@ class SignupPage extends StatefulWidget {
 }
 
 class _SignupPageState extends State<SignupPage> {
-  bool agree = false;
+  bool agree=false;
   final List<GlobalKey<FormState>> _formKey = [
     GlobalKey<FormState>(),
     GlobalKey<FormState>(),
@@ -65,17 +65,7 @@ class _SignupPageState extends State<SignupPage> {
 
              Row(
               children: <Widget>[
-                new Material(
-                  child: Checkbox(
-                    value: agree,
-                    onChanged: (value) {
-                      setState(() {
-                        agree = value;
-                      });
-                    },
-                  ),
-
-                ),
+                checkboxWidget(),
                 Flexible(
                     child: Text(
                       'I Accept NU Ready Terms and Condition',
@@ -89,7 +79,9 @@ class _SignupPageState extends State<SignupPage> {
             new FlatButton(
               child: new Text("OK"),
               onPressed: () {
-                Navigator.of(context).pop();
+                if(agree==true) {
+                  Navigator.of(context).pop();
+                }
               },
             ),
           ],
@@ -97,6 +89,23 @@ class _SignupPageState extends State<SignupPage> {
       );
     });
   }
+
+   Widget checkboxWidget(){
+    return StatefulBuilder(
+      builder: (BuildContext context, StateSetter setState){
+      return Checkbox(
+      value: agree,
+      activeColor: Colors.blue,
+      onChanged: (bool value) {
+        setState(() {
+          agree = value;
+//                        value: agree;
+//                        print(agree);
+
+        });
+      },
+    );
+  });}
 
   Future save() async {
     Map data = {
@@ -243,7 +252,7 @@ class _SignupPageState extends State<SignupPage> {
             controller: studentNo,
             validator: (String value) {
               if (value.isEmpty) {
-                return 'Invalid input of student number';
+                return 'Invalid student number';
               }
             },
             onChanged: (value) {
@@ -264,7 +273,7 @@ class _SignupPageState extends State<SignupPage> {
             controller: facultyNo,
             validator: (String value) {
               if (value.isEmpty) {
-                return 'Invalid input of faculty number';
+                return 'Invalid faculty number';
               }
             },
             onChanged: (value) {
@@ -382,7 +391,7 @@ class _SignupPageState extends State<SignupPage> {
 //output from validation will be displayed in state.errorText (above)
       validator: (value) {
         if (!checkBoxValue) {
-          return 'You need to accept terms';
+          return 'You need to accept terms and agreement';
         } else {
           return null;
         }
@@ -454,7 +463,7 @@ String emailText ="";
       }
     }
   }   else if (!emailText.contains(
-        RegExp("\b*@students.national-u\.edu.ph\$")) ){
+        RegExp("\b*@national-u\.edu.ph\$")) ){
       Fluttertoast.showToast(
           msg: "Sorry, we don't recognize this email address",
           toastLength: Toast.LENGTH_SHORT,
@@ -1018,7 +1027,7 @@ String emailText ="";
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               _buildPWDType(),
-              terms(),
+//              terms(),
               SizedBox(
                 height: 10.0,
               ),

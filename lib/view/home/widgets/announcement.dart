@@ -1,8 +1,16 @@
 import 'dart:convert';
 import 'dart:async';
+import 'package:audioplayers/audio_cache.dart';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:nu_ready/view/Modal/studentStatus.dart';
 import 'package:nu_ready/view/SafetyOfficer/announcement.dart';
 import 'package:http/http.dart' as http;
+import 'package:nu_ready/view/SafetyOfficer/disasterCons.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../safeOrNotSafeCons.dart';
 
 class announcementPage extends StatefulWidget {
   const announcementPage({Key key}) : super(key: key);
@@ -16,16 +24,45 @@ class _announcementPageState extends State<announcementPage> {
   List<AnnouncementFetch> _users;
   bool _loading;
 
+
   @override
   void initState() {
+
+    fetchData();
     super.initState();
-    _loading = true;
       fetchAnnouncement().then((users) {
       setState(() {
         _users = users;
         _loading = false;
       });
     });
+  }
+
+  void fetchData() async {
+    final response = await http.get(Uri.parse('http://192.168.254.198:3000/disasterMode/6114c9d243f87609a25495b2'));
+    Disaster disaster = Disaster.fromJson(json.decode(response.body));
+    print(disaster.disaster);
+    if (response.statusCode == 200) {
+      setState(() {
+        if(disaster.disaster == true) {
+          WidgetsBinding.instance.addPostFrameCallback((_) async {
+            await showDialog<String>(
+              context: context,
+              builder: (BuildContext context) =>
+              new safeUnsafe(
+              ),
+            );
+          });
+        }else{
+          print('im here');
+        }
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
   }
   Future<List<AnnouncementFetch>> fetchAnnouncement() async {
     try {

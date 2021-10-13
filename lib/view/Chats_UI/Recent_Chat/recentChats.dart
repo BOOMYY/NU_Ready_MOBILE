@@ -107,14 +107,14 @@ class _ConvoState extends State<Convo> {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: <Widget>[
-                Image.asset('assets/images/1/empty_announcement.png',height: 250,width: 250,),
-                Text("No announcement for today",
+                Image.asset('assets/images/1/empty_inbox.png',height: 250,width: 250,),
+                Text("There are no new messages",
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
                     color: Colors.black54,
                   ),),
-                Text("Enjoy the class",style: TextStyle(color: Colors.grey,fontSize: 14),),
+                Text("it seems no message in your box",style: TextStyle(color: Colors.grey,fontSize: 14),),
               ],
             ),
           ),
@@ -125,7 +125,7 @@ class _ConvoState extends State<Convo> {
 
               friendID = _currentUser == chat.members[0] ? chat.members[1] :chat.members[0];
 
-              return FriendCard(friendID, _conversation[index].conversationID);
+              return FriendCard(friendID, _conversation[index].conversationID,_currentUser);
             }
         ),
       ),

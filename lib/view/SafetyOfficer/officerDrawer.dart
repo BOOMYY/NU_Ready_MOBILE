@@ -4,8 +4,10 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:nu_ready/view/Profile/viewProfile.dart';
+import 'package:nu_ready/view/Responders/respondersReports.dart';
 import 'package:nu_ready/view/SafetyOfficer/disasterMode.dart';
-import 'package:nu_ready/view/SafetyOfficer/officerReports.dart';
+import 'package:nu_ready/view/SafetyOfficer/officerListSOS.dart';
+import 'package:nu_ready/view/SafetyOfficer/safetySafeOrNot.dart';
 import 'package:nu_ready/view/home/widgets/home_bottom_navigator.dart';
 import 'package:nu_ready/view/login_screen/login.dart';
 import 'package:nu_ready/view/Chats_UI/mainChatUI.dart';
@@ -185,7 +187,7 @@ class _OfficerDrawerState extends State<OfficerDrawer> {
                     Navigator.push(
                         context,MaterialPageRoute(builder: (context) => disasterMode()));
                   },
-                  leading: new ImageIcon(AssetImage("assets/icons/ic-inbox-title.png")),
+                  leading: new ImageIcon(AssetImage("assets/icons/ic-disaster.png")),
                   title: new Text("Disaster Mode",
 //            style: ,)
                   ),
@@ -194,8 +196,28 @@ class _OfficerDrawerState extends State<OfficerDrawer> {
                     Navigator.push(
                         context,MaterialPageRoute(builder: (context) => SosPage()));
                   },
-                  leading: new ImageIcon(AssetImage("assets/icons/ic-inbox-title.png")),
+                  leading: new ImageIcon(AssetImage("assets/icons/ic-title-request-help.png")),
                   title: new Text("SOS Request List",
+//            style: ,)
+                  ),
+                ),
+                new ListTile(
+                  onTap: () {
+                    Navigator.push(
+                        context,MaterialPageRoute(builder: (context) => reportsPage()));
+                  },
+                  leading: new ImageIcon(AssetImage("assets/icons/ic-title-report.png")),
+                  title: new Text("Report Request List",
+//            style: ,)
+                  ),
+                ),
+                new ListTile(
+                  onTap: () {
+                    Navigator.push(
+                        context,MaterialPageRoute(builder: (context) => SafetyOfficerSafeOrNot()));
+                  },
+                  leading: new ImageIcon(AssetImage("assets/icons/ic-title-report.png")),
+                  title: new Text("Safe or Not Safe List",
 //            style: ,)
                   ),
                 ),

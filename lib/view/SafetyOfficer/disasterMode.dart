@@ -4,6 +4,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:nu_ready/style_widgets/animation/colors.dart';
 import 'package:http/http.dart' as http;
 import 'package:nu_ready/view/SafetyOfficer/officerCons.dart';
+import 'package:nu_ready/view/SafetyOfficer/safetySafeOrNot.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:socket_io_client/socket_io_client.dart';
 
@@ -126,7 +127,8 @@ class _disasterModeState extends State<disasterMode> {
           ),
           centerTitle: true,
         ),
-        body: Container(
+        body: SingleChildScrollView(
+        child:Container(
           padding: EdgeInsets.all(20.0),
           child: Column(
             children: <Widget>[
@@ -345,89 +347,11 @@ class _disasterModeState extends State<disasterMode> {
                 ],
               ),
               SizedBox(height: 20,),
-//              Row(
-//                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-//                children: [
-//                  Expanded(
-//                    child: GestureDetector(
-//                      onTap: (){
-//                        type ="Earthquake";
-//                        update(isSwitched,type);
-//                      },
-//                      child: Container(
-//                        height: 150,
-//                        width: 150,
-//                        color: Colors.lime[900],
-//                        child: Image.asset(
-//                            "assets/icons/ri_earthquake-fill.png",
-//                            height: 20,
-//                            width: 20,
-//                            fit: BoxFit.fill),
-//                      ),
-//                    ),
-//                  ),
-//                  SizedBox(width: 10),
-//                  Expanded(
-//                    child: GestureDetector(
-//                      onTap: (){
-//                        type ="Bomb Alert";
-//                        update(isSwitched,type);
-//                      },
-//                      child: Container(
-//                        color: Colors.yellow,
-//                        child: Image.asset("assets/icons/bomb.png",
-//                            height: 150,
-//                            width: 150,
-//                            fit: BoxFit.fill),
-//                      ),
-//                    ),
-//                  ),
-//
-//                ],
-//              ),
-//              SizedBox(height: 20,),
-//              Row(
-//                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-//                children: [
-//                  Expanded(
-//                    child: GestureDetector(
-//                      onTap: (){
-//                        type = "Fire";
-//                        update(isSwitched,type);
-//                      },
-//                      child: Container(
-//                        color: Colors.amber[600],
-//                        child: Image.asset(
-//                            "assets/icons/emojione-monotone_fire.png",
-//                            height: 150,
-//                            width: 150,
-//                            fit: BoxFit.fill),
-//                      ),
-//                    ),
-//                  ),
-//                  SizedBox(width: 10),
-//                  Expanded(
-//                    child: GestureDetector(
-//                      onTap: (){
-//                        type = "Suspicious Person";
-//                        update(isSwitched,type);
-//                      },
-//                      child: Container(
-//                        color: Colors.lightBlue[900],
-//                        child: Image.asset("assets/icons/Group 1.png",
-//                            height: 150,
-//                            width: 150,
-//                            fit: BoxFit.fill),
-//                      ),
-//                    ),
-//                  ),
-//
-//                ],
-//              )
+
             ],
           ),
         ),
-
+        ),
       );
     }
   }

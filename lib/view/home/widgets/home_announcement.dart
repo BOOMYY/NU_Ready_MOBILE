@@ -28,35 +28,13 @@ class _Home_AnnouncementState extends State<Home_Announcement> {
     print(socket.connected);
   }
 
-  void fetchData() async {
-    final response = await http.get(Uri.parse('http://192.168.254.198:3000/disasterMode/6114c9d243f87609a25495b2'));
-    Disaster disaster = Disaster.fromJson(json.decode(response.body));
-    print(disaster.disaster);
-    if (response.statusCode == 200) {
-      setState(() {
-        disasterMode = disaster.disaster;
-      });
-    }
-  }
+
 
   @override
   void initState() {
-    fetchData();
     print(disasterMode);
     super.initState();
     connect();
-    if(disasterMode == 'true') {
-      WidgetsBinding.instance.addPostFrameCallback((_) async {
-        await showDialog<String>(
-          context: context,
-          builder: (BuildContext context) =>
-          new safeUnsafe(
-          ),
-        );
-      });
-    }else{
-      print('im here nigga');
-    }
   }
 
   @override

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
 import 'package:nu_ready/style_widgets/style.dart';
+import 'package:nu_ready/view/home/widgets/announcement.dart';
 import 'package:nu_ready/view/report/widgets/report.dart';
 import 'dart:async';
 import 'dart:math';
@@ -74,6 +75,7 @@ class _Report_HomeState extends State<Report_Home> {
 
   @override
   void initState() {
+
     _buildReportType();
     _buildReportType();
     super.initState();
@@ -105,7 +107,7 @@ class _Report_HomeState extends State<Report_Home> {
               if(newValue=='Slippery Floor' || newValue=='Unprotected Electrical Wires' || newValue=='Broken Equipment' ||  newValue == 'Water Leakage' ||newValue == 'Faulty Pavement/Floor'){
                   selectedReport='Hazard';
                   report.possibleReport='Hazard';
-                }else if(newValue=='Head Injuries' || newValue=='Sprains/Stains'||newValue=='Dislocated Joints'||newValue=='Fractures/Broken Bones'||newValue=='Slip/Fall'||newValue=='Panic Attacks'||newValue=='Passed Out'){
+                }else if(newValue=='Head Injuries' || newValue=='Sprain/Strain'||newValue=='Dislocated Joints'||newValue=='Fractures/Broken Bones'||newValue=='Slip/Fall'||newValue=='Panic Attacks'||newValue=='Passed Out'){
                   selectedReport='Accident/Incident';
                   report.possibleReport='Accident/Incident';
                 }
@@ -120,7 +122,7 @@ class _Report_HomeState extends State<Report_Home> {
               return 'Please select possible report/threat!';
             }
           },
-            items: <String>['Slippery Floor','Unprotected Electrical Wires', 'Broken Equipment', 'Water Leakage', 'Faulty Pavement/Floor','Head Injuries', 'Sprains/Stains', 'Dislocated Joints', 'Fractures/Broken Bones', 'Slip/Fall', 'Panic Attacks', 'Passed Out']
+            items: <String>['Slippery Floor','Unprotected Electrical Wires', 'Broken Equipment', 'Water Leakage', 'Faulty Pavement/Floor','Head Injuries', 'Sprain/Strain', 'Dislocated Joints', 'Fractures/Broken Bones', 'Slip/Fall', 'Panic Attacks', 'Passed Out']
                 .map<DropdownMenuItem<String>>((String value) {
               return DropdownMenuItem<String>(
                 value: value,
@@ -159,7 +161,7 @@ class _Report_HomeState extends State<Report_Home> {
             },
             validator: (String value){
               if(value==null){
-                return 'Please select possible report/threat!';
+                return 'Please select a possible report/threat!';
               }
             },
             items: listahan.map((e){
@@ -195,7 +197,7 @@ class _Report_HomeState extends State<Report_Home> {
                 selectedBldg = val;
                 report.building  = selectedBldg;
                 if(selectedBldg == currentBldg[0]){
-                  FloorList = floors.sublist(0,floors.length-2);
+                  FloorList = floors.sublist(0,floors.length-6);
                   print(report.building);
                 }else if(selectedBldg == currentBldg[1]){
                   FloorList = floors.sublist(0,floors.length);
@@ -213,7 +215,7 @@ class _Report_HomeState extends State<Report_Home> {
             },
             validator: (String value){
             if(value==null){
-              return 'Please select a building';
+              return 'Please select a building you are currently located';
             }
           },
             items: currentBldg.map<DropdownMenuItem<String>>((String value) {
@@ -254,7 +256,7 @@ class _Report_HomeState extends State<Report_Home> {
             },
             validator: (String value){
               if(value==null){
-                return 'Please select a building';
+                return 'Please select a floor level';
               }
             },
             items: FloorList.map((e){
@@ -324,7 +326,7 @@ class _Report_HomeState extends State<Report_Home> {
     if(response.statusCode == 201){
         print("andito ako");
         Fluttertoast.showToast(
-            msg: "Report Successfully",
+            msg: "Report sent successfully!",
             toastLength: Toast.LENGTH_LONG,
             gravity: ToastGravity.BOTTOM,
             backgroundColor: Colors.green,
@@ -332,7 +334,7 @@ class _Report_HomeState extends State<Report_Home> {
             fontSize: 16.0);
     }else{
       Fluttertoast.showToast(
-          msg: "Report Failed!",
+          msg: "Failed to send the report!",
           toastLength: Toast.LENGTH_LONG,
           gravity: ToastGravity.BOTTOM,
           backgroundColor: Colors.green,
@@ -354,7 +356,7 @@ class _Report_HomeState extends State<Report_Home> {
               children: [
                 ListBody(
                   children: const <Widget>[
-                    Text('Are you sure you want to report?'),
+                    Text('Send this report?'),
                   ],
                 ),
               ],

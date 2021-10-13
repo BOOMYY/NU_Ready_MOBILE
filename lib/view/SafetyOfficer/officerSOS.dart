@@ -1,6 +1,8 @@
 import 'dart:async';
 
 //import 'package:audioplayers/audio_cache.dart';
+import 'package:audioplayers/audio_cache.dart';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:nu_ready/style_widgets/style.dart';
@@ -28,6 +30,12 @@ class _officerSOSState extends State<officerSOS> {
   String selectedFlr;
   List<String>FloorList=[];
 
+  AudioCache player;
+  static const timerFinishedAudio = "purge.mp3";
+  static const audioFilesPrefix = '';
+  final audioPlayer = new AudioPlayer();
+
+
   String date() {
     DateTime now = new DateTime.now();
     String formatDate = DateFormat('MMM-dd-yyyy').format(now);
@@ -43,7 +51,7 @@ class _officerSOSState extends State<officerSOS> {
 
 
   Timer _timer;
-  SOS report = SOS('','','','','','','');
+  SOS report = SOS('','','','','','','1st Floor');
 
   Future save() async{
     Map data ={
@@ -98,10 +106,22 @@ class _officerSOSState extends State<officerSOS> {
   @override
   void initState() {
     super.initState();
-    //_audioCache = AudioCache(prefix: "audios/",fixedPlayer: AudioPlayer()..setReleaseMode(ReleaseMode.STOP));
+    player  = new AudioCache(prefix: audioFilesPrefix, fixedPlayer: audioPlayer);
     getUserID();
     date();
     time();
+  }
+
+  @override
+  void dispose() {
+    if(musicIsOn == true) {
+      audioPlayer.pause().whenComplete(() => audioPlayer.dispose());
+
+    }
+    TorchCompat.turnOff();
+    TorchCompat.dispose();
+    print("DISPOSE CONTROLLER...");
+    super.dispose();
   }
 
   Widget _buildBldgType(){
@@ -125,7 +145,7 @@ class _officerSOSState extends State<officerSOS> {
               selectedBldg = val;
               report.building  = selectedBldg;
               if(selectedBldg == currentBldg[0]){
-                FloorList = floors.sublist(0,floors.length-2);
+                FloorList = floors.sublist(0,floors.length-6);
                 print(report.building);
               }else if(selectedBldg == currentBldg[1]){
                 FloorList = floors.sublist(0,floors.length);
@@ -261,7 +281,12 @@ class _officerSOSState extends State<officerSOS> {
                 _timer = Timer(Duration(seconds: 3), (){
                   if(_formKey.currentState.validate()){
                     save();
-
+                    setState(() {
+                      torchIsOn = true;
+                      TorchCompat.turnOn();
+                      musicIsOn = true;
+                      player.play("audios/purge.mp3");
+                    });
                   }
                   // _audioCache.play('purge.mp3');
                 })},
@@ -297,8 +322,12 @@ class _officerSOSState extends State<officerSOS> {
                               setState(() {
                                 musicIsOn = value;
                                 if(musicIsOn==true){
+                                  player.play("audios/purge.mp3");
 
                                 }else{
+                                  setState(() {
+                                    audioPlayer.stop();
+                                  });
                                 }
                                 print(musicIsOn);
                               });

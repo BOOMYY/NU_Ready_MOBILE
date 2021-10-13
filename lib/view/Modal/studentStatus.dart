@@ -1,6 +1,16 @@
-import 'package:flutter/material.dart';
-import 'package:nu_ready/view/report/widgets/report.dart';
+import 'dart:convert';
 
+import 'package:audioplayers/audio_cache.dart';
+import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:intl/intl.dart';
+import 'package:nu_ready/view/SafetyOfficer/disasterCons.dart';
+import 'package:nu_ready/view/report/widgets/report.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:http/http.dart' as http;
+import '../safeOrNotSafeCons.dart';
+import 'package:torch_compat/torch_compat.dart';
 class safeUnsafe extends StatefulWidget {
   @override
   _safeUnsafeState createState() => _safeUnsafeState();
@@ -9,49 +19,107 @@ class safeUnsafe extends StatefulWidget {
 class _safeUnsafeState extends State<safeUnsafe> {
 
 
-  Future<void> _showMyDialog() async {
-    return showDialog<void>(
-      context: context,
-      barrierDismissible: false, // user must tap button!
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text('Sign in'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                ListBody(
-                  children: const <Widget>[
-//                    Icon(Icons.email,size: 24.0,),
-                    SizedBox(height: 10.0,),
-                    Text('Are you sure you want to sign in?'),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          actions: <Widget>[
-            TextButton(
-              child: const Text('Sign in'),
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-            ),
-            TextButton(
-              child: const Text('Cancel'),
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-            ),
-          ],
-        );
-      },
+  SafeOrNotSafe details = SafeOrNotSafe('', '','', '','', '');
+  String names,status,building,floor;
+  AudioCache player;
+  static const audioFilesPrefix = '';
+  final audioPlayer = new AudioPlayer();
+  String viewVal;
+  String type;
+  String remarks;
+
+  Future<Null> getUserName() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+        names= prefs.getString("fullname");
+        if(names==null){
+          names=prefs.getString("name");
+        }else if(names==null){
+          names=prefs.getString("");
+        }
+    });
+    print("im here" + names.toString());
+  }
+
+  String date() {
+    DateTime now = new DateTime.now();
+    String formatDate = DateFormat('MMM-dd-yyyy').format(now);
+    print(formatDate);
+    return formatDate.toString();
+  }
+  String time() {
+    DateTime now = new DateTime.now();
+    String formatDate = DateFormat.jm().format(now);
+    print(formatDate);
+    return formatDate.toString();
+  }
+
+  Future sendStatus() async {
+    Map data = {
+      "name": names,
+      "status": status,
+      "date": date(),
+      "time": time(),
+      "building": "Samp",
+      "floor": "Samp",
+      "responders": "",
+      "solvedAt": "",
+    };
+    String body = json.encode(data);
+    http.Response response = await http.post(Uri.parse(
+        'http://192.168.254.198:3000/safeNotsafe/post'),
+      headers: {'Content-Type': 'application/json; charset=utf-8'},
+      body: body,
     );
+    print(response.body);
+    if (response.statusCode == 201) {
+      Fluttertoast.showToast(
+          msg: "Status Send Succesfully",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+          backgroundColor: Colors.green,
+          textColor: Colors.white,
+          fontSize: 16.0);
+    } else {
+      Fluttertoast.showToast(
+          msg: "Status Send Failed",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+          backgroundColor: Colors.red,
+          textColor: Colors.white,
+          fontSize: 16.0);
+    }
+  }
+
+  void fetchData() async {
+    final response = await http.get(Uri.parse('http://192.168.254.198:3000/disasterMode/6114c9d243f87609a25495b2'));
+    Disaster disaster = Disaster.fromJson(json.decode(response.body));
+    print(disaster.disaster);
+    print(disaster.type);
+    if (response.statusCode == 200) {
+      setState(() {
+        type=disaster.type;
+      });
+    }
   }
 
 
+
+  @override
+  void initState(){
+    player  = new AudioCache(prefix: audioFilesPrefix, fixedPlayer: audioPlayer);
+    fetchData();
+    super.initState();
+    getUserName();
+    print("IM HERE");
+    print(type);
+
+  }
+
   @override
   Widget build(BuildContext context) {
+    player.play("audios/purge.mp3");
+    TorchCompat.turnOn();
     return AlertDialog(
       backgroundColor: Colors.red[100],
       title: Text("REPORT SAFETY STATUS"),
@@ -61,11 +129,17 @@ class _safeUnsafeState extends State<safeUnsafe> {
           children: <Widget>[
             Center(
               child: Column(
-
                 children: <Widget>[
+                  Image.asset(type=='Earthquake'?'assets/icons/equake.png':type=='Bomb'?'assets/icons/bombD.png':type=='Fire' || type=="fire"?'assets/icons/fire.png':'assets/icons/intruders.png',width: 150,height: 150,),
+                  Text("${type} ALERT!"),
                   SizedBox(
                     width: 200,
                     child: ElevatedButton(onPressed: (){
+                      TorchCompat.turnOff();
+                      audioPlayer.stop().whenComplete(() => audioPlayer.dispose());
+                      status="I AM SAFE";
+                      sendStatus();
+                      Navigator.pop(context);
                     },child: Text('I AM SAFE'),
                       style:  ElevatedButton.styleFrom(
                         primary: Colors.green,
@@ -74,11 +148,14 @@ class _safeUnsafeState extends State<safeUnsafe> {
                   SizedBox(
                     width: 200,
                     child: ElevatedButton(onPressed: (){
+                      TorchCompat.turnOff();
+                      status="I AM NOT SAFE";
+                      audioPlayer.pause();
                       showDialog(
                           context: context,
                           builder: (_) {
                             return buldingFloor();
-                          });
+                          }).then((value) => Navigator.pop(context));
                     },child: Text('I AM NOT SAFE'),
                       style: ElevatedButton.styleFrom(
                         primary: Colors.red,
@@ -162,16 +239,93 @@ class buldingFloor extends StatefulWidget {
 }
 
 class _buldingFloorState extends State<buldingFloor> {
+
   List<String> currentBldg =['Main Building', 'Annex', 'JMB'];
   List<String> floors = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th','9th','10th','11th','12th','13th','14th'];
-
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   String selectedBldg;
   String selectedFlr;
   List<String>FloorList=['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th','9th','10th','11th','12th'];
   Report report = Report('','','','','','','','','Main Building','1st Floor');
   String flr;
+  TextEditingController message = TextEditingController();
+
+  AudioCache player;
+  static const audioFilesPrefix = '';
+  final audioPlayer = new AudioPlayer();
 
 
+  SafeOrNotSafe details = SafeOrNotSafe('', '','', '','', '');
+  String names,status,building,floor,remarks;
+
+  Future<Null> getUserName() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      names= prefs.getString("fullname");
+      if(names==null){
+        names=prefs.getString("name");
+      }
+    });
+    print("im here" + names.toString());
+  }
+
+  String date() {
+    DateTime now = new DateTime.now();
+    String formatDate = DateFormat('MMM-dd-yyyy').format(now);
+    print(formatDate);
+    return formatDate.toString();
+  }
+  String time() {
+    DateTime now = new DateTime.now();
+    String formatDate = DateFormat.jm().format(now);
+    print(formatDate);
+    return formatDate.toString();
+  }
+
+  Future sendStatus() async {
+    Map data = {
+      "name": names,
+      "status": status,
+      "date": date(),
+      "time": time(),
+      "building": report.building,
+      "floor": report.floor,
+      "responder":"",
+      "solvedAt": "",
+      "remarks":remarks
+    };
+    String body = json.encode(data);
+    http.Response response = await http.post(Uri.parse(
+        'http://192.168.254.198:3000/safeNotsafe/post'),
+      headers: {'Content-Type': 'application/json; charset=utf-8'},
+      body: body,
+    );
+    print(response.body);
+    if (response.statusCode == 201) {
+      Fluttertoast.showToast(
+          msg: "Status Send Succesfully",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+          backgroundColor: Colors.green,
+          textColor: Colors.white,
+          fontSize: 16.0);
+    } else {
+      Fluttertoast.showToast(
+          msg: "Status Send Failed",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+          backgroundColor: Colors.red,
+          textColor: Colors.white,
+          fontSize: 16.0);
+    }
+  }
+
+  @override
+  void initState(){
+    player  = new AudioCache(prefix: audioFilesPrefix, fixedPlayer: audioPlayer);
+    super.initState();
+    getUserName();
+  }
 
   Widget _buildBldgType(){
     return Padding(
@@ -194,7 +348,7 @@ class _buldingFloorState extends State<buldingFloor> {
               selectedBldg = val;
               report.building  = selectedBldg;
               if(selectedBldg == currentBldg[0]){
-                FloorList = floors.sublist(0,floors.length-2);
+                FloorList = floors.sublist(0,floors.length-6);
                 print(report.building);
               }else if(selectedBldg == currentBldg[1]){
                 FloorList = floors.sublist(0,floors.length);
@@ -230,8 +384,42 @@ class _buldingFloorState extends State<buldingFloor> {
     );
   }
 
-  Widget _buildFloor(){
 
+  Widget _buildMessage(){
+    return  Padding(
+      padding: const EdgeInsets.all(8.0),
+      child: Container(
+        child: SizedBox(
+          width: 300,
+          child: TextFormField(
+            controller: message,
+            textInputAction: TextInputAction.next,
+            decoration: InputDecoration(
+              contentPadding: new EdgeInsets.symmetric(vertical:10.0 ,horizontal: 10.0),
+              hintText: "Enter a description",
+              fillColor: Colors.white30,
+              filled: true,
+              border: OutlineInputBorder(
+                borderRadius: const BorderRadius.all(
+                  const Radius.circular(5.0),
+                ),
+              ),),
+            maxLines: 10,
+            minLines: 7,
+            onSaved: (String value){
+              report.message = value;
+            },onChanged: (String value){
+            report.message = value;
+            remarks=value;
+          },
+          ),
+        ),
+      ),
+    );
+  }
+
+
+  Widget _buildFloor(){
     return Padding(
       padding: const EdgeInsets.all(5.0),
       child: Container(
@@ -273,6 +461,7 @@ class _buldingFloorState extends State<buldingFloor> {
     );
   }
 
+
   Widget _showExit(){
     return AlertDialog(
       title: const Text('Emergency Exit'),
@@ -287,13 +476,20 @@ class _buldingFloorState extends State<buldingFloor> {
         ),
       ),
       actions: <Widget>[
-
+        TextButton(onPressed: (){
+            Navigator.pop(context);
+            Navigator.pop(context);
+            audioPlayer.stop().whenComplete(() => audioPlayer.dispose());
+            TorchCompat.turnOff().whenComplete(() => TorchCompat.dispose());
+        }, child: const Text("Close?"))
       ],
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    player.play("audios/purge.mp3");
+    TorchCompat.turnOn();
     return AlertDialog(
       title: const Text('Select Floor and Building'),
       content: SingleChildScrollView(
@@ -302,11 +498,17 @@ class _buldingFloorState extends State<buldingFloor> {
           children: [
             Padding(
               padding: const EdgeInsets.all(2.0),
-              child: _buildBldgType(),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(2.0),
-              child: _buildFloor(),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _buildBldgType(),
+                    _buildFloor(),
+                    _buildMessage()
+                  ],
+                ),
+              ),
             ),
           ],
         ),
@@ -315,12 +517,15 @@ class _buldingFloorState extends State<buldingFloor> {
         TextButton(
           child: const Text('Submit'),
           onPressed: () async {
-            showDialog(
-                context: context,
-                builder: (_) {
-                  return _showExit();
-                });
-
+            if(_formKey.currentState.validate()) {
+              status = "I AM NOT SAFE";
+              sendStatus();
+              showDialog(
+                  context: context,
+                  builder: (_) {
+                    return _showExit();
+                  });
+            }
           },
         ),
 

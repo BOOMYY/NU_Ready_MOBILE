@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:intl/intl.dart';
 import 'package:nu_ready/style_widgets/animation/colors.dart';
 import 'package:nu_ready/view/Responders/reportsFetching.dart';
 import 'package:http/http.dart' as http ;
@@ -20,22 +21,53 @@ class _reportsPageState extends State<reportsPage> {
   bool _loading;
   String id;
   String status;
+  String names;
+  String solvedAt;
   @override
   void initState() {
+    print("IM HERE");
+    getUserName();
     super.initState();
-    _loading = true;
-    fetchAnnouncement().then((reports) {
+    fetchReport().then((reports) {
       setState(() {
         _reports = reports;
         _loading = false;
       });
     });
   }
-  Future<List<ReportsFetch>> fetchAnnouncement() async {
+
+  String date() {
+    DateTime now = new DateTime.now();
+    String formatDate = DateFormat('MMM-dd-yyyy').format(now);
+    print(formatDate);
+    return formatDate.toString();
+  }
+
+  String time() {
+    DateTime now = new DateTime.now();
+    String formatDate = DateFormat.jm().format(now);
+    print(formatDate);
+    return formatDate.toString();
+  }
+
+  Future<Null> getUserName() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      names= prefs.getString("fullname");
+      if(names==null){
+        names=prefs.getString("name");
+      }else if(names==null){
+        names=prefs.getString("");
+      }
+    });
+    print("im here" + names.toString());
+  }
+
+  Future<List<ReportsFetch>> fetchReport() async {
     try {
       final String jsonplaceholder = "http://192.168.254.198:3000/report";
       final response = await http.get(Uri.parse(jsonplaceholder));
-      print(response.body);
+      print("hey:" + response.body);
 
       if(200 == response.statusCode){
         final List<ReportsFetch> announce = usersFromJson(response.body);
@@ -47,7 +79,7 @@ class _reportsPageState extends State<reportsPage> {
     }
   }
   Future<Null> _refreshAnnouncement() async {
-    return fetchAnnouncement().then((reports) {
+    return fetchReport().then((reports) {
       setState(() {
         _reports = reports;
         _loading = false;
@@ -55,10 +87,12 @@ class _reportsPageState extends State<reportsPage> {
     });
   }
 
-  Future<ReportsFetch> update(status) async {
+  Future<ReportsFetch> updates(status,names,solvedAt) async {
     SharedPreferences _prefs = await SharedPreferences.getInstance();
     Map data = {
       "status": status,
+      "responder": names,
+      "solvedAt": solvedAt,
     };
     String body = json.encode(data);
     http.Response response = await http.patch(
@@ -94,7 +128,7 @@ class _reportsPageState extends State<reportsPage> {
       appBar: AppBar(
         backgroundColor: kPrimaryColor,
         title: Text(
-          "SOS Request List"
+          "Reports List"
         ),
         centerTitle: true,
       ),
@@ -108,14 +142,14 @@ class _reportsPageState extends State<reportsPage> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: <Widget>[
-                      Image.asset('assets/images/1/empty_announcement.png',height: 250,width: 250,),
-                      Text("No announcement for today",
+                      Image.asset('assets/images/1/just_empty.png',height: 250,width: 250,),
+                      Text("Nothing to show here",
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
                           color: Colors.black54,
                         ),),
-                      Text("Enjoy the class",style: TextStyle(color: Colors.grey,fontSize: 14),),
+                      Text("it seems empty, try to comeback later",style: TextStyle(color: Colors.grey,fontSize: 14),),
                     ],
                   ),
                 ),
@@ -141,12 +175,13 @@ class _reportsPageState extends State<reportsPage> {
 //                                //color: (user.severity == 'EXTREMELY SEVERE' ? Colors.red : user.severity == 'SEVERE' ? Colors.yellow : Colors.white),
 //                              ),
 //                            ),
-                            announcementType: reports.possibleReport,
+                            announcementType: reports.possibleReport ,
                             subject: reports.name,
                             message: reports.building+' '+reports.floor,
                             publishDate: reports.date,
                             publishTime: reports.time,
                             status: reports.status,
+                            report: reports.report,
                           ),]
                     ),
                   ),
@@ -156,33 +191,37 @@ class _reportsPageState extends State<reportsPage> {
                       color: Colors.green,
                       icon: Icons.check_circle,
                       onTap: (){
+                        print(names);
                         id = reports.id;
                         status = "Solved";
-                        update(status);
+                        solvedAt = date() +' '+ time();
+                        updates(status,names,solvedAt);
                         print(reports.id);
                         print('Anata no daijōbu');
                       },
                     ),
                     IconSlideAction(
-                      caption: 'Warning',
+                      caption: 'Need Attention',
                       color: Colors.red,
                       icon: IconData(59083, fontFamily: 'MaterialIcons'),
                       onTap: (){
                         id = reports.id;
-                        status = "Warning";
-                        update(status);
+                        status = "Need Attention";
+                        solvedAt = "";
+                        updates(status,names,solvedAt);
                         print(reports.id);
                         print('Omae wa mou shinderu');
                       },
                     ),
                     IconSlideAction(
-                      caption: 'On-Going',
+                      caption: 'On Going',
                       color: Colors.yellow,
                       icon:  MyFlutterApp.directions_run,
                       onTap: (){
                         id = reports.id;
-                        status = "Ongoing";
-                        update(status);
+                        status = "On Going";
+                        solvedAt = "";
+                        updates(status,names,solvedAt);
                         print(reports.id);
                         print('Chotto matte kudasai');
                       },
@@ -205,7 +244,8 @@ class CustomListItemTwo extends StatefulWidget {
     this.message,
     this.publishDate,
     this.publishTime,
-    this.status
+    this.status,
+    this.report
   }) : super(key: key);
 
 //  final Widget thumbnail;
@@ -215,6 +255,7 @@ class CustomListItemTwo extends StatefulWidget {
   final String publishDate;
   final String publishTime;
   final String status;
+  final String report;
 
   @override
   _CustomListItemTwoState createState() => _CustomListItemTwoState();
@@ -243,6 +284,7 @@ class _CustomListItemTwoState extends State<CustomListItemTwo> {
                   message: widget.message,
                   publishDate: widget.publishDate,
                   publishTime: widget.publishTime,
+                  report: widget.report,
                 ),
               ),
             ),
@@ -253,7 +295,7 @@ class _CustomListItemTwoState extends State<CustomListItemTwo> {
                   width: 100,
                   height: 30,
                   decoration: BoxDecoration(
-                    color:  (widget.status=="Solved"?Colors.green:widget.status=="Ongoing"?Colors.yellow:Colors.red),
+                    color:  (widget.status=="Solved"?Colors.green:widget.status=="Need Attention"?Colors.red:widget.status=="Pending"|| widget.status=="pending"?Colors.grey:widget.status=="On Going"?Color(0xFFF9A826):Colors.red),
                     borderRadius: BorderRadius.only(
                         topRight: Radius.circular(20.0),
                         bottomRight: Radius.circular(20.0),
@@ -264,7 +306,7 @@ class _CustomListItemTwoState extends State<CustomListItemTwo> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(widget.status,style: TextStyle(color: Colors.black),),
+                      Text(widget.status,style: TextStyle(color: Colors.white),),
                     ],
                   ),
                 ),
@@ -286,6 +328,7 @@ class _ArticleDescription extends StatefulWidget {
     this.message,
     this.publishDate,
     this.publishTime,
+    this.report
   }) : super(key: key);
 
   final String announcementType;
@@ -293,6 +336,7 @@ class _ArticleDescription extends StatefulWidget {
   final String message;
   final String publishDate;
   final String publishTime;
+  final String report;
 
   @override
   __ArticleDescriptionState createState() => __ArticleDescriptionState();
@@ -333,6 +377,13 @@ class __ArticleDescriptionState extends State<_ArticleDescription> {
               const Padding(padding: EdgeInsets.only(bottom: 2.0)),
               Text(
                 widget.message,
+                style: const TextStyle(
+                  fontSize: 12.0,
+                  color: Colors.black87,
+                ),
+              ),
+              Text(
+                widget.report,
                 style: const TextStyle(
                   fontSize: 12.0,
                   color: Colors.black87,

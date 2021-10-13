@@ -1,11 +1,14 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:nu_ready/style_widgets/style.dart';
+import 'package:nu_ready/view/Modal/studentStatus.dart';
 import 'package:nu_ready/view/SafetyOfficer/announcement.dart';
 import 'package:nu_ready/view/home/widgets/home_drawer.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
+
+import 'disasterCons.dart';
 class postAnnouncementPage extends StatefulWidget {
   @override
   _postAnnouncementPageState createState() => _postAnnouncementPageState();
@@ -28,8 +31,31 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
   Announcement announcement = Announcement('','EARTHQUAKE','EXTREMELY SEVERE','','','');
 
 
+  void fetchData() async {
+    final response = await http.get(Uri.parse('http://192.168.254.198:3000/disasterMode/6114c9d243f87609a25495b2'));
+    Disaster disaster = Disaster.fromJson(json.decode(response.body));
+    print(disaster.disaster);
+    if (response.statusCode == 200) {
+      setState(() {
+        if(disaster.disaster == true) {
+          WidgetsBinding.instance.addPostFrameCallback((_) async {
+            await showDialog<String>(
+              context: context,
+              builder: (BuildContext context) =>
+              new safeUnsafe(
+              ),
+            );
+          });
+        }else{
+          print('im here');
+        }
+      });
+    }
+  }
+
   @override
   void initState() {
+    fetchData();
     super.initState();
     date();
     time();
@@ -67,7 +93,7 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
     print(response.body);
     if(response.statusCode==201){
       Fluttertoast.showToast(
-          msg: "Post Successfully",
+          msg: "Announcement Posted Successfully!",
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
           backgroundColor: Colors.green,
@@ -75,7 +101,7 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
           fontSize: 16.0);
     }else{
       Fluttertoast.showToast(
-          msg: "Post Failed",
+          msg: "Post Failed!",
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
           backgroundColor: Colors.green,
@@ -94,7 +120,7 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
           content: SingleChildScrollView(
             child: ListBody(
               children: const <Widget>[
-                Text('Are you sure you want to post announcement?'),
+                Text('Are you sure you want to post this announcement?'),
               ],
             ),
           ),
@@ -138,7 +164,7 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
       ),
       validator: (String value){
         if(value.isEmpty){
-          return 'INPUT TYPE OF ALERT';
+          return 'Subject required';
         }
       },onSaved: (String value){
       name = value;
@@ -161,7 +187,7 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
         _currentType = value;
         announcement.type = value;
       },
-        items: <String>['EARTHQUAKE', 'FIRE', 'BOMB THREAT', 'SUSPICIOUS PERSON']
+        items: <String>['EARTHQUAKE ALERT', 'EARTHQUAKE DRILL', 'FIRE ALERT', 'FIRE DRILL', 'BOMB THREAT', 'BOMB DRILL','SUSPICIOUS PERSON', 'ANNOUNCEMENT', 'NOTICE', 'ATTENTION']
             .map<DropdownMenuItem<String>>((String value) {
           return DropdownMenuItem<String>(
             value: value,
@@ -184,7 +210,7 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
         _severeType = value;
         announcement.severity = value;
       },
-      items: <String>['EXTREMELY SEVERE', 'SEVERE', 'WARNING']
+      items: <String>['WARNING', 'SEVERE', 'EXTREMELY SEVERE']
           .map<DropdownMenuItem<String>>((String value) {
         return DropdownMenuItem<String>(
           value: value,
@@ -213,7 +239,7 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
       minLines: 5,
       validator: (String value){
           if(value.isEmpty){
-            return 'PLEASE ENTER SOMETHING';
+            return 'Enter a messsage';
           }
       },onSaved: (String value){
           message = value;

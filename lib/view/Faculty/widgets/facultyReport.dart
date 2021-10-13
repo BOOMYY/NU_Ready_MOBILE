@@ -140,7 +140,7 @@ class _facultyReportState extends State<facultyReport> {
                 if(newValue=='Slippery Floor' || newValue=='Unprotected Electrical Wires' || newValue=='Broken Equipment' ||  newValue == 'Water Leakage' ||newValue == 'Faulty Pavement/Floor'){
                   selectedReport='Hazard';
                   report.possibleReport='Hazard';
-                }else if(newValue=='Head Injuries' || newValue=='Sprain Stains'||newValue=='Dislocated Joints'||newValue=='Fractures/Broken Bones'||newValue=='Slip/Fall'||newValue=='Panic Attacks'||newValue=='Passed Out'){
+                }else if(newValue=='Head Injuries' || newValue=='Sprains/Stains'||newValue=='Dislocated Joints'||newValue=='Fractures/Broken Bones'||newValue=='Slip/Fall'||newValue=='Panic Attacks'||newValue=='Passed Out'){
                   selectedReport='Accident/Incident';
                   report.possibleReport='Accident/Incident';
                 }
@@ -230,7 +230,7 @@ class _facultyReportState extends State<facultyReport> {
               selectedBldg = val;
               report.building  = selectedBldg;
               if(selectedBldg == currentBldg[0]){
-                FloorList = floors.sublist(0,floors.length-2);
+                FloorList = floors.sublist(0,floors.length-6);
                 print(report.building);
               }else if(selectedBldg == currentBldg[1]){
                 FloorList = floors.sublist(0,floors.length);

@@ -328,7 +328,7 @@ class _loginPageState extends State<loginPage> {
                                         if (!(value.contains(
                                             RegExp("\b*@students.national-u\.edu.ph\$")) || value.contains(
                                             RegExp("\b*@national-u\.edu.ph\$")))){
-                                          return "Sorry, we don' t recognize this email address";
+                                          return "Sorry, we don't recognize this email address";
                                         }
                                       },
                                       // onSaved: (value) => _password = value,
@@ -376,7 +376,7 @@ class _loginPageState extends State<loginPage> {
                                       validator: (value) {
                                         if (!value.contains(RegExp(
                                             r'^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])[\w~@#$%^&*+=`|{}:;!.?\"()\/\\[\]-]{8,25}$'))) {
-                                          return 'invalid password';
+                                          return 'Invalid password';
                                         }
                                       }
                                       // onSaved: (value) => _password = value,
@@ -449,22 +449,22 @@ class _loginPageState extends State<loginPage> {
                                                 fontSize: 14,
                                               )),
                                         ),
-                                        InkWell(
-                                          onTap: () {
-                                            Navigator.push(
-                                                context,
-                                                new MaterialPageRoute(
-                                                    builder: (context) =>
-                                                    new facultySignUp()));
-//                                    TODO: CODE ULET
-                                          },
-                                          child: Text(" Sign up as faculty.",
-                                              style: TextStyle(
-                                                fontWeight: FontWeight.w600,
-                                                color: Color(0xFF2353FF),
-                                                fontSize: 14,
-                                              )),
-                                        ),
+//                                        InkWell(
+//                                          onTap: () {
+//                                            Navigator.push(
+//                                                context,
+//                                                new MaterialPageRoute(
+//                                                    builder: (context) =>
+//                                                    new facultySignUp()));
+////                                    TODO: CODE ULET
+//                                          },
+//                                          child: Text(" Sign up as faculty.",
+//                                              style: TextStyle(
+//                                                fontWeight: FontWeight.w600,
+//                                                color: Color(0xFF2353FF),
+//                                                fontSize: 14,
+//                                              )),
+//                                        ),
                                       ],
                                     ),
                                   )

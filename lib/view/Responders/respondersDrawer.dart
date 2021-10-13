@@ -1,14 +1,12 @@
 import 'dart:convert';
 import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:nu_ready/view/Profile/viewProfile.dart';
 import 'package:nu_ready/view/Responders/respondersReports.dart';
-import 'package:nu_ready/view/home/widgets/home_bottom_navigator.dart';
+import 'package:nu_ready/view/SafetyOfficer/officerListSOS.dart';
+import 'package:nu_ready/view/SafetyOfficer/safetySafeOrNot.dart';
 import 'package:nu_ready/view/login_screen/login.dart';
 import 'package:nu_ready/view/Chats_UI/mainChatUI.dart';
-import 'package:nu_ready/view/signup_screen/student.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
 
@@ -184,8 +182,27 @@ class _respondersDrawerState extends State<respondersDrawer> {
                     Navigator.push(
                         context,MaterialPageRoute(builder: (context) => reportsPage()));
                   },
-                  leading: new ImageIcon(AssetImage("assets/icons/ic-inbox-title.png")),
-                  title: new Text("Request Help",
+                  leading: new ImageIcon(AssetImage("assets/icons/ic-title-report.png")),
+                  title: new Text("Respond to Reports",
+//            style: ,)
+                  ),
+                ), new ListTile(
+                  onTap: () {
+                    Navigator.push(
+                        context,MaterialPageRoute(builder: (context) => SosPage()));
+                  },
+                  leading: new ImageIcon(AssetImage("assets/icons/ic-title-request-help.png")),
+                  title: new Text("Respond to Help Request",
+//            style: ,)
+                  ),
+                ),
+                new ListTile(
+                  onTap: () {
+                    Navigator.push(
+                        context,MaterialPageRoute(builder: (context) => SafetyOfficerSafeOrNot()));
+                  },
+                  leading: new ImageIcon(AssetImage("assets/icons/ic-title-report.png")),
+                  title: new Text("Safe or Not Safe List",
 //            style: ,)
                   ),
                 ),

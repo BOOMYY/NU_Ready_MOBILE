@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:nu_ready/view/Chats_UI/Chat_Screen/chat_screen.dart';
 import 'package:nu_ready/view/Chats_UI/Recent_Chat/friend.dart';
 import 'package:http/http.dart' as http;
 
@@ -7,11 +8,12 @@ class FriendCard extends StatefulWidget {
 
   final String friendID;
   final String conversationID;
-  FriendCard(this.friendID, this.conversationID);
+  final String currentUser;
+  FriendCard(this.friendID, this.conversationID, this.currentUser);
 
   @override
   _FriendCardState createState()  {
-    return _FriendCardState(friendID,conversationID);}
+    return _FriendCardState(friendID,conversationID, currentUser);}
 }
 
 class _FriendCardState extends State<FriendCard> {
@@ -21,13 +23,16 @@ class _FriendCardState extends State<FriendCard> {
   String name;
   String email;
   String conversationID;
+  String currentUser;
 
-  _FriendCardState(this.friendID,  this.conversationID);
+  _FriendCardState(this.friendID,  this.conversationID, this.currentUser);
 
   Widget get friendCard{
   return
     new GestureDetector(
       onTap: (){
+        Navigator.push(
+            context,MaterialPageRoute(builder: (context) => ChatScreen(name, conversationID,currentUser)));
         print(conversationID);
       },
         child:Card(

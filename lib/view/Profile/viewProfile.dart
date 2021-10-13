@@ -419,9 +419,9 @@ class _updateDialogState extends State<updateDialog> {
                 labelText: 'Input New Contact No.'),
                 validator: (val){
                   if(val.isEmpty){
-                    return 'Please Enter New Contact No.';
+                    return 'Please enter mew contact no.';
                   }else if(val.length!=11){
-                    return 'Must Be A Valid Contact Number';
+                    return 'Must be a valid contact number';
                   }
                 },
                 onChanged: (val) {

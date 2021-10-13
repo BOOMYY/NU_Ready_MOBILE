@@ -26,57 +26,70 @@ class _respondersHomeState extends State<respondersHome> with TickerProviderStat
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-
-      body: CustomScrollView(
-        slivers: <Widget>[
-          SliverAppBar(
-            automaticallyImplyLeading: false,
-            title: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-//             TODO DITO YUNG TITLE NA ICON AND TEXT
-                Image.asset("assets/icons/ic-title-safety-guides.png", height: 30,
-                ),
-                const SizedBox(width: 10),
-                Text("ANNOUNCEMENT")
-              ],
-            ),
-            centerTitle: true,
-            floating: false,
-            primary: true,
-            pinned: true,
-            backgroundColor: appBar,
-          ),
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: Scaffold(
-              appBar: TabBar(
-                unselectedLabelColor: Colors.grey,
-                labelColor: Colors.black,
-                indicatorColor: Colors.black,
-                indicatorWeight: 4.0,
-                indicatorSize: TabBarIndicatorSize.tab,
-                controller: _tabcontroller,
-                tabs: <Widget>[
-                  Tab(
-                    text: 'Announcement',
-                  ),
-                  Tab(
-                    text: 'Responders',
-                  ),
-                ],
+        appBar: AppBar(
+          automaticallyImplyLeading: false,
+          backgroundColor: kPrimaryColor,
+          title: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Image.asset("assets/icons/ic-title-announcement.png",
+                height: 30,
               ),
-              body: TabBarView(
-                controller: _tabcontroller,
-                children: <Widget>[
-                  announcementPage(),
-                  respondersFeatures(),
-                ],
-              ),
-            ),
+              const SizedBox(width: 10),
+              Text("ANNOUNCEMENTS"),
+            ],
           ),
-        ],
-      ),
+        ),
+//      body: CustomScrollView(
+//        slivers: <Widget>[
+//          SliverAppBar(
+//            automaticallyImplyLeading: false,
+//            title: Row(
+//              mainAxisAlignment: MainAxisAlignment.center,
+//              children: <Widget>[
+////             TODO DITO YUNG TITLE NA ICON AND TEXT
+//                Image.asset("assets/icons/ic-title-safety-guides.png", height: 30,
+//                ),
+//                const SizedBox(width: 10),
+//                Text("ANNOUNCEMENT")
+//              ],
+//            ),
+//            centerTitle: true,
+//            floating: false,
+//            primary: true,
+//            pinned: true,
+//            backgroundColor: appBar,
+//          ),
+//          SliverFillRemaining(
+//            hasScrollBody: false,
+//            child: Scaffold(
+//              appBar: TabBar(
+//                unselectedLabelColor: Colors.grey,
+//                labelColor: Colors.black,
+//                indicatorColor: Colors.black,
+//                indicatorWeight: 4.0,
+//                indicatorSize: TabBarIndicatorSize.tab,
+//                controller: _tabcontroller,
+//                tabs: <Widget>[
+//                  Tab(
+//                    text: 'Announcement',
+//                  ),
+//                  Tab(
+//                    text: 'Responders',
+//                  ),
+//                ],
+//              ),
+//              body: TabBarView(
+//                controller: _tabcontroller,
+//                children: <Widget>[
+                  body: announcementPage(),
+//                  respondersFeatures(),
+//                ],
+//              ),
+//            ),
+//          ),
+//        ],
+//      ),
     );
   }
 }

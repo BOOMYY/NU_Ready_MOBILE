@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:audioplayers/audio_cache.dart';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:nu_ready/style_widgets/style.dart';
@@ -19,15 +21,20 @@ class _Sos_HomeState extends State<Sos_Home> {
   String id, name, studentNo, verify;
   bool musicIsOn=false;
   bool torchIsOn=false;
+  bool isDispose = false;
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   List<String> currentBldg =['Main Building', 'Annex', 'JMB'];
   final List<String> floors = ['1st Floor', '2nd Floor', '3rd Floor', '4th Floor', '5th Floor', '6th Floor', '7th Floor', '8th Floor','9th Floor','10th Floor','11th Floor','12th Floor','13th Floor','14th Floor'];
-
+  AudioCache player;
+  static const timerFinishedAudio = "purge.mp3";
+  static const audioFilesPrefix = '';
+  final audioPlayer = new AudioPlayer();
 
   String selectedBldg;
   String selectedFlr;
   List<String>FloorList=[];
   Timer _timer;
+
   String date() {
     DateTime now = new DateTime.now();
     String formatDate = DateFormat('MMM-dd-yyyy').format(now);
@@ -42,7 +49,7 @@ class _Sos_HomeState extends State<Sos_Home> {
     return formatDate.toString();
   }
 
-  SOS sos = SOS('', '', '', '', '', '', '');
+  SOS sos = SOS('', '', '', '', '', '', '1st FLoor');
 
   Future save() async {
     Map data = {
@@ -63,7 +70,7 @@ class _Sos_HomeState extends State<Sos_Home> {
     print(response.body);
     if(response.statusCode==201){
       Fluttertoast.showToast(
-          msg: "SOS SEND",
+          msg: "SOS SENT SUCCESSFULLY",
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
           backgroundColor: Colors.green,
@@ -97,16 +104,24 @@ class _Sos_HomeState extends State<Sos_Home> {
 
   @override
   void initState() {
+    player  = new AudioCache(prefix: audioFilesPrefix, fixedPlayer: audioPlayer);
     super.initState();
-    setState(() {
-      print("torch value" +torchIsOn.toString());
-      if(torchIsOn == false){
-        TorchCompat.turnOff();
-      }
-    });
     getUserID();
     date();
     time();
+  }
+
+
+  @override
+  void dispose() {
+      if(musicIsOn == true) {
+        audioPlayer.pause().whenComplete(() => audioPlayer.dispose());
+
+      }
+    TorchCompat.turnOff();
+    TorchCompat.dispose();
+    print("DISPOSE CONTROLLER...");
+    super.dispose();
   }
 
   Widget _buildBldgType(){
@@ -130,7 +145,7 @@ class _Sos_HomeState extends State<Sos_Home> {
               selectedBldg = val;
               sos.building  = selectedBldg;
               if(selectedBldg == currentBldg[0]){
-                FloorList = floors.sublist(0,floors.length-2);
+                FloorList = floors.sublist(0,floors.length-6);
                 print(sos.building);
               }else if(selectedBldg == currentBldg[1]){
                 FloorList = floors.sublist(0,floors.length);
@@ -253,11 +268,14 @@ class _Sos_HomeState extends State<Sos_Home> {
                   _timer = Timer(Duration(seconds: 3), (){
                     if(_formKey.currentState.validate()){
                       save();
+                      setState(() {
+                        torchIsOn = true;
+                        TorchCompat.turnOn();
+                        musicIsOn = true;
+                        player.play("audios/purge.mp3");
+                      });
                     }
-                    setState(() {
-                      torchIsOn = true;
-                      TorchCompat.turnOn();
-                    });
+
 
                   })},
 //                child: Padding(
@@ -296,8 +314,12 @@ class _Sos_HomeState extends State<Sos_Home> {
                                 setState(() {
                                   musicIsOn = value;
                                   if(musicIsOn==true){
+                                    player.play("audios/purge.mp3");
 
                                   }else{
+                                    setState(() {
+                                      audioPlayer.stop();
+                                    });
                                   }
                                   print(musicIsOn);
                                 });
