@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:nu_ready/style_widgets/animation/colors.dart';
 import 'package:nu_ready/view/Faculty/widgets/facultyCons.dart';
 import 'package:nu_ready/view/Responders/responders.dart';
@@ -809,6 +810,7 @@ String emailText ="";
               ),
               Text('First name*', style: textStyle),
               TextFormField(
+                inputFormatters: [FilteringTextInputFormatter.allow(RegExp('[a-zA-Z.]')),],
                 textInputAction: TextInputAction.next,
                 textCapitalization: TextCapitalization.words,
                 controller: fname,
@@ -827,6 +829,7 @@ String emailText ="";
               ),
               Text('Last name*', style: textStyle),
               TextFormField(
+                  keyboardType: TextInputType.name,
                   textInputAction: TextInputAction.next,
                   textCapitalization: TextCapitalization.words,
                   controller: lname,

@@ -1,10 +1,12 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:nu_ready/style_widgets/style.dart';
 import 'package:nu_ready/view/home/widgets/announcement.dart';
 import 'package:nu_ready/view/report/widgets/report.dart';
 import 'dart:async';
+import 'dart:io' as Io;
 import 'dart:math';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -26,8 +28,38 @@ class _Report_HomeState extends State<Report_Home> {
   String name = "Steeeeeve";
   String studentNo = "xxx";
   String verify ="true";
+
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   TextEditingController _message = TextEditingController();
+
+  var _pickedimage;
+  final picker = ImagePicker();
+
+  String base64Image = "";
+  String imgString = null;
+  void imageToBase64() async {
+    List<int> imageBytes = await _pickedimage.readAsBytes();
+    base64Image =  base64Encode(imageBytes);
+    imgString = base64Image;
+    print(base64Image.substring(0,100));
+    print("SUBSTRINGGGGGGGGGGGGGGGGGGGGGGG"+imgString.substring(0,100));
+  }
+
+  Future getImages() async {
+    var pickedFile = await picker.getImage(source: ImageSource.gallery, imageQuality: 80, maxHeight: 150,maxWidth: 150);
+    setState(() {
+      if (pickedFile != null) {
+        _pickedimage = Io.File(pickedFile.path);
+        print("dito");
+        print(_pickedimage);
+      } else {
+        print('No image selected.');
+      }
+    });
+    imageToBase64();
+  }
+
+
 
   final List<String> curPort = ['Accident/Incident'];
   final List<String> hazPort  =['Hazard'];
@@ -310,11 +342,15 @@ class _Report_HomeState extends State<Report_Home> {
       "message":report.message,
       "ID":report.ID,
       "name":report.name,
-      "status":report.status = "Pending",
+      "status":report.status = "NOT YET ATTENDED",
       "date":report.date = date(),
       "time":report.time = time(),
       "building":report.building,
-      "floor":report.floor
+      "floor":report.floor,
+      "responder":"",
+      "solvedAt":"",
+      "image":imgString
+
     };
     String body = json.encode(data);
     http.Response response = await http.post(Uri.parse('http://192.168.254.198:3000/report/post'),headers:{
@@ -376,6 +412,7 @@ class _Report_HomeState extends State<Report_Home> {
                   report.floor = selectedFlr;
                   report.building =selectedBldg;
                   report.message = _message.text;
+                  imgString=null;
                 });
                 Navigator.of(context).pop();
               },
@@ -446,10 +483,19 @@ class _Report_HomeState extends State<Report_Home> {
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
                         ),),
+
                       Padding(
                         padding: const EdgeInsets.all(10.0),
                         child: _buildMessage(),
+
                       ),
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children:[
+                          Text(imgString==null?'':imgString.substring(0,100),style: TextStyle(fontSize: 10),),
+                          IconButton(onPressed:() {
+                          getImages();
+                      }, icon: Icon(Icons.image))],),
                       Container(
                         width: 300.0,
                         child: ElevatedButton.icon(

@@ -1,13 +1,14 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:nu_ready/style_widgets/style.dart';
 import 'package:nu_ready/view/report/widgets/report.dart';
 import 'dart:async';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-
+import 'dart:io' as Io;
 class facultyReport extends StatefulWidget {
   @override
   _facultyReportState createState() => _facultyReportState();
@@ -31,6 +32,37 @@ class _facultyReportState extends State<facultyReport> {
   List<String>listahan=[];
   List<String> currentBldg =['Main Building', 'Annex', 'JMB'];
   final List<String> floors = ['1st Floor', '2nd Floor', '3rd Floor', '4th Floor', '5th Floor', '6th Floor', '7th Floor', '8th Floor','9th Floor','10th Floor','11th Floor','12th Floor','13th Floor','14th Floor'];
+
+  var _pickedimage;
+  final picker = ImagePicker();
+
+  String base64Image = "";
+  String imgString = null;
+  void imageToBase64() async {
+    List<int> imageBytes = await _pickedimage.readAsBytes();
+    base64Image = base64Encode(imageBytes);
+    imgString = base64Image;
+    print(base64Image.substring(0, 100));
+    print("SUBSTRINGGGGGGGGGGGGGGGGGGGGGGG" + imgString.substring(0, 100));
+  }
+
+  Future getImages() async {
+    var pickedFile = await picker.getImage(
+        source: ImageSource.gallery,
+        imageQuality: 80,
+        maxHeight: 150,
+        maxWidth: 150);
+    setState(() {
+      if (pickedFile != null) {
+        _pickedimage = Io.File(pickedFile.path);
+        print(_pickedimage);
+      } else {
+        print('No image selected.');
+      }
+    });
+    imageToBase64();
+  }
+
 
   String selectedBldg = 'Main Building';
   String selectedFlr = '1st Floor';
@@ -60,11 +92,14 @@ class _facultyReportState extends State<facultyReport> {
       "message": report.message,
       "ID": report.ID,
       "name": report.name,
-      "status": report.status = "Pending",
+      "status": report.status = "NOT YET ATTENDED",
       "date": report.date = date(),
       "time": report.time = time(),
       "building": report.building,
       "floor":report.floor,
+      "responder":"",
+      "solvedAt":"",
+      "image":imgString
     };
     String body = json.encode(data);
     http.Response response = await http.post(
@@ -441,6 +476,22 @@ class _facultyReportState extends State<facultyReport> {
                       Padding(
                         padding: const EdgeInsets.all(10.0),
                         child: _buildMessage(),
+                      ),
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          Text(
+                            imgString == null
+                                ? ''
+                                : imgString.substring(0, 100),
+                            style: TextStyle(fontSize: 10),
+                          ),
+                          IconButton(
+                              onPressed: () {
+                                getImages();
+                              },
+                              icon: Icon(Icons.image))
+                        ],
                       ),
                       Container(
                         width: 300.0,

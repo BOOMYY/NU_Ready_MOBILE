@@ -7,7 +7,7 @@ class Announcement{
 
 }
 
-List<AnnouncementFetch> usersFromJson(String str) => List<AnnouncementFetch>.from(json.decode(str).map((x) => AnnouncementFetch.fromJson(x))).reversed.toList();
+List<AnnouncementFetch> FromJson(String str) => List<AnnouncementFetch>.from(json.decode(str).map((x) => AnnouncementFetch.fromJson(x))).reversed.toList();
 String usersToJson(List<AnnouncementFetch> data) => json.encode(List<dynamic>.from(data.map((x) => x.toJson())));
 
 

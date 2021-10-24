@@ -6,6 +6,8 @@ import 'package:nu_ready/view/login_screen/login.dart';
 import 'package:nu_ready/view/Chats_UI/mainChatUI.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'announcementFaculty.dart';
+
 
 class FacultyDrawer extends StatefulWidget {
 
@@ -172,6 +174,16 @@ class _FacultyDrawerState extends State<FacultyDrawer> {
                   },
                   leading: new ImageIcon(AssetImage("assets/icons/ic-inbox-title.png")),
                   title: new Text("Inbox",
+//            style: ,)
+                  ),
+                ),
+                new ListTile(
+                  onTap: () {
+                    Navigator.push(
+                        context,MaterialPageRoute(builder: (context) => announcementPageFaculty()));
+                  },
+                  leading: new ImageIcon(AssetImage("assets/icons/ic-inbox-title.png")),
+                  title: new Text("Faculty Announcements",
 //            style: ,)
                   ),
                 ),

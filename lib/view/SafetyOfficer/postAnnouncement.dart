@@ -22,13 +22,15 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
   String gender;
   String message;
   String sev,cur;
-  String _currentType='EARTHQUAKE';
+  String _currentType='EARTHQUAKE ALERT';
   String _severeType='EXTREMELY SEVERE';
+  String type;
+  String specificUser;
   TextEditingController _message = TextEditingController();
   TextEditingController _subj = TextEditingController();
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
-  Announcement announcement = Announcement('','EARTHQUAKE','EXTREMELY SEVERE','','','');
+  Announcement announcement = Announcement('','EARTHQUAKE ALERT','EXTREMELY SEVERE','','','');
 
 
   void fetchData() async {
@@ -85,7 +87,7 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
       "time":announcement.time = time()
     };
     String body = json.encode(data);
-    http.Response response = await http.post(Uri.parse('http://192.168.254.198:3000/announcement/post'),headers:{
+    http.Response response = await http.post(Uri.parse('http://192.168.254.198:3000/${specificUser}/post'),headers:{
       'Content-Type':'application/json; charset=utf-8'
     },
       body:body,
@@ -177,6 +179,11 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
   Widget _buildDisasterType(){
     return DropdownButtonFormField(
       value: _currentType,
+      validator: (String value) {
+        if(value.isEmpty){
+          return 'Please Select';
+        }
+      },
       onChanged: (String newValue) {
           setState(() {
           _currentType = newValue;
@@ -211,6 +218,48 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
         announcement.severity = value;
       },
       items: <String>['WARNING', 'SEVERE', 'EXTREMELY SEVERE']
+          .map<DropdownMenuItem<String>>((String value) {
+        return DropdownMenuItem<String>(
+          value: value,
+          child: Text(value),
+        );
+      }).toList(),
+    );
+  }
+
+  Widget recipient(){
+    return DropdownButtonFormField(
+      value: type,
+      onChanged: (String newValue) {
+        setState(() {
+          type= newValue;
+          if(type=='Students') {
+            specificUser = 'announcementStudent';
+          }else if(type=='Responders') {
+            specificUser = 'announcementResponders';
+            print(specificUser);
+          }else if(type=='Officers') {
+          specificUser = 'announcementOfficer';
+            print(specificUser);
+          }else if(type=='Faculty'){
+            specificUser = 'announcementFaculty';
+            print(specificUser);
+          }else{
+            specificUser = 'announcement';
+            print(specificUser);
+          }
+        });
+      },
+      onSaved: (String value){
+        _severeType = value;
+        announcement.severity = value;
+      },
+      validator: (value) {
+        if (value == null) {
+          return 'Relationship is required';
+        }
+      },
+      items: <String>['Students', 'Responders', 'Officers','Faculty','All']
           .map<DropdownMenuItem<String>>((String value) {
         return DropdownMenuItem<String>(
           value: value,
@@ -262,20 +311,21 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
                       Text('Recipient',style: TextStyle(fontSize: 12),),
-                      ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                            primary: Colors.white30,
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.all(Radius.circular(5)))
-                        ),
-                        onPressed: () => {
-
-                        }, child: Text(
-                        'ALL',style: TextStyle(
-                          color: Colors.black
-                      ),
-                      ),
-                      ),
+//                      ElevatedButton(
+//                        style: ElevatedButton.styleFrom(
+//                            primary: Colors.white30,
+//                            shape: RoundedRectangleBorder(
+//                                borderRadius: BorderRadius.all(Radius.circular(5)))
+//                        ),
+//                        onPressed: () => {
+//
+//                        }, child: Text(
+//                        'ALL',style: TextStyle(
+//                          color: Colors.black
+//                      ),
+//                      ),
+//                      ),
+                      recipient(),
                       SizedBox(height: 10,),
                       Text('Subject',style: TextStyle(fontSize: 12)),
                       SizedBox(height: 10,),

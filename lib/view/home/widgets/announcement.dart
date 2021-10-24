@@ -8,6 +8,7 @@ import 'package:nu_ready/view/Modal/studentStatus.dart';
 import 'package:nu_ready/view/SafetyOfficer/announcement.dart';
 import 'package:http/http.dart' as http;
 import 'package:nu_ready/view/SafetyOfficer/disasterCons.dart';
+import 'package:nu_ready/view/SafetyOfficer/safetySafeOrNotCons.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../safeOrNotSafeCons.dart';
@@ -23,11 +24,10 @@ class _announcementPageState extends State<announcementPage> {
   List data;
   List<AnnouncementFetch> _users;
   bool _loading;
-
+  String names;
 
   @override
   void initState() {
-
     fetchData();
     super.initState();
       fetchAnnouncement().then((users) {
@@ -38,15 +38,34 @@ class _announcementPageState extends State<announcementPage> {
     });
   }
 
+  Future<Null> getUserName() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      names= prefs.getString("fullname");
+      if(names==null){
+        names=prefs.getString("name");
+      }else if(names==null){
+        names=prefs.getString("");
+      }
+    });
+    print("im here" + names.toString());
+  }
+
+
   void fetchData() async {
+    getUserName();
     final response = await http.get(Uri.parse('http://192.168.254.198:3000/disasterMode/6114c9d243f87609a25495b2'));
     Disaster disaster = Disaster.fromJson(json.decode(response.body));
+    final safe = await http.get(Uri.parse('http://192.168.254.198:3000/safeNotsafe/${names}'));
+    //SafeOrUnsafeFetch safeOrUnsafe = SafeOrUnsafeFetch.fromJson(json.decode(safe.body));
     print(disaster.disaster);
+    print('DITO PO AKO${safe.body=='[]'}');
     if (response.statusCode == 200) {
       setState(() {
-        if(disaster.disaster == true) {
+        if(disaster.disaster == true && safe.body=='[]') {
           WidgetsBinding.instance.addPostFrameCallback((_) async {
             await showDialog<String>(
+              barrierDismissible: false,
               context: context,
               builder: (BuildContext context) =>
               new safeUnsafe(
@@ -71,7 +90,7 @@ class _announcementPageState extends State<announcementPage> {
     print(response.body);
 
     if(200 == response.statusCode){
-      final List<AnnouncementFetch> announce = usersFromJson(response.body);
+      final List<AnnouncementFetch> announce = FromJson(response.body);
       return announce;
     } else{
       return List<AnnouncementFetch>();

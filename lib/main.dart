@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:nu_ready/view/Faculty/widgets/facultyBottomNav.dart';
 import 'package:nu_ready/view/Responders/respondersBottomNav.dart';
-import 'package:nu_ready/view/SafetyOfficer/disasterMode.dart';
 import 'package:nu_ready/view/SafetyOfficer/officerBottomNav.dart';
 import 'package:nu_ready/view/Splash%20Screen/splashScreen.dart';
 import 'package:nu_ready/view/view.dart';
-import 'package:nu_ready/view/login_screen/login.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 
@@ -21,6 +19,7 @@ Future <void> main() async {
 //      home: ids ==null ? splashScreen() : disasterOnModule()));
 //    }else{
     runApp(MaterialApp(
+
         home: ids == null ? SplashScreen() : facultyHomePage()));
   } else if (id != null) {
     runApp(MaterialApp(

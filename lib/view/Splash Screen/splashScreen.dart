@@ -46,22 +46,22 @@ class _SplashScreenState extends State<SplashScreen> {
 
       body: Container(
         decoration: BoxDecoration(
-
-          gradient: LinearGradient(
-              begin:Alignment.topLeft,
-              end: Alignment.bottomRight,
-              stops: [0.1,0.4,0.5,0.8,2],
-              colors: [Color(0xFF293394),Colors.white,Colors.white,Colors.white,Color(0xB3B3B300)]),
+        color: Colors.white
+//          gradient: LinearGradient(
+//              begin:Alignment.topLeft,
+//              end: Alignment.bottomRight,
+//              stops: [0.1,0.4,0.5,0.8,2],
+//              colors: [Color(0xFF293394),Colors.white,Colors.white,Colors.white,Color(0xB3B3B300)]),
         ),
         child: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               // logo here
-              SizedBox(height: 20,),
+              SizedBox(height: 0,),
               Image.asset(
-                'assets/icons/mainLogo.gif',
-                height: 120,
+                'assets/icons/ic.gif',
+                width: 150,
               ),
               Center(
                 child: Row(
@@ -72,7 +72,7 @@ class _SplashScreenState extends State<SplashScreen> {
                         ColorizeAnimatedText('NU', textStyle: colorizeTextStyle, colors: colorizeColors,speed: const Duration(seconds: 7)),
                       ],
                       totalRepeatCount: 4,
-                      pause: const Duration(milliseconds: 2000),
+                      pause: const Duration(milliseconds: 4000),
                     ),
                     const SizedBox(width: 20.0, height: 100.0),
                     AnimatedTextKit(

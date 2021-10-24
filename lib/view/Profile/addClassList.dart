@@ -1,0 +1,204 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:nu_ready/style_widgets/animation/colors.dart';
+import 'package:nu_ready/view/Profile/profClass.dart';
+import 'package:nu_ready/view/signup_screen/shared/constants.dart';
+import 'package:http/http.dart'as http;
+import 'package:shared_preferences/shared_preferences.dart';
+
+class AddClass extends StatefulWidget {
+  @override
+  _AddClassState createState() => _AddClassState();
+}
+
+class _AddClassState extends State<AddClass> {
+  TextEditingController section = TextEditingController();
+  TextEditingController day = TextEditingController();
+  TextEditingController start = TextEditingController();
+  TextEditingController end = TextEditingController();
+  TextEditingController room = TextEditingController();
+
+  ProfClassFetch profClassData;
+  String currentUser;
+
+
+  void initState() {
+    super.initState();
+    getUserID();
+  }
+  Future<Null> getUserID()async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      currentUser = prefs.getString("id");
+    });
+    print(currentUser);
+  }
+
+
+
+
+  Future findProfClass() async{
+
+    Map data ={
+      "section":section.text,
+      "day":day.text,
+      "start":start.text,
+      "end":end.text,
+    };
+
+    String body = json.encode(data);
+  http.Response response = await http.post(Uri.parse(
+        'http://192.168.254.198:3000/profClass/compare'),
+      headers: {'Content-Type': 'application/json; charset=utf-8'},
+      body: body,
+    );
+
+    print(response);
+    if(json.decode(response.body) != null){
+
+      ProfClassFetch profClassFetch = ProfClassFetch.fromJson(json.decode(response.body));
+
+      setState(() {
+        profClassData = profClassFetch;
+      });
+
+      Fluttertoast.showToast(
+          msg: "Class Found",
+          toastLength: Toast.LENGTH_LONG,
+          gravity: ToastGravity.BOTTOM,
+          backgroundColor: Colors.green,
+          textColor: Colors.white,
+          fontSize: 16.0);
+
+    }else{
+      Fluttertoast.showToast(
+          msg: "No Class found",
+          toastLength: Toast.LENGTH_LONG,
+          gravity: ToastGravity.BOTTOM,
+          backgroundColor: Colors.redAccent,
+          textColor: Colors.white,
+          fontSize: 16.0);
+    }
+  }
+
+  Future addStudentClass() async{
+    Map data ={
+      "student_id": currentUser,
+      "class_id": profClassData.class_Id,
+    };
+    String body = json.encode(data);
+    http.Response response = await http.post(Uri.parse('http://192.168.254.198:3000/studentClass/post'),headers:{
+      'Content-Type':'application/json; charset=utf-8'
+    },
+      body:body,
+    );
+
+    print(response.body);
+
+    if(response.statusCode == 201){
+      Fluttertoast.showToast(
+          msg: "Class record added",
+          toastLength: Toast.LENGTH_LONG,
+          gravity: ToastGravity.BOTTOM,
+          backgroundColor: Colors.green,
+          textColor: Colors.white,
+          fontSize: 16.0);
+
+    }else{
+      Fluttertoast.showToast(
+          msg: "Failed to add class",
+          toastLength: Toast.LENGTH_LONG,
+          gravity: ToastGravity.BOTTOM,
+          backgroundColor: Colors.green,
+          textColor: Colors.white,
+          fontSize: 16.0);
+    }
+  }
+
+
+  final _formKey = GlobalKey<FormState>();
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('ADD CLASS'),
+        backgroundColor: kPrimaryColor,
+        centerTitle: true,
+      ),
+      body: SingleChildScrollView(
+        child: Container(
+          child: Column(
+            children: <Widget>[
+              Form(
+                  key: _formKey,
+                  child: Column(children: [
+                    Padding(
+                        padding: EdgeInsets.fromLTRB(10, 30, 10, 10),
+                        child: buildTextFormField(
+                            hintText: "Section", validator: "Input Section",controller: section)),
+                    Padding(
+                        padding: EdgeInsets.all(10),
+                        child: buildTextFormField(
+                            hintText: "Day", validator: "Input Day",controller: day)),
+                    Padding(
+                        padding: EdgeInsets.all(10),
+                        child: buildTextFormField(
+                            hintText: "Start", validator: "Input Time",controller: start)),
+                    Padding(
+                        padding: EdgeInsets.all(10),
+                        child: buildTextFormField(
+                            hintText: "End", validator: "Input Room",controller: end))
+                  ])),
+              ElevatedButton.icon(
+                  icon: Icon(Icons.add),
+                  label: Text('Add Class'),
+                  style: ElevatedButton.styleFrom(
+                      primary: kPrimaryColor,
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(15)))),
+                  onPressed: () {
+                    print("Button pressed");
+                    print("${section.text}\n ${day.text}\n ${start.text}\n ${end.text}\n");
+
+                    if (_formKey.currentState.validate()) {
+                        findProfClass().then((value) => {
+                          if(profClassData.class_Id.isNotEmpty){
+                            addStudentClass()
+                          }
+                        });
+                    }
+
+                  }),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  TextFormField buildTextFormField({String hintText, String validator, TextEditingController controller}) {
+    return TextFormField(
+        textInputAction: TextInputAction.next,
+        controller: controller,
+        validator: (String value) {
+          if (value.isEmpty) {
+            return validator;
+          }
+        },
+        onChanged: (value) {},
+        decoration: InputDecoration(
+          hintText: hintText,
+          fillColor: Colors.white,
+          filled: true,
+          contentPadding:
+              const EdgeInsets.symmetric(vertical: 10.0, horizontal: 10.0),
+          border: OutlineInputBorder(
+            borderRadius: const BorderRadius.all(
+              const Radius.circular(4.0),
+            ),
+          ),
+        ));
+  }
+}

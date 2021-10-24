@@ -55,7 +55,7 @@ class _Sos_HomeState extends State<Sos_Home> {
     Map data = {
       "ID": sos.ID,
       "name": sos.name,
-      "status": sos.status = "Pending",
+      "status": sos.status = "NOT YET ATTENDED",
       "date": sos.date = date(),
       "time": sos.time = time(),
       "building": sos.building,
@@ -263,7 +263,9 @@ class _Sos_HomeState extends State<Sos_Home> {
               ),
               //TODO SOS BUTTON HERE
               GestureDetector(
-                onPanCancel: ()=> _timer?.cancel(),
+                onPanCancel: (){
+
+                     _timer?.cancel();},
                 onPanDown: (_) =>{
                   _timer = Timer(Duration(seconds: 3), (){
                     if(_formKey.currentState.validate()){
@@ -272,7 +274,7 @@ class _Sos_HomeState extends State<Sos_Home> {
                         torchIsOn = true;
                         TorchCompat.turnOn();
                         musicIsOn = true;
-                        player.play("audios/purge.mp3");
+                        player.play("audios/sos_alarm_sound.mp3");
                       });
                     }
 
@@ -314,7 +316,7 @@ class _Sos_HomeState extends State<Sos_Home> {
                                 setState(() {
                                   musicIsOn = value;
                                   if(musicIsOn==true){
-                                    player.play("audios/purge.mp3");
+                                    player.play("audios/sos_alarm_sound.mp3");
 
                                   }else{
                                     setState(() {

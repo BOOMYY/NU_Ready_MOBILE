@@ -38,6 +38,7 @@ dependencies:
   socket_io_client: ^1.0.1
   audioplayers: ^0.15.0
   flutter_launcher_icons: ^0.8.1
+  responsive_framework: ^0.1.4
 
 flutter_icons:
   image_path: "assets/icons/LOCO-itzy.png"
@@ -64,7 +65,7 @@ flutter:
   assets:
       - assets/icons/
       - assets/icons/medcon.png
-      - assets/audios/purge.mp3
+      - assets/audios/
       - assets/images/1/
       - assets/images/2/
       - assets/images/3/

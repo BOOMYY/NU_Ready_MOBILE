@@ -58,7 +58,7 @@ class _facultySOSState extends State<facultySOS> {
     Map data ={
       "ID":report.ID,
       "name":report.name,
-      "status":report.status = "Pending",
+      "status":report.status = "NOT YET ATTENDED",
       "date":report.date = date(),
       "time":report.time = time(),
       "building":report.building,
@@ -275,7 +275,14 @@ class _facultySOSState extends State<facultySOS> {
               ),
               //TODO SOS BUTTON HERE
               GestureDetector(
-                onPanCancel: ()=> _timer?.cancel(),
+                onPanCancel: ()=>
+                    Fluttertoast.showToast(
+                        msg: "HOLD BUTTON FOR 3 SECONDS!",
+                        toastLength: Toast.LENGTH_LONG,
+                        gravity: ToastGravity.BOTTOM,
+                        backgroundColor: Colors.red,
+                        textColor: Colors.white,
+                        fontSize: 16.0).then((value) => _timer?.cancel(),),
                 onPanDown: (_) =>{
                   _timer = Timer(Duration(seconds: 3), (){
                     if(_formKey.currentState.validate()){
@@ -284,7 +291,7 @@ class _facultySOSState extends State<facultySOS> {
                         torchIsOn = true;
                         TorchCompat.turnOn();
                         musicIsOn = true;
-                        player.play("audios/purge.mp3");
+                        player.play("audios/sos_alarm_sound.mp3");
                       });
                     }
                     // _audioCache.play('purge.mp3');
@@ -321,7 +328,7 @@ class _facultySOSState extends State<facultySOS> {
                               setState(() {
                                 musicIsOn = value;
                                 if(musicIsOn==true){
-                                  player.play("audios/purge.mp3");
+                                  player.play("audios/sos_alarm_sound.mp3");
 
                                 }else{
                                   setState(() {

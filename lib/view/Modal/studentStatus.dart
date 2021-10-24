@@ -60,8 +60,8 @@ class _safeUnsafeState extends State<safeUnsafe> {
       "status": status,
       "date": date(),
       "time": time(),
-      "building": "Samp",
-      "floor": "Samp",
+      "building": " ",
+      "floor": " ",
       "responders": "",
       "solvedAt": "",
     };
@@ -152,6 +152,7 @@ class _safeUnsafeState extends State<safeUnsafe> {
                       status="I AM NOT SAFE";
                       audioPlayer.pause();
                       showDialog(
+                         barrierDismissible: false,
                           context: context,
                           builder: (_) {
                             return buldingFloor();
@@ -471,6 +472,7 @@ class _buldingFloorState extends State<buldingFloor> {
           children: [
             Container(
               child: Image.asset('assets/images/${selectedBldg}/${selectedBldg} ${selectedFlr}.gif'),
+
             ),
           ],
         ),
@@ -487,8 +489,14 @@ class _buldingFloorState extends State<buldingFloor> {
   }
 
   @override
+  void dispose(){
+    super.dispose();
+
+  }
+
+  @override
   Widget build(BuildContext context) {
-    player.play("audios/purge.mp3");
+    player.play("audios/sos_alarm_sound.mp3");
     TorchCompat.turnOn();
     return AlertDialog(
       title: const Text('Select Floor and Building'),
@@ -521,6 +529,7 @@ class _buldingFloorState extends State<buldingFloor> {
               status = "I AM NOT SAFE";
               sendStatus();
               showDialog(
+                barrierDismissible: false,
                   context: context,
                   builder: (_) {
                     return _showExit();

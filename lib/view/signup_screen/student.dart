@@ -46,7 +46,11 @@ class StudentFetch {
     this.email,
     this.password,
     this.pwd,
-    this.img
+    this.img,
+    this.contact1,
+    this.guardian1,
+    this.contact2,
+    this.guardian2
   });
   bool selected = false;
   String valueA;
@@ -62,6 +66,8 @@ class StudentFetch {
   String password;
   String pwd;
   String img;
+  int contact1,contact2;
+  String guardian1,guardian2;
 
   factory StudentFetch.fromJson(Map<String, dynamic> json) => StudentFetch(
     id: json["_id"],
@@ -74,7 +80,11 @@ class StudentFetch {
     email: json["email"],
     password: json["password"],
     pwd: json["pwd"],
-    img: json["img"]
+    img: json["img"],
+    contact1: json["contact1"],
+    guardian1: json["guardian1"],
+    contact2: json["contact2"],
+    guardian2: json["guardian2"]
   );
 
   Map<String, dynamic> toJson() => {
@@ -88,7 +98,11 @@ class StudentFetch {
     "email": email,
     "password": password,
     "pwd": pwd,
-    "img": img
+    "img": img,
+    "contact1": contact1,
+    "guardian1": guardian1,
+    "contact2": contact2,
+    "guardian2": guardian2
   };
 }
 

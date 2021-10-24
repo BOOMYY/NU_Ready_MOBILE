@@ -12,13 +12,14 @@ class _jmbEvacState extends State<jmbEvac> {
     '2nd Floor',
     '3rd Floor',
     '4th Floor',
-
+    '5th Floor',
   ];
   var image=[
     'assets/images/JMB/JMB 1st.gif',
     'assets/images/JMB/JMB 2nd.gif',
     'assets/images/JMB/JMB 3rd.gif',
     'assets/images/JMB/JMB 4th.gif',
+    'assets/images/JMB/JMB 5th.gif',
 
   ];
   @override

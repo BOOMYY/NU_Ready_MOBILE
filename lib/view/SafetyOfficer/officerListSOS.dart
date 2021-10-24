@@ -188,12 +188,12 @@ class _SosPageState extends State<SosPage> {
                 ),
                 secondaryActions:<Widget>[
                   IconSlideAction(
-                    caption: 'Solved',
+                    caption: 'Resolved',
                     color: Colors.green,
                     icon: Icons.check_circle,
                     onTap: (){
                       id = reports.id;
-                      status = "Solved";
+                      status = "RESOLVED";
                       solvedAt= date()+ ' '+time();
                       update(status,names,solvedAt);
                       print(reports.id);
@@ -206,7 +206,7 @@ class _SosPageState extends State<SosPage> {
                     icon: IconData(59083, fontFamily: 'MaterialIcons'),
                     onTap: (){
                       id = reports.id;
-                      status = "Need Attention";
+                      status = "NEED ATTENTION";
                       solvedAt= "";
                       update(status,names,solvedAt);
                       print(reports.id);
@@ -214,18 +214,19 @@ class _SosPageState extends State<SosPage> {
                     },
                   ),
                   IconSlideAction(
-                    caption: 'On Going',
+                    caption: 'Attended',
                     color: Colors.yellow,
                     icon:  MyFlutterApp.directions_run,
                     onTap: (){
                       id = reports.id;
-                      status = "On Going";
+                      status = "ATTENDED";
                       solvedAt= "";
                       update(status,names,solvedAt);
                       print(reports.id);
                       print('Chotto matte kudasai');
                     },
                   ),
+
                 ],
               );
             },
@@ -289,10 +290,10 @@ class _CustomListItemTwoState extends State<CustomListItemTwo> {
             Padding(
               padding: const EdgeInsets.all(20.0),
               child: Container(
-                width: 100,
+                width: 130,
                 height: 30,
                 decoration: BoxDecoration(
-                  color: (widget.status=="Solved"?Colors.green:widget.status=="Need Attention"?Colors.red:widget.status=="Pending"|| widget.status=="pending"?Colors.grey:widget.status=="On Going"?Color(0xFFF9A826):Colors.red),
+                  color: (widget.status=="RESOLVED"?Colors.green:widget.status=="NEED ATTENTION"?Colors.red:widget.status=="NOT YET ATTENDED"?Colors.grey:widget.status=="ATTENDED"?Color(0xFFF9A826):Colors.red),
                   borderRadius: BorderRadius.only(
                       topRight: Radius.circular(20.0),
                       bottomRight: Radius.circular(20.0),

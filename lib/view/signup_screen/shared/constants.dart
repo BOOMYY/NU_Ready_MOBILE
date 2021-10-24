@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 const textInputDecoration = InputDecoration(
+  hintText: "",
   fillColor: Colors.white,
   filled: true,
   contentPadding: const EdgeInsets.symmetric(vertical: 10.0, horizontal: 10.0),

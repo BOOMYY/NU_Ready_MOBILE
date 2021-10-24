@@ -10,44 +10,44 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
 
 import 'responders.dart';
+
 class respondersViewProfile extends StatefulWidget {
   @override
   _respondersViewProfileState createState() => _respondersViewProfileState();
 }
 
 class _respondersViewProfileState extends State<respondersViewProfile> {
-
   String id;
   String name = "Steeeeeve";
   String empNo = "xxx";
   int contact;
   String college;
   var _pickedimage;
-  String img= null;
+  String img = null;
   String base64Image = "";
   String imgString = null;
   void imageToBase64() async {
     List<int> imageBytes = await _pickedimage.readAsBytes();
-    base64Image =  base64Encode(imageBytes);
+    base64Image = base64Encode(imageBytes);
     imgString = base64Image;
-    print(base64Image.substring(0,100));
-    print("SUBSTRINGGGGGGGGGGGGGGGGGGGGGGG"+imgString.substring(0,100));
+    print(base64Image.substring(0, 100));
+    print("SUBSTRINGGGGGGGGGGGGGGGGGGGGGGG" + imgString.substring(0, 100));
   }
+
   Uint8List bytesImage;
   Image decodedImage = null;
 
-  Image base64ToImage(String img){
+  Image base64ToImage(String img) {
     print(img);
     String imgString = img;
     bytesImage = Base64Decoder().convert(imgString);
     return Image.memory(bytesImage);
   }
 
-
-  Future<Null> getUserID()async {
+  Future<Null> getUserID() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     setState(() {
-      id =prefs.getString("respondersID");
+      id = prefs.getString("respondersID");
       name = prefs.getString("fullname");
       empNo = prefs.getString("empID");
       contact = prefs.getInt("contact");
@@ -57,14 +57,11 @@ class _respondersViewProfileState extends State<respondersViewProfile> {
     print(contact);
   }
 
-
   @override
   void initState() {
     super.initState();
     getUserID();
-
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -86,9 +83,9 @@ class _respondersViewProfileState extends State<respondersViewProfile> {
                   context: context,
                   builder: (BuildContext context) {
                     return updateDialog();
-                  }).then((__) => setState((){
-                getUserID();
-              }));
+                  }).then((__) => setState(() {
+                    getUserID();
+                  }));
             },
           )
         ],
@@ -103,9 +100,15 @@ class _respondersViewProfileState extends State<respondersViewProfile> {
                     width: 150,
                     height: 150,
                     decoration: BoxDecoration(
-                      border: Border.all(color: Colors.blueAccent,width: 4),
+                      border: Border.all(color: Colors.blueAccent, width: 4),
                     ),
-                    child: img == null||img==""?Image(image: AssetImage('assets/images/no.png'),width: 150,height: 150,): base64ToImage(img)),
+                    child: img == null || img == ""
+                        ? Image(
+                            image: AssetImage('assets/images/no.png'),
+                            width: 150,
+                            height: 150,
+                          )
+                        : base64ToImage(img)),
                 SizedBox(
                   height: 15,
                 ),
@@ -124,7 +127,9 @@ class _respondersViewProfileState extends State<respondersViewProfile> {
                         labelText: name),
                   ),
                 ),
-                SizedBox(height: 15,),
+                SizedBox(
+                  height: 15,
+                ),
                 Container(
                   width: 300,
                   child: TextField(
@@ -134,11 +139,12 @@ class _respondersViewProfileState extends State<respondersViewProfile> {
                         ),
                         isDense: true,
                         contentPadding: EdgeInsets.all(8),
-                        labelText: empNo
-                    ),
+                        labelText: empNo),
                   ),
                 ),
-                SizedBox(height: 15,),
+                SizedBox(
+                  height: 15,
+                ),
                 Container(
                   width: 300,
                   child: TextField(
@@ -148,11 +154,12 @@ class _respondersViewProfileState extends State<respondersViewProfile> {
                         ),
                         isDense: true,
                         contentPadding: EdgeInsets.all(8),
-                        labelText: college
-                    ),
+                        labelText: college),
                   ),
                 ),
-                SizedBox(height: 15,),
+                SizedBox(
+                  height: 15,
+                ),
                 Container(
                   width: 300,
                   child: TextField(
@@ -162,8 +169,7 @@ class _respondersViewProfileState extends State<respondersViewProfile> {
                         ),
                         isDense: true,
                         contentPadding: EdgeInsets.all(8),
-                        labelText: contact.toString()
-                    ),
+                        labelText: contact.toString()),
                   ),
                 ),
               ],
@@ -183,29 +189,34 @@ class updateDialog extends StatefulWidget {
 class _updateDialogState extends State<updateDialog> {
   GlobalKey<FormState> _formKeys = GlobalKey<FormState>();
   TextEditingController _contactController = new TextEditingController();
+  final controller = TextEditingController(text: "Your initial value");
   String id;
   String name = "Steeeeeve";
   String empNo;
-  String img= null;
+  String img = null;
   int contact;
   String college;
-
 
   var _pickedimage;
   final picker = ImagePicker();
 
   String base64Image = "";
   String imgString = null;
+
   void imageToBase64() async {
     List<int> imageBytes = await _pickedimage.readAsBytes();
-    base64Image =  base64Encode(imageBytes);
+    base64Image = base64Encode(imageBytes);
     imgString = base64Image;
-    print(base64Image.substring(0,100));
-    print("SUBSTRINGGGGGGGGGGGGGGGGGGGGGGG"+imgString.substring(0,100));
+    print(base64Image.substring(0, 100));
+    print("SUBSTRINGGGGGGGGGGGGGGGGGGGGGGG" + imgString.substring(0, 100));
   }
 
   Future getImages() async {
-    var pickedFile = await picker.getImage(source: ImageSource.gallery, imageQuality: 80, maxHeight: 150,maxWidth: 150);
+    var pickedFile = await picker.getImage(
+        source: ImageSource.gallery,
+        imageQuality: 80,
+        maxHeight: 150,
+        maxWidth: 150);
     setState(() {
       if (pickedFile != null) {
         _pickedimage = Io.File(pickedFile.path);
@@ -234,18 +245,19 @@ class _updateDialogState extends State<updateDialog> {
     print(contact);
     print("Imaheeeeeee${img}");
   }
+
   Uint8List bytesImage;
 
   Image decodedImage = null;
 
-  Image base64ToImage(String img){
+  Image base64ToImage(String img) {
     print(img);
     String imgString = img;
     bytesImage = Base64Decoder().convert(imgString);
     return Image.memory(bytesImage);
   }
 
-  Future<Responders> update(img,contact) async {
+  Future<Responders> update(img, contact) async {
     SharedPreferences _prefs = await SharedPreferences.getInstance();
     Map data = {
       "contact": contact,
@@ -267,8 +279,8 @@ class _updateDialogState extends State<updateDialog> {
           backgroundColor: Colors.green,
           textColor: Colors.white,
           fontSize: 16.0);
-      _prefs.setString("imahe",img);
-      _prefs.setInt("contact",contact);
+      _prefs.setString("imahe", img);
+      _prefs.setInt("contact", contact);
     } else {
       Fluttertoast.showToast(
           msg: "Failed Update",
@@ -284,8 +296,53 @@ class _updateDialogState extends State<updateDialog> {
   void initState() {
     super.initState();
     getUserID();
-    print("IMGGGG"+img.toString());
-
+    print("IMGGGG" + img.toString());
+  }
+  Future<void> _showMyDialogNoImage() async {
+    return showDialog<void>(
+      context: context,
+      barrierDismissible: false, // user must tap button!
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Update?'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                ListBody(
+                  children: const <Widget>[
+//                    Icon(Icons.email,size: 24.0,),
+                    SizedBox(
+                      height: 10.0,
+                    ),
+                    Text('You did not select any image are you sure you want to update?'),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          actions: <Widget>[
+            TextButton(
+              child: const Text('Update'),
+              onPressed: () async {
+                update(imgString, contact);
+                Navigator.of(context).pop();
+                _contactController.clear();
+                setState(() {
+                  _pickedimage = null;
+                });
+              },
+            ),
+            TextButton(
+              child: const Text('Cancel'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+          ],
+        );
+      },
+    );
   }
 
 
@@ -305,7 +362,9 @@ class _updateDialogState extends State<updateDialog> {
                   ListBody(
                     children: const <Widget>[
 //                    Icon(Icons.email,size: 24.0,),
-                      SizedBox(height: 10.0,),
+                      SizedBox(
+                        height: 10.0,
+                      ),
                       Text('Are you sure you want to update?'),
                     ],
                   ),
@@ -316,7 +375,7 @@ class _updateDialogState extends State<updateDialog> {
               TextButton(
                 child: const Text('Update'),
                 onPressed: () async {
-                  update(imgString,contact);
+                  update(imgString, contact);
                   Navigator.of(context).pop();
                   _contactController.clear();
                   setState(() {
@@ -337,46 +396,44 @@ class _updateDialogState extends State<updateDialog> {
     }
     return AlertDialog(
       content: SingleChildScrollView(
-        child: Column(
-            children: <Widget>[
-              Center(
-                child: Stack(alignment: Alignment.center, children: [
-                  Container(
-                      child: Container(
-                          decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Colors.yellowAccent
-                          ),
-                          margin: EdgeInsets.symmetric(vertical: 30,horizontal: 30),
-                          child:CircleAvatar(
-                            radius: 71,
-                            child: CircleAvatar(
-                              radius: 65,
-                              backgroundImage: _pickedimage == null?null:FileImage(_pickedimage),
-                            ),
-                          ))),
-                  Positioned(
-                      top: 120,
-                      left: 110,
-                      child: InkWell(
-                        onTap: getImages,
-                        child: RawMaterialButton(
-                          elevation: 10,
-                          fillColor: Colors.amber,
-                          child: Icon(Icons.add_a_photo),
-                          padding: EdgeInsets.all(15.0),
-                          shape: CircleBorder(),
+        child: Column(children: <Widget>[
+          Center(
+            child: Stack(alignment: Alignment.center, children: [
+              Container(
+                  child: Container(
+                      decoration: BoxDecoration(
+                          shape: BoxShape.circle, color: Colors.yellowAccent),
+                      margin:
+                          EdgeInsets.symmetric(vertical: 30, horizontal: 30),
+                      child: CircleAvatar(
+                        radius: 71,
+                        child: CircleAvatar(
+                          radius: 65,
+                          backgroundImage: _pickedimage == null
+                              ? null
+                              : FileImage(_pickedimage),
                         ),
-
-                      )),
-
-                ]),
-
-              ),
-
-              Form(
-                key: _formKeys,
-                child: TextFormField(
+                      ))),
+              Positioned(
+                  top: 120,
+                  left: 110,
+                  child: InkWell(
+                    onTap: getImages,
+                    child: RawMaterialButton(
+                      elevation: 10,
+                      fillColor: Colors.amber,
+                      child: Icon(Icons.add_a_photo),
+                      padding: EdgeInsets.all(15.0),
+                      shape: CircleBorder(),
+                    ),
+                  )),
+            ]),
+          ),
+          Form(
+            key: _formKeys,
+            child: Column(
+              children: <Widget>[
+                TextFormField(
                   keyboardType: TextInputType.number,
                   controller: _contactController,
                   decoration: InputDecoration(
@@ -386,10 +443,10 @@ class _updateDialogState extends State<updateDialog> {
                       isDense: false,
                       contentPadding: EdgeInsets.all(8),
                       labelText: 'Input New Contact No.'),
-                  validator: (val){
-                    if(val.isEmpty){
+                  validator: (val) {
+                    if (val.isEmpty) {
                       return 'Please Enter New Contact No.';
-                    }else if(val.length!=11){
+                    } else if (val.length != 11) {
                       return 'Must Be A Valid Contact Number';
                     }
                   },
@@ -398,31 +455,32 @@ class _updateDialogState extends State<updateDialog> {
                       contact = int.parse(val);
                     });
                   },
-                ),
-              ),
-              Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children:<Widget>[
-                    TextButton(
-                        child: new Text("Update"),
-                        onPressed: () {
-                          if(_formKeys.currentState.validate()) {
-                            _showMyDialog().then((__) =>
-                                setState((){
-                                  getUserID();
-                                }));
-                          }
-                        }
-                    ),
-                    TextButton(
-                        child: new Text("Close"),
-                        onPressed: () {
-                          Navigator.of(context).pop();
-                        }
-                    )
-                  ]
-              ),
-            ]),
-      ),);
+                )
+              ],
+            ),
+          ),
+          Row(mainAxisAlignment: MainAxisAlignment.end, children: <Widget>[
+            TextButton(
+                child: new Text("Update"),
+                onPressed: () {
+                  if (_formKeys.currentState.validate() && imgString == null) {
+                    _showMyDialogNoImage().then((__) => setState(() {
+                          getUserID();
+                        }));
+                  }else if(_formKeys.currentState.validate()){
+                    _showMyDialog().then((__) => setState(() {
+                      getUserID();
+                    }));
+                  }
+                }),
+            TextButton(
+                child: new Text("Close"),
+                onPressed: () {
+                  Navigator.of(context).pop();
+                })
+          ]),
+        ]),
+      ),
+    );
   }
 }

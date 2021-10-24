@@ -318,6 +318,53 @@ class _updateDialogState extends State<updateDialog> {
     print("IMGGGG"+img.toString());
 
   }
+  Future<void> _showMyDialogNoImage() async {
+    return showDialog<void>(
+      context: context,
+      barrierDismissible: false, // user must tap button!
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Update?'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                ListBody(
+                  children: const <Widget>[
+//                    Icon(Icons.email,size: 24.0,),
+                    SizedBox(
+                      height: 10.0,
+                    ),
+                    Text('You did not select any image are you sure you want to update?'),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          actions: <Widget>[
+            TextButton(
+              child: const Text('Update'),
+              onPressed: () async {
+                update(imgString, contact);
+                Navigator.of(context).pop();
+                _contactController.clear();
+                setState(() {
+                  _pickedimage = null;
+                });
+              },
+            ),
+            TextButton(
+              child: const Text('Cancel'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+
 
 
   @override
@@ -437,12 +484,17 @@ class _updateDialogState extends State<updateDialog> {
                TextButton(
                    child: new Text("Update"),
                    onPressed: () {
-                     if(_formKeys.currentState.validate()) {
-                       _showMyDialog().then((value) =>
-                          getUserID());
+                     if (_formKeys.currentState.validate() && imgString == null) {
+                       _showMyDialogNoImage().then((__) => setState(() {
+                         getUserID();
+                       }));
+                     }else if(_formKeys.currentState.validate()){
+                       _showMyDialog().then((__) => setState(() {
+                         getUserID();
+                       }));
                      }
-                     }
-                      ),
+                   }),
+
                TextButton(
                    child: new Text("Close"),
                    onPressed: () {

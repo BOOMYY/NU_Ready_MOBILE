@@ -276,7 +276,14 @@ class _officerSOSState extends State<officerSOS> {
               ),
               //TODO SOS BUTTON HERE
               GestureDetector(
-                onPanCancel: ()=> _timer?.cancel(),
+                onPanCancel: ()=>
+                    Fluttertoast.showToast(
+                        msg: "HOLD BUTTON FOR 3 SECONDS!",
+                        toastLength: Toast.LENGTH_LONG,
+                        gravity: ToastGravity.BOTTOM,
+                        backgroundColor: Colors.red,
+                        textColor: Colors.white,
+                        fontSize: 16.0).then((value) => _timer?.cancel(),),
                 onPanDown: (_) =>{
                 _timer = Timer(Duration(seconds: 3), (){
                   if(_formKey.currentState.validate()){

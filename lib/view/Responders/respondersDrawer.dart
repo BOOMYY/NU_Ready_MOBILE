@@ -10,6 +10,8 @@ import 'package:nu_ready/view/Chats_UI/mainChatUI.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
 
+import 'announcementResponders.dart';
+
 class respondersDrawer extends StatefulWidget {
 
 //TODO function para sa picture, name, faculty no. and dagdag ng student list na list tile.
@@ -203,6 +205,16 @@ class _respondersDrawerState extends State<respondersDrawer> {
                   },
                   leading: new ImageIcon(AssetImage("assets/icons/ic-title-report.png")),
                   title: new Text("Safe or Not Safe List",
+//            style: ,)
+                  ),
+                ),
+                new ListTile(
+                  onTap: () {
+                    Navigator.push(
+                        context,MaterialPageRoute(builder: (context) => announcementPageResponder()));
+                  },
+                  leading: new ImageIcon(AssetImage("assets/icons/ic-inbox-title.png")),
+                  title: new Text("Responders Announcements",
 //            style: ,)
                   ),
                 ),

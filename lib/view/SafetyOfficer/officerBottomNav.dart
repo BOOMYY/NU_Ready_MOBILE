@@ -19,10 +19,10 @@ class _officerHomePageState extends State<officerHomePage> {
 
   List<Widget> _screens =[
     officerHome(),
-    officerReport(),
-    officerSOS(),
+//    officerReport(),
+//    officerSOS(),
     officerViewProfile(),
-    Safety_Home()
+    //Safety_Home()
   ];
 
   void _onPageChanged(int index) {
@@ -79,13 +79,42 @@ class _officerHomePageState extends State<officerHomePage> {
             ),
 
 //          REPORT
-            btnNav(icon: new ImageIcon(AssetImage("assets/icons/ic-report.png"),
+//            btnNav(icon: new ImageIcon(AssetImage("assets/icons/ic-report.png"),
+//              color: _selectedIndex == 1
+//                  ? kFont
+//                  : Colors.white,
+//              size: 20,
+//            ),
+//              title: new Text("Report",
+//                  style: TextStyle(
+//                    fontSize: 12 ,
+//                    color: _selectedIndex == 1
+//                        ? kFont
+//                        : Colors.white,)
+//              ),
+//            ),
+////          SOS
+//            btnNav(icon: new ImageIcon(AssetImage("assets/icons/sos.png"),
+//              color: _selectedIndex == 2
+//                  ? Colors.red
+//                  : Colors.white,
+//              size: 50,
+//            ),
+//              title: new Text("",
+//                  style: TextStyle(
+//                    fontSize: 0,
+//                    color: _selectedIndex == 2
+//                        ? kFont
+//                        : Colors.white,)
+//              ),
+//            ),
+//          REQUEST HELP
+            btnNav(icon: new ImageIcon(AssetImage("assets/icons/ic-request-help.png"),
               color: _selectedIndex == 1
                   ? kFont
                   : Colors.white,
-              size: 20,
             ),
-              title: new Text("Report",
+              title: new Text("View Profile",
                   style: TextStyle(
                     fontSize: 12 ,
                     color: _selectedIndex == 1
@@ -93,49 +122,20 @@ class _officerHomePageState extends State<officerHomePage> {
                         : Colors.white,)
               ),
             ),
-//          SOS
-            btnNav(icon: new ImageIcon(AssetImage("assets/icons/sos.png"),
-              color: _selectedIndex == 2
-                  ? Colors.red
-                  : Colors.white,
-              size: 50,
-            ),
-              title: new Text("",
-                  style: TextStyle(
-                    fontSize: 0,
-                    color: _selectedIndex == 2
-                        ? kFont
-                        : Colors.white,)
-              ),
-            ),
-//          REQUEST HELP
-            btnNav(icon: new ImageIcon(AssetImage("assets/icons/ic-request-help.png"),
-              color: _selectedIndex == 3
-                  ? kFont
-                  : Colors.white,
-            ),
-              title: new Text("View Profile",
-                  style: TextStyle(
-                    fontSize: 12 ,
-                    color: _selectedIndex == 3
-                        ? kFont
-                        : Colors.white,)
-              ),
-            ),
 //          SAFETY GUIDES
-            btnNav(icon: new ImageIcon(AssetImage("assets/icons/ic-first-aid.png"),
-              color: _selectedIndex == 4
-                  ? kFont
-                  : Colors.white,
-            ),
-              title: new Text("Safety Guides",
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: _selectedIndex == 4
-                        ? kFont
-                        : Colors.white,)
-              ),
-            ),
+//            btnNav(icon: new ImageIcon(AssetImage("assets/icons/ic-first-aid.png"),
+//              color: _selectedIndex == 4
+//                  ? kFont
+//                  : Colors.white,
+//            ),
+//              title: new Text("Safety Guides",
+//                  style: TextStyle(
+//                    fontSize: 11,
+//                    color: _selectedIndex == 4
+//                        ? kFont
+//                        : Colors.white,)
+//              ),
+          //  ),
           ],
         ),
         appBar: AppBar(

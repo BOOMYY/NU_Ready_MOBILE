@@ -21,8 +21,8 @@ class ConversationFetch{
   factory ConversationFetch.fromJson(Map<String, dynamic> json) => ConversationFetch(
       conversationID: json["_id"],
         members: json["members"]
-
   );
+
   Map<String, dynamic > toJson() =>{
     "_id":conversationID,
     "members":members
