@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:nu_ready/style_widgets/animation/colors.dart';
 import 'package:nu_ready/view/inCaseOfEmergency/icoE.dart';
+import 'package:nu_ready/view/signup_screen/shared/constants.dart';
 import 'package:nu_ready/view/signup_screen/student.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -23,6 +24,9 @@ class _addICOEState extends State<addICOE> {
   TextEditingController number = TextEditingController();
   String numbers,guardians,id;
   final _formKey = GlobalKey<FormState>();
+  String name;
+  String gua1, gua2;
+  int con1, con2;
 
   final String button;
   _addICOEState(this.button);
@@ -42,7 +46,7 @@ class _addICOEState extends State<addICOE> {
     };
     String body = json.encode(data);
     http.Response response = await http.patch(
-      Uri.parse('http://192.168.254.198:3000/users/${id}'),
+      Uri.parse('http://192.168.1.6:3000/users/${id}'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
@@ -73,7 +77,7 @@ class _addICOEState extends State<addICOE> {
     };
     String body = json.encode(data);
     http.Response response = await http.patch(
-      Uri.parse('http://192.168.254.198:3000/users/${id}'),
+      Uri.parse('http://192.168.1.6:3000/users/${id}'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
@@ -96,6 +100,24 @@ class _addICOEState extends State<addICOE> {
     }
   }
 
+  void fetchData() async {
+    final response =
+    await http.get(Uri.parse('http://192.168.1.6:3000/users/${id}'));
+    StudentFetch stud = StudentFetch.fromJson(json.decode(response.body));
+    print(stud.fname);
+    print(response.statusCode);
+    if (response.statusCode == 200) {
+      setState(() {
+        name = stud.fname + stud.lname;
+        con1 = stud.contact1;
+        con2 = stud.contact2;
+        gua1 = stud.guardian1;
+        gua2 = stud.guardian2;
+      });
+    }
+  }
+
+
   @override
   void initState(){
     super.initState();
@@ -106,9 +128,16 @@ class _addICOEState extends State<addICOE> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      resizeToAvoidBottomInset: true,
       appBar: AppBar(
-
-        title: Text("Add Emergency Contact"),
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back),
+          onPressed: (){
+            Navigator.pop(context);
+            fetchData();
+          },
+        ),
+        title: Text("Add Emergency Contact",style: textStyleTitle,),
         backgroundColor: kPrimaryColor,
       ),
       body: Container(
@@ -127,11 +156,29 @@ class _addICOEState extends State<addICOE> {
                   ),
                   Padding(
                     padding: EdgeInsets.fromLTRB(10, 10, 10, 10),
-                    child: buildTextFormField(
-                        hintText: "Enter contact number",
-                        validator: "Enter contact number",
+                    child: TextFormField(
+                        keyboardType: TextInputType.number,
+                        textInputAction: TextInputAction.next,
                         controller: number,
-                       ),
+                        validator: (value) {
+                          if (value.isEmpty) {
+                            return 'Please enter contact number';
+                          }else if(value.length!=11){
+                            return 'contact number is not valid';
+                          }
+                        },
+                        decoration: InputDecoration(
+                          hintText: 'Enter Contact number',
+                          fillColor: Colors.white,
+                          filled: true,
+                          contentPadding:
+                          const EdgeInsets.symmetric(vertical: 10.0, horizontal: 10.0),
+                          border: OutlineInputBorder(
+                            borderRadius: const BorderRadius.all(
+                              const Radius.circular(4.0),
+                            ),
+                          ),
+                        )),
                   ),
                 ])),
             Padding(
@@ -166,19 +213,25 @@ class _addICOEState extends State<addICOE> {
 
 TextFormField buildTextFormField(
     {String hintText,
+      String numValidator,
     String validator,
     TextEditingController controller,
+      TextInputType input
    }) {
   return TextFormField(
+    keyboardType: input,
       textInputAction: TextInputAction.next,
       controller: controller,
-      validator: (String value) {
+      validator: (value) {
         if (value.isEmpty) {
           return validator;
+        }else if(value.length!=11){
+          return numValidator;
         }
       },
 
       decoration: InputDecoration(
+
         hintText: hintText,
         fillColor: Colors.white,
         filled: true,

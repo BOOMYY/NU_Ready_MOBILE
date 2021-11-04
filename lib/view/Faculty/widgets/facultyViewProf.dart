@@ -7,6 +7,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:nu_ready/style_widgets/animation/colors.dart';
 import 'package:nu_ready/view/Faculty/widgets/facultyCons.dart';
+import 'package:nu_ready/view/signup_screen/shared/constants.dart';
 import 'package:nu_ready/view/signup_screen/student.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
@@ -71,14 +72,24 @@ class _facultyViewProfileState extends State<facultyViewProfile> {
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
-        title: Text("PROFILE"),
+        title: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: <Widget>[
+//             TODO DITO YUNG TITLE NA ICON AND TEXT
+//            Image.asset("assets/icons/ic-title-safety-guides.png", height: 30,
+//            ),
+            Icon(Icons.account_circle),
+            const SizedBox(width: 10),
+            Text("PROFILE",style: textStyleTitle,)
+          ],
+        ),
         automaticallyImplyLeading: false,
         backgroundColor: kPrimaryColor,
         actions: <Widget>[
           IconButton(
             icon: Icon(
               Icons.border_color_outlined,
-              color: Colors.black,
+              color: Colors.white,
             ),
             onPressed: () {
               showDialog(
@@ -109,75 +120,108 @@ class _facultyViewProfileState extends State<facultyViewProfile> {
                 SizedBox(
                   height: 15,
                 ),
-                Container(
-                  width: 300,
-                  child: TextField(
-                    enabled: false,
-                    decoration: InputDecoration(
-                        contentPadding: const EdgeInsets.symmetric(
-                            vertical: 10.0, horizontal: 10.0),
-                        border: OutlineInputBorder(
-                          borderRadius: const BorderRadius.all(
-                            const Radius.circular(4.0),
-                          ),
+                Row(mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      Container(
+                          width: 70,
+                          child: Text('Name')),
+                      Container(
+                        width: 250,
+                        child: TextField(
+                          enabled: false,
+                          decoration: InputDecoration(
+                              contentPadding: const EdgeInsets.symmetric(
+                                  vertical: 10.0, horizontal: 10.0),
+                              border: OutlineInputBorder(
+                                borderRadius: const BorderRadius.all(
+                                  const Radius.circular(4.0),
+                                ),
+                              ),
+                              isDense: false,
+                              labelText: name,
+                              labelStyle: TextStyle(color: Colors.black)),
                         ),
-                        isDense: false,
-                        labelText: name,
-                        labelStyle: TextStyle(color: Colors.black)),
-                  ),
-                ),
+                      ),
+                    ]),
                 SizedBox(
                   height: 15,
                 ),
-                Container(
-                  width: 300,
-                  child: TextField(
-                    enabled: false,
-                    decoration: InputDecoration(
-                        border: OutlineInputBorder(
-                          borderSide: BorderSide(color: Colors.white30),
+                Row(mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      Container(
+                          width: 70,
+                          child: Text('Emp ID.')),
+                      Container(
+                        width: 250,
+                        child: TextField(
+                          enabled: false,
+                          decoration: InputDecoration(
+                              contentPadding: const EdgeInsets.symmetric(
+                                  vertical: 10.0, horizontal: 10.0),
+                              border: OutlineInputBorder(
+                                borderRadius: const BorderRadius.all(
+                                  const Radius.circular(4.0),
+                                ),
+                              ),
+                              isDense: false,
+                              labelText: empNo,
+                              labelStyle: TextStyle(color: Colors.black)),
                         ),
-                        isDense: false,
-                        contentPadding: EdgeInsets.all(8.0),
-                        labelText: empNo,
-                        labelStyle: TextStyle(color: Colors.black)),
-                  ),
-                ),
+                      ),
+                    ]),
                 SizedBox(
                   height: 15,
                 ),
-                Container(
-                  width: 300,
-                  child: TextField(
-                    enabled: false,
-                    decoration: InputDecoration(
-                        border: OutlineInputBorder(
-                          borderSide: BorderSide(color: Colors.white30),
+                Row(mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      Container(
+                          width: 70,
+                          child: Text('College')),
+                      Container(
+                        width: 250,
+                        child: TextField(
+                          enabled: false,
+                          decoration: InputDecoration(
+                              contentPadding: const EdgeInsets.symmetric(
+                                  vertical: 10.0, horizontal: 10.0),
+                              border: OutlineInputBorder(
+                                borderRadius: const BorderRadius.all(
+                                  const Radius.circular(4.0),
+                                ),
+                              ),
+                              isDense: false,
+                              labelText: college,
+                              labelStyle: TextStyle(color: Colors.black)),
                         ),
-                        isDense: false,
-                        contentPadding: EdgeInsets.all(8.0),
-                        labelText: college,
-                        labelStyle: TextStyle(color: Colors.black)),
-                  ),
-                ),
+                      ),
+                    ]),
 
                 SizedBox(
                   height: 15,
                 ),
-                Container(
-                  width: 300,
-                  child: TextField(
-                    enabled: false,
-                    decoration: InputDecoration(
-                        border: OutlineInputBorder(
-                          borderSide: BorderSide(color: Colors.white30),
+                Row(mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      Container(
+                          width: 70,
+                          child: Text('Contact')),
+                      Container(
+                        width: 250,
+                        child: TextField(
+                          enabled: false,
+                          decoration: InputDecoration(
+                              contentPadding: const EdgeInsets.symmetric(
+                                  vertical: 10.0, horizontal: 10.0),
+                              border: OutlineInputBorder(
+                                borderRadius: const BorderRadius.all(
+                                  const Radius.circular(4.0),
+                                ),
+                              ),
+                              isDense: false,
+                              labelText: contact.toString(),
+                              labelStyle: TextStyle(color: Colors.black)),
                         ),
-                        isDense: false,
-                        contentPadding: EdgeInsets.all(8.0),
-                        labelText: contact.toString(),
-                        labelStyle: TextStyle(color: Colors.black)),
-                  ),
-                ),
+                      ),
+                    ]),
               ],
             ),
           ),
@@ -265,7 +309,7 @@ class _updateDialogState extends State<updateDialog> {
     };
     String body = json.encode(data);
     http.Response response = await http.patch(
-      Uri.parse('http://192.168.254.198:3000/faculty/${id}'),
+      Uri.parse('http://192.168.1.6:3000/faculty/${id}'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );

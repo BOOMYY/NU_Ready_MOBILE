@@ -10,9 +10,15 @@ const textInputDecoration = InputDecoration(
       const Radius.circular(4.0),
     ),
   ),
+
 );
 
 const textStyle = TextStyle(
   fontFamily: 'Open Sans',
   color: Colors.black,
+);
+
+const textStyleTitle = TextStyle(
+  fontFamily: 'Comfortaa',
+
 );

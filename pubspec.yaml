@@ -38,7 +38,7 @@ dependencies:
   socket_io_client: ^1.0.1
   audioplayers: ^0.15.0
   flutter_launcher_icons: ^0.8.1
-  responsive_framework: ^0.1.4
+  badges: ^2.0.1
 
 flutter_icons:
   image_path: "assets/icons/LOCO-itzy.png"
@@ -101,6 +101,11 @@ flutter:
     - family: MyFlutterApp
       fonts:
         - asset: assets/font/MyFlutterApp.ttf
+    - family: Comfortaa
+      fonts:
+        - asset: assets/font/Comfortaa-Regular.ttf
+        - asset: assets/font/Comfortaa-Bold.ttf
+
 
 
 

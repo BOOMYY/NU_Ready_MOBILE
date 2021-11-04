@@ -9,37 +9,36 @@ import 'package:nu_ready/view/home/widgets/home_bottom_navigator.dart';
 import 'package:nu_ready/view/inCaseOfEmergency/icoE.dart';
 import 'package:nu_ready/view/login_screen/login.dart';
 import 'package:nu_ready/view/Chats_UI/mainChatUI.dart';
+import 'package:nu_ready/view/signup_screen/shared/constants.dart';
 import 'package:nu_ready/view/signup_screen/student.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
 
 class HomeDrawer extends StatefulWidget {
-
 //TODO function para sa picture, name, faculty no. and dagdag ng student list na list tile.
-
 
   @override
   _HomeDrawerState createState() => _HomeDrawerState();
 }
 
 class _HomeDrawerState extends State<HomeDrawer> {
-
-  String id="asdas";
-  String name="ddsss";
+  String id = "asdas";
+  String name = "ddsss";
   String studentNo = "xxx";
   String section;
   String verify = "true";
-  String empID;
+  String empID = "";
   String img;
   @override
   void initState() {
     super.initState();
     getUserID();
-   }
-    Future<Null> getUserID()async {
+  }
+
+  Future<Null> getUserID() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     setState(() {
-      id =prefs.getString("id");
+      id = prefs.getString("id");
       name = prefs.getString("name");
       studentNo = prefs.getString("studentNo");
       section = prefs.getString("sectionMo");
@@ -64,7 +63,9 @@ class _HomeDrawerState extends State<HomeDrawer> {
                 ListBody(
                   children: const <Widget>[
 //                    Icon(Icons.email,size: 24.0,),
-                    SizedBox(height: 10.0,),
+                    SizedBox(
+                      height: 10.0,
+                    ),
                     Text('Are you sure you want to log out?'),
                   ],
                 ),
@@ -79,7 +80,8 @@ class _HomeDrawerState extends State<HomeDrawer> {
                 prefs.clear();
                 print("EXIIIIIIIIIIIIT: ${prefs.getString("id")}");
                 print("EXIIIIIIIIIIIIT name: ${prefs.getString("name")}");
-                print("EXIIIIIIIIIIIIT student num: ${prefs.getString("studentNo")}");
+                print(
+                    "EXIIIIIIIIIIIIT student num: ${prefs.getString("studentNo")}");
                 Navigator.pushAndRemoveUntil(context, MaterialPageRoute(
                   builder: (BuildContext context) {
                     return loginPage();
@@ -98,8 +100,9 @@ class _HomeDrawerState extends State<HomeDrawer> {
       },
     );
   }
+
   Uint8List bytesImage;
-  Image base64ToImage(String img){
+  Image base64ToImage(String img) {
     print(img);
     String imgString = img;
     bytesImage = Base64Decoder().convert(imgString);
@@ -132,26 +135,22 @@ class _HomeDrawerState extends State<HomeDrawer> {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       GestureDetector(
-//                        onTap: (){
-//                          setState(() {
-//                            Navigator.push(context, new MaterialPageRoute(builder: (context) =>  HomePage()));
-//                          });
-//                          print('im here');
-//                        },
-                        child: CircleAvatar(
 //              TODO DITO YUNG IMAGE
-                          child: ClipOval(
-                            child: Container(
-                              child: img == null||img ==''?Image(image: AssetImage('assets/images/no.png')):base64ToImage(img),
-                            ),
+
+                        child: Container(
+                          width: 100,
+                          height: 100,
+                          decoration: BoxDecoration(
+                            border:
+                                Border.all(color: Colors.blueAccent, width: 2),
                           ),
+                          child: img == null || img == ''
+                              ? Image(image: AssetImage('assets/images/no.png'))
+                              : base64ToImage(img),
                           //backgroundImage: NetworkImage("https://i.pinimg.com/originals/f9/ee/d8/f9eed84134054f2cbe12f5a1365f57c5.jpg"),
-                          backgroundColor: Colors.black,
-                          radius: 50,
                         ),
                       ),
                       const SizedBox(width: 15),
-
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -160,10 +159,15 @@ class _HomeDrawerState extends State<HomeDrawer> {
 //                    TODO DITO YUNG NAME
                             Text(name
 //                    style: ,
-                            ),
+                                ),
                             const SizedBox(height: 4),
 //                    TODO DITO NAMAN STUDENT NUMBER
-                            Text(id,
+                            Text(
+                              studentNo,
+////                    style: ,
+                            ),
+                            Text(
+                              'Student',
 ////                    style: ,
                             ),
                           ],
@@ -174,64 +178,74 @@ class _HomeDrawerState extends State<HomeDrawer> {
                 ),
                 new ListTile(
                   onTap: () {
-                    Navigator.push(
-                      context,MaterialPageRoute(builder: (context) => MainChatUI()));
+                    Navigator.push(context,
+                        MaterialPageRoute(builder: (context) => MainChatUI()));
                   },
-                  leading: new ImageIcon(AssetImage("assets/icons/ic-inbox-title.png")),
-                  title: new Text("Inbox",
+                  leading:
+                      new ImageIcon(AssetImage("assets/icons/icons_inbox.png")),
+                  title: new Text(
+                    "Inbox",style: textStyleTitle,
 //            style: ,)
                   ),
                 ),
                 new ListTile(
                   onTap: () {
                     Navigator.push(
-                        context,MaterialPageRoute(builder: (context) => inCaseOfEmergency()));
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => inCaseOfEmergency()));
                   },
-                  leading: new ImageIcon(AssetImage("assets/icons/ic-inbox-title.png")),
-                  title: new Text("In Case Of Emergency",
+                  leading: new ImageIcon(
+                      AssetImage("assets/icons/icons_emergency.png"),
+                      color: Colors.red),
+                  title: new Text(
+                    "In Case Of Emergency",style: textStyleTitle,
 //            style: ,)
                   ),
                 ),
                 new ListTile(
                   onTap: () {
                     Navigator.push(
-                        context,MaterialPageRoute(builder: (context) => announcementPageStudent()));
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => announcementPageStudent()));
                   },
-                  leading: new ImageIcon(AssetImage("assets/icons/ic-inbox-title.png")),
-                  title: new Text("Students Announcements",
+                  leading: new ImageIcon(
+                    AssetImage("assets/icons/icons_announcement.png"),
+                  ),
+                  title: new Text(
+                    "Students Announcements",style: textStyleTitle,
 //            style: ,)
                   ),
                 ),
-
               ],
             ),
           ),
           // This container holds the align
           Container(
-            // This align moves the children to the bottom
+              // This align moves the children to the bottom
               child: Align(
                   alignment: FractionalOffset.bottomCenter,
                   child: Container(
                       child: Column(
-                        children: <Widget>[
-                          new ListTile(
-                            leading: const Icon(CupertinoIcons.square_arrow_left,
-                              color: Colors.red,),
-                            title: new Text('Log out',
-                              style: TextStyle(
-                                color: Colors.red,
-                              ),
-                            ),
-                            onTap: () {
-                              _showMyDialog();
-
-                            },
-                          )
-                        ],
+                    children: <Widget>[
+                      new ListTile(
+                        leading: const Icon(
+                          CupertinoIcons.square_arrow_left,
+                          color: Colors.red,
+                        ),
+                        title: new Text(
+                          'Log out',
+                          style: TextStyle(
+                            color: Colors.red,
+                          ),
+                        ),
+                        onTap: () {
+                          _showMyDialog();
+                        },
                       )
-                  )
-              )
-          )
+                    ],
+                  ))))
         ],
       ),
     );

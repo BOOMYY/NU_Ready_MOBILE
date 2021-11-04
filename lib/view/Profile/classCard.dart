@@ -7,7 +7,7 @@ import 'package:nu_ready/view/Profile/studentClass.dart';
 class ClassCard extends StatefulWidget {
   String student_id, class_id;
 
-  ClassCard({this.student_id, this.class_id});
+  ClassCard(this.student_id, this.class_id);
 
   @override
   _ClassCardState createState()  {
@@ -18,6 +18,7 @@ class _ClassCardState extends State<ClassCard> {
 
   String student_id, class_id;
   ProfClassFetch profClassData;
+  String instructor_name, section, start, end;
 
   _ClassCardState(this.student_id, this.class_id);
 
@@ -33,9 +34,9 @@ class _ClassCardState extends State<ClassCard> {
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
                     ListTile(
-                      leading: const Icon(Icons.album),
-                      title: Text('${profClassData.Instructor_name}'),
-                      subtitle: Text('${profClassData.section} : ${profClassData.start} - ${profClassData.end}'),
+                      leading: const Icon(Icons.access_time),
+                      title: Text('${instructor_name}'),
+                      subtitle: Text('${section} | ${start} - ${end}'),
                     ),
                   ])
           ));
@@ -44,7 +45,7 @@ class _ClassCardState extends State<ClassCard> {
 
   Future<ProfClassFetch> fetchClassData() async {
     final response = await http.get(
-        Uri.parse('http://192.168.254.198:3000/profClass/${class_id}'));
+        Uri.parse('http://192.168.1.6:3000/profClass/${class_id}'));
 
     ProfClassFetch classData = ProfClassFetch.fromJson(json.decode(response.body));
     if (response.statusCode == 200) {
@@ -59,7 +60,10 @@ class _ClassCardState extends State<ClassCard> {
     fetchClassData().then((profClassData){
       setState(() {
         this.profClassData = profClassData;
-
+        this.instructor_name = profClassData.Instructor_name;
+        this.section = profClassData.section;
+        this.start = profClassData.start;
+        this.end = profClassData.end;
       });
     });
   }

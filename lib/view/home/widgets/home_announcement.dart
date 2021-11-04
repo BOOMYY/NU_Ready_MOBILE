@@ -6,6 +6,7 @@ import 'package:nu_ready/view/Modal/studentStatus.dart';
 import 'package:nu_ready/view/SafetyOfficer/disasterCons.dart';
 import 'package:nu_ready/view/home/widgets/announcement.dart' ;
 import 'package:http/http.dart' as http;
+import 'package:nu_ready/view/signup_screen/shared/constants.dart';
 import 'package:socket_io_client/socket_io_client.dart' as IO;
 
 class Home_Announcement extends StatefulWidget {
@@ -51,7 +52,7 @@ class _Home_AnnouncementState extends State<Home_Announcement> {
               height: 30,
             ),
             const SizedBox(width: 10),
-            Text("ANNOUNCEMENTS"),
+            Text("ANNOUNCEMENTS",style: textStyleTitle,),
           ],
         ),
       )

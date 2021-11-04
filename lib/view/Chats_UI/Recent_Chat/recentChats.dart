@@ -38,25 +38,6 @@ class _ConvoState extends State<Convo> {
     });
   }
 
-  Future<FriendFetch> fetchFriendData() async {
-    try {
-      final response = await http.get(
-          Uri.parse('http://192.168.254.198:3000/users/${friendID}'));
-      FriendFetch friendData = FriendFetch.fromJson(json.decode(response.body));
-      print(friendData.fname);
-      if (response.statusCode == 200) {
-        return friendData;
-      }
-    } catch (e) {
-      final response = await http.get(
-          Uri.parse('http://192.168.254.198:3000/officer/${friendID}'));
-      FriendFetch friendData = FriendFetch.fromJson(json.decode(response.body));
-      print(friendData.fname);
-      if (response.statusCode == 200) {
-        return friendData;
-      }
-    }
-  }
 
   Future<String> getCurrentUser() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -78,7 +59,7 @@ class _ConvoState extends State<Convo> {
 
   Future<List<ConversationFetch>> fetchConversation() async {
     try {
-      final String jsonplaceholder = "http://192.168.254.198:3000/conversation/${_currentUser}";
+      final String jsonplaceholder = "http://192.168.1.6:3000/conversation/${_currentUser}";
       final response = await http.get(Uri.parse(jsonplaceholder));
       print(response.statusCode);
       if(200 == response.statusCode){
@@ -91,42 +72,61 @@ class _ConvoState extends State<Convo> {
     }
   }
 
+
+
+  Future<Null> _refreshInbox() async {
+    return  getCurrentUser().then((user){
+      setState(() {
+        _currentUser = user;
+        //user;
+      });
+      fetchConversation().then((conversation) {
+        setState(() {
+          _conversation = conversation;
+        });
+      });
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: Container(
-        decoration: BoxDecoration(
-            color: Colors.white
-        ),
-        child:
-        _conversation?.isEmpty ?? true ?
-        Center(
-          child:
-          SingleChildScrollView(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: <Widget>[
-                Image.asset('assets/images/1/empty_inbox.png',height: 250,width: 250,),
-                Text("There are no new messages",
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                    color: Colors.black54,
-                  ),),
-                Text("it seems no message in your box",style: TextStyle(color: Colors.grey,fontSize: 14),),
-              ],
-            ),
+      child: RefreshIndicator(
+        onRefresh: _refreshInbox,
+        child: Container(
+          decoration: BoxDecoration(
+              color: Colors.white
           ),
-        ): ListView.builder(
-            itemCount: null == _conversation ? 0 : _conversation.length,
-            itemBuilder: (BuildContext context, int index){
-              ConversationFetch chat = _conversation[index];
+          child:
+          _conversation?.isEmpty ?? true ?
+          Center(
+            child:
+            SingleChildScrollView(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: <Widget>[
+                  Image.asset('assets/images/1/empty_inbox.png',height: 250,width: 250,),
+                  Text("There are no new messages",
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                      color: Colors.black54,
+                    ),),
+                  Text("it seems no message in your box",style: TextStyle(color: Colors.grey,fontSize: 14),),
+                ],
+              ),
+            ),
+          ): ListView.builder(
+              itemCount: null == _conversation ? 0 : _conversation.length,
+              itemBuilder: (BuildContext context, int index){
+                ConversationFetch chat = _conversation[index];
 
-              friendID = _currentUser == chat.members[0] ? chat.members[1] :chat.members[0];
+                friendID = _currentUser == chat.members[0] ? chat.members[1] :chat.members[0];
 
-              return FriendCard(friendID, _conversation[index].conversationID,_currentUser);
-            }
+                return FriendCard(friendID, _conversation[index].conversationID,_currentUser);
+              }
+          ),
         ),
       ),
     );

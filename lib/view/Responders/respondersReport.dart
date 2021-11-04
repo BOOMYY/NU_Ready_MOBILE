@@ -8,6 +8,7 @@ import 'dart:async';
 import 'dart:math';
 import 'dart:io' as Io;
 import 'package:intl/intl.dart';
+import 'package:nu_ready/view/signup_screen/shared/constants.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 
@@ -31,6 +32,7 @@ class _respondersReportState extends State<respondersReport> {
   final List<String> hazPort = ['Hazard'];
   String selectedReport;
   String selectedVal;
+  final List<String> othPort =[' '];
   List<String> listahan = [];
 
   var _pickedimage;
@@ -77,8 +79,7 @@ class _respondersReportState extends State<respondersReport> {
     '10th Floor',
     '11th Floor',
     '12th Floor',
-    '13th Floor',
-    '14th Floor'
+
   ];
 
   String selectedBldg;
@@ -133,7 +134,7 @@ class _respondersReportState extends State<respondersReport> {
     };
     String body = json.encode(data);
     http.Response response = await http.post(
-      Uri.parse('http://192.168.254.198:3000/report/post'),
+      Uri.parse('http://192.168.1.6:3000/report/post'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
@@ -206,7 +207,7 @@ class _respondersReportState extends State<respondersReport> {
                       newValue == 'Water Leakage' ||
                       newValue == 'Faulty Pavement/Floor'
                   ? hazPort
-                  : listahan = newValue == 'Unprotected Electrical Wires'
+                  :listahan = newValue =='Others'?othPort: listahan = newValue == 'Unprotected Electrical Wires'
                       ? hazPort
                       : curPort;
               setState(() {
@@ -226,6 +227,9 @@ class _respondersReportState extends State<respondersReport> {
                     newValue == 'Passed Out') {
                   selectedReport = 'Accident/Incident';
                   report.possibleReport = 'Accident/Incident';
+                }else if(newValue=='Others'){
+                  selectedReport=' ';
+                  report.possibleReport=' ';
                 }
                 _currentReport = newValue;
                 report.report = newValue;
@@ -251,7 +255,8 @@ class _respondersReportState extends State<respondersReport> {
               'Fractures/Broken Bones',
               'Slip/Fall',
               'Panic Attacks',
-              'Passed Out'
+              'Passed Out',
+              'Others'
             ].map<DropdownMenuItem<String>>((String value) {
               return DropdownMenuItem<String>(
                 value: value,
@@ -329,12 +334,13 @@ class _respondersReportState extends State<respondersReport> {
               selectedBldg = val;
               report.building = selectedBldg;
               if (selectedBldg == currentBldg[0]) {
-                FloorList = floors.sublist(0, floors.length - 6);
+                FloorList = floors.sublist(0, floors.length - 4);
                 print(report.building);
               } else if (selectedBldg == currentBldg[1]) {
                 FloorList = floors.sublist(0, floors.length);
                 print(report.building);
               } else if (selectedBldg == currentBldg[2]) {
+                FloorList = floors.sublist(0,floors.length-7);
                 print(report.building);
               } else {
                 FloorList = [];
@@ -413,7 +419,7 @@ class _respondersReportState extends State<respondersReport> {
             textInputAction: TextInputAction.next,
             decoration: InputDecoration(
               contentPadding:
-                  new EdgeInsets.symmetric(vertical: 0, horizontal: 10.0),
+                  new EdgeInsets.symmetric(vertical: 10.0, horizontal: 10.0),
               hintText: "Enter a description",
               fillColor: Colors.white30,
               filled: true,
@@ -550,7 +556,9 @@ class _respondersReportState extends State<respondersReport> {
                               icon: Icon(Icons.image))
                         ],
                       ),
-                      ElevatedButton.icon(
+                      Container(
+                        width: 300,
+                      child:ElevatedButton.icon(
                           icon: Icon(Icons.send),
                           label: Text('SEND REPORT'),
                           style: ElevatedButton.styleFrom(
@@ -562,9 +570,10 @@ class _respondersReportState extends State<respondersReport> {
                             if (_formKey.currentState.validate()) {
                               _showMyDialog();
                             }
-                          }),
+                          })),
                     ],
                   ))
+
             ],
           ),
         ),
@@ -578,7 +587,7 @@ class _respondersReportState extends State<respondersReport> {
                 height: 30,
               ),
               const SizedBox(width: 10),
-              Text("REPORT"),
+              Text("REPORT",style:textStyleTitle),
             ],
           ),
         ));

@@ -3,24 +3,31 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:nu_ready/style_widgets/animation/colors.dart';
+import 'package:nu_ready/view/Faculty/widgets/status_listCard.dart';
+import 'package:nu_ready/view/Profile/profClass.dart';
 import 'package:nu_ready/view/Profile/studentClass.dart';
+import 'package:nu_ready/view/signup_screen/student.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
 
-class Status_List extends StatefulWidget {
+class StatusList extends StatefulWidget {
   @override
-  _Status_ListState createState() => _Status_ListState();
+  _StatusListState createState() => _StatusListState();
 }
 
-class _Status_ListState extends State<Status_List> {
+class _StatusListState extends State<StatusList> {
 
   List data;
   bool _loading;
 
   List<StudentClassFetch> _studentClassData;
+  List<ProfClassFetch> _allClass;
   String id;
   String fullname = "Steeeeeve";
   String empID;
+  String currentClass;
+
+
   Future<Null> getFacultyUserID()async {
 
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -36,22 +43,56 @@ class _Status_ListState extends State<Status_List> {
 
   void initState() {
     super.initState();
-    _loading = true;
     getFacultyUserID();
-    time();
-    getStudentClassData().then((val) {
+
+    getAllClass().then((val) {
       setState(() {
-        _studentClassData = val;
-        _loading = false;
+        _allClass = val;
       });
+    }).whenComplete(() => {
+      getCurrentClass().then((value) => {
+        print(value),
+        setState(() => {
+          currentClass = value,
+          print('Current Class Id : ${currentClass}'),
+        getStudentClassData().then((val) {
+          setState(() {
+            _studentClassData = val;
+          });
+        })
+        })
+      })
     });
   }
 
-  String time() {
-    DateTime now = new DateTime.now();
-    String formatDate =DateFormat('h:mm ').format(DateTime.now());
-    print(formatDate);
-    return formatDate.toString();
+
+  Future<List<ProfClassFetch>> getAllClass() async {
+    try {
+    final response = await http.get(
+      Uri.parse('http://192.168.1.6:3000/profClass/'),
+    );
+    if(200 == response.statusCode){
+      final List<ProfClassFetch> classFetch = profClassFromJson(response.body);
+      return classFetch;
+    } else{
+      return List<ProfClassFetch>();
+    }
+    }catch(e){
+  return List<ProfClassFetch>();
+  }
+  }
+
+  Future<String> getCurrentClass() async {
+    bool match;
+    String classId;
+    for(int i= 0 ; i < _allClass.length; i++) {
+      if(_allClass[i].Instructor_id == empID){
+        match = checkCurrentSchedule(_allClass[i].start,_allClass[i].end, _allClass[i].day.toUpperCase());
+      if (match) {
+        return classId = _allClass[i].class_Id;
+      }
+    }
+    }
   }
 
 
@@ -59,20 +100,20 @@ class _Status_ListState extends State<Status_List> {
 
     try {
       Map data ={
-        "class_id":"6171a68563d20e0999d2b59f",
+        "class_id":"${currentClass}",
       };
 
       String body = json.encode(data);
       http.Response response = await http.post(Uri.parse(
-          'http://192.168.254.198:3000/studentClass/getByClassId'),
+          'http://192.168.1.6:3000/studentClass/getByClassId'),
         headers: {'Content-Type': 'application/json; charset=utf-8'},
         body: body,
       );
       print(response.body);
 
       if(200 == response.statusCode){
-        final List<StudentClassFetch> announce = studentClassFromJson(response.body);
-        return announce;
+        final List<StudentClassFetch> data = studentClassFromJson(response.body);
+        return data;
       } else{
         return List<StudentClassFetch>();
       }}catch(e){
@@ -80,7 +121,99 @@ class _Status_ListState extends State<Status_List> {
     }
   }
 
+  bool checkCurrentSchedule(String startTime, String endTime, String day) {
+    //NOTE: Time should be as given format only
+    //10:00PM
+    //10:00AM
 
+    // 01:60PM ->13:60
+    //Hrs:Min
+    //if AM then its ok but if PM then? 12+time (12+10=22)
+
+    //get Current day of thw week and format it
+    var date = DateTime.now();
+    var formattedDate = (DateFormat('EEEE').format(date)).toUpperCase();
+    print((DateFormat('EEEE').format(date)).toUpperCase());
+
+    print('INSIDE checkCurrentSchedule');
+
+    TimeOfDay timeNow = TimeOfDay.now();
+    String startHr = startTime.substring(0, 2);
+    String startMin = startTime.substring(3, 5);
+    String startAmPm = startTime.substring(5);
+    TimeOfDay timeStart;
+    if (startAmPm == "AM") {
+      //am case
+      if (startHr == "12") {
+        //if 12AM then time is 00
+        timeStart = TimeOfDay(hour: 00, minute: int.parse(startMin));
+      } else {
+        timeStart =
+            TimeOfDay(hour: int.parse(startHr), minute: int.parse(startMin));
+      }
+    } else {
+      //pm case
+      if (startHr == "12") {
+//if 12PM means as it is
+        timeStart =
+            TimeOfDay(hour: int.parse(startHr), minute: int.parse(startMin));
+      } else {
+//add +12 to conv time to 24hr format
+        timeStart =
+            TimeOfDay(hour: int.parse(startHr) + 12, minute: int.parse(startMin));
+      }
+    }
+
+    String endHr = endTime.substring(0, 2);
+    String endMin = endTime.substring(3, 5);
+    String endAmPm = endTime.substring(5);
+
+    TimeOfDay timeClose;
+
+    if (endAmPm == "AM") {
+      //am case
+      if (endHr == "12") {
+        timeClose = TimeOfDay(hour: 0, minute: int.parse(endMin));
+      } else {
+        timeClose =
+            TimeOfDay(hour: int.parse(endHr), minute: int.parse(endMin));
+      }
+    } else {
+      //pm case
+      if (endHr == "12") {
+        timeClose =
+            TimeOfDay(hour: int.parse(endHr), minute: int.parse(endMin));
+      } else {
+        timeClose = TimeOfDay(
+            hour: int.parse(endHr) + 12, minute: int.parse(endMin));
+      }
+    }
+
+    int nowInMinutes = timeNow.hour * 60 + timeNow.minute;
+    int startTimeInMinutes = timeStart.hour * 60 + timeStart.minute;
+    int endTimeInMinutes = timeClose.hour * 60 + timeClose.minute;
+
+//handling day change ie pm to am
+    if ((endTimeInMinutes - startTimeInMinutes) < 0) {
+      endTimeInMinutes = endTimeInMinutes + 1440;
+      if (nowInMinutes >= 0 && nowInMinutes < startTimeInMinutes) {
+        nowInMinutes = nowInMinutes + 1440;
+      }
+      if ((startTimeInMinutes <= nowInMinutes &&
+          nowInMinutes < endTimeInMinutes) && (formattedDate == day)) {
+        return true;
+      }
+    } else if ((startTimeInMinutes <= nowInMinutes &&
+        nowInMinutes < endTimeInMinutes) && (formattedDate == day)) {
+      return true;
+    }
+
+    return false;
+
+  }
+
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       body:Container(
@@ -89,48 +222,7 @@ class _Status_ListState extends State<Status_List> {
           itemCount: null == _studentClassData ? 0 : _studentClassData.length,
           itemBuilder: (context, index) {
             StudentClassFetch data = _studentClassData[index];
-
-              return Card(
-                  color: Colors.white,
-                  margin: EdgeInsets.symmetric(
-                      vertical: 10.0, horizontal: 20.0),
-                  child: Column(
-                    children: <Widget>[
-                      ListTile(
-                        title: Text("${data.student_id}",
-                            style: TextStyle(color: Colors.black)),
-                        subtitle: Text(
-                            data.class_id, style: TextStyle(color: Colors.black))
-                        ,
-                      ),
-                      ButtonBar(
-                        alignment: MainAxisAlignment.spaceBetween,
-                        children: <Widget>[
-                             ElevatedButton.icon(
-                             icon: Icon(Icons.send),
-                              label: Text('MARK AS SAFE'),
-                              style: ElevatedButton.styleFrom(
-                              primary: kPrimaryColor,
-                              shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.all(Radius.circular(15)))
-                              ),onPressed:
-                              () {
-
-                              }),
-                              ElevatedButton.icon(
-                              icon: Icon(Icons.send),
-                              label: Text('REQUIRES ATTENTION'),
-                              style: ElevatedButton.styleFrom(
-                                  primary: kPrimaryColor,
-                                  shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.all(Radius.circular(15)))
-                              ),onPressed:
-                              () {
-                          }),
-                        ],
-                      )
-                    ],
-                  ));
+              return StudentListCard(data.student_id, data.class_id);
             },
         ),
       ),

@@ -16,6 +16,8 @@ class SafetyOfficerSafeOrNot extends StatefulWidget {
 }
 
 class _SafetyOfficerSafeOrNotState extends State<SafetyOfficerSafeOrNot> {
+
+
   List data;
   List<SafeOrUnsafeFetch> _safeOrNot;
   bool _loading;
@@ -23,8 +25,8 @@ class _SafetyOfficerSafeOrNotState extends State<SafetyOfficerSafeOrNot> {
   String status;
   String names;
   String solvedAt;
+  String _currentValue='ALL';
   @override
-
   void initState() {
     getUserName();
     super.initState();
@@ -66,7 +68,7 @@ class _SafetyOfficerSafeOrNotState extends State<SafetyOfficerSafeOrNot> {
 
   Future<List<SafeOrUnsafeFetch>> fetchSafeOrUnsafe() async {
     try {
-      final String jsonplaceholder = "http://192.168.254.198:3000/safeNotsafe";
+      final String jsonplaceholder = "http://192.168.1.6:3000/safeNotsafe";
       final response = await http.get(Uri.parse(jsonplaceholder));
       print(response.body);
 
@@ -99,7 +101,7 @@ class _SafetyOfficerSafeOrNotState extends State<SafetyOfficerSafeOrNot> {
     };
     String body = json.encode(data);
     http.Response response = await http.patch(
-      Uri.parse('http://192.168.254.198:3000/safeNotsafe/${id}'),
+      Uri.parse('http://192.168.1.6:3000/safeNotsafe/${id}'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
@@ -125,6 +127,69 @@ class _SafetyOfficerSafeOrNotState extends State<SafetyOfficerSafeOrNot> {
   }
 
 
+  Widget _showMyDialog() {
+    return AlertDialog(
+      title: const Text('Filter'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            ListBody(
+              children: <Widget>[
+//                    Icon(Icons.email,size: 24.0,),
+                SizedBox(
+                  height: 10.0,
+                ),_buildFilter(),
+
+              ],
+            ),
+          ],
+        ),
+      ),
+      actions: <Widget>[
+
+      ],
+    );
+  }
+
+
+
+  Widget _buildFilter() {
+    return DropdownButtonFormField(
+      decoration: InputDecoration(
+        hintText: "Report type*",
+        contentPadding: EdgeInsets.all(10.0),
+        isDense: true,
+        border: OutlineInputBorder(
+          borderRadius: const BorderRadius.all(
+            const Radius.circular(5.0),
+          ),
+        ),
+      ),
+      value: _currentValue,
+      validator: (String value){
+        if(value.isEmpty){
+          'Please Select';
+        }},
+      onChanged: (String newValue) {
+        setState(() {
+          _currentValue = newValue;
+        });
+      },
+      items: <String>[
+        'I AM SAFE',
+        'I AM NOT SAFE',
+        'ALL'
+      ].map<DropdownMenuItem<String>>((String value) {
+        return DropdownMenuItem<String>(
+          value: value,
+          child: Text(value),
+        );
+      }).toList(),
+    );
+
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -134,6 +199,15 @@ class _SafetyOfficerSafeOrNotState extends State<SafetyOfficerSafeOrNot> {
             "SAFE AND UNSAFE "
         ),
         centerTitle: true,
+        actions: <Widget>[
+          IconButton(onPressed: () {
+            showDialog(
+                context: context,
+                builder: (_) {
+                  return  _showMyDialog();
+                });
+          }, icon: Icon(Icons.filter_list))
+        ],
       ),
       body: RefreshIndicator(
         onRefresh: _refreshAnnouncement,
@@ -166,19 +240,10 @@ class _SafetyOfficerSafeOrNotState extends State<SafetyOfficerSafeOrNot> {
               return Slidable(
                 actionPane: SlidableDrawerActionPane(),
 
-                child: Card(
+                child: reports.status==_currentValue?Card(
                   child: Column(
                       children: <Widget>[
                         CustomListItemTwo(
-//                            thumbnail: Container(
-//                              decoration:
-//                              BoxDecoration(
-//                                image: DecorationImage(
-//                                  image:  new ExactAssetImage('assets/images/red.png')
-//                                ),
-//                                //color: (user.severity == 'EXTREMELY SEVERE' ? Colors.red : user.severity == 'SEVERE' ? Colors.yellow : Colors.white),
-//                              ),
-//                            ),
                           announcementType: reports.status,
                           subject: reports.name,
                           message: "${reports.building}  ${reports.floor}",
@@ -187,10 +252,22 @@ class _SafetyOfficerSafeOrNotState extends State<SafetyOfficerSafeOrNot> {
                           status: reports.status,
                         ),]
                   ),
-                ),
+                ):_currentValue=='ALL'? Card(
+                  child: Column(
+                      children: <Widget>[
+                        CustomListItemTwo(
+                          announcementType: reports.status,
+                          subject: reports.name,
+                          message: "${reports.building}  ${reports.floor}",
+                          publishDate: reports.date,
+                          publishTime: reports.time,
+                          status: reports.status,
+                        ),]
+                  ),
+                ):Container(),
                 secondaryActions:<Widget>[
                   IconSlideAction(
-                    caption: 'Safe',
+                    caption: 'Mark as safe',
                     color: Colors.green,
                     icon: Icons.check_circle,
                     onTap: (){
@@ -199,20 +276,33 @@ class _SafetyOfficerSafeOrNotState extends State<SafetyOfficerSafeOrNot> {
                       solvedAt= date()+' '+time();
                       update(status,names,solvedAt);
                       print(reports.id);
-                      print('Anata no daijōbu');
+
                     },
                   ),
                   IconSlideAction(
-                    caption: 'Not Safe',
+                    caption: 'Requires Attention',
                     color: Colors.red,
                     icon: IconData(59083, fontFamily: 'MaterialIcons'),
                     onTap: (){
                       id = reports.id;
-                      status = "I AM NOT SAFE";
+                      status = "REQUIRES ATTENTION";
                       solvedAt="";
                       update(status,names,solvedAt);
                       print(reports.id);
-                      print('Omae wa mou shinderu');
+
+                    },
+                  ),
+                  IconSlideAction(
+                    caption: 'Attended',
+                    color: Colors.yellow,
+                    icon: MyFlutterApp.directions_run,
+                    onTap: () {
+                      id = reports.id;
+                      status = "ATTENDED";
+                      solvedAt = "";
+                      update(status, names, solvedAt);
+                      print(reports.id);
+                      print('Chotto matte kudasai');
                     },
                   ),
                 ],
@@ -276,12 +366,12 @@ class _CustomListItemTwoState extends State<CustomListItemTwo> {
             ),
 
             Padding(
-              padding: const EdgeInsets.all(20.0),
+              padding: const EdgeInsets.fromLTRB(10, 20, 5, 10),
               child: Container(
-                width: 100,
-                height: 30,
+                width: 130,
+                height: 25,
                 decoration: BoxDecoration(
-                  color:  (widget.status=="I AM SAFE"?Colors.green:Colors.red),
+                  color:  (widget.status=="I AM SAFE"?Colors.green:widget.status=="I AM NOT SAFE"?Colors.red:widget.status=="ATTENDED"?Color(0xFFF9A826):Colors.red),
                   borderRadius: BorderRadius.only(
                       topRight: Radius.circular(20.0),
                       bottomRight: Radius.circular(20.0),
@@ -291,8 +381,10 @@ class _CustomListItemTwoState extends State<CustomListItemTwo> {
                 ),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Text(widget.status,style: TextStyle(color: Colors.white),),
+
+                    Text(widget.status,maxLines: 1,overflow: TextOverflow.ellipsis,style: TextStyle(color: Colors.white,fontSize: 12,)),
                   ],
                 ),
               ),
@@ -302,7 +394,7 @@ class _CustomListItemTwoState extends State<CustomListItemTwo> {
 
         ),
       ),
-    );
+      );
   }
 }
 
@@ -333,40 +425,42 @@ class __ArticleDescriptionState extends State<_ArticleDescription> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Expanded(
-          flex: 3,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                widget.announcementType,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 15.0,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black54,
+          flex: 4,
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  widget.announcementType,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 15.0,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black54,
+                  ),
                 ),
-              ),
-              const Padding(padding: EdgeInsets.only(bottom: 2.0)),
-              Text(
-                widget.subject,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 14.0,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black,
+                const Padding(padding: EdgeInsets.only(bottom: 2.0)),
+                Text(
+                  widget.subject,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 14.0,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black,
+                  ),
                 ),
-              ),
-              const Padding(padding: EdgeInsets.only(bottom: 2.0)),
-              Text(
-                widget.message,
-                style: const TextStyle(
-                  fontSize: 12.0,
-                  color: Colors.black87,
+                const Padding(padding: EdgeInsets.only(bottom: 2.0)),
+                Text(
+                  widget.message,
+                  style: const TextStyle(
+                    fontSize: 12.0,
+                    color: Colors.black87,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
         Expanded(

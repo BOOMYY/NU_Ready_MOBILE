@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:nu_ready/style_widgets/style.dart';
-import 'package:nu_ready/view/Responders/respondersFeatures.dart';
 import 'package:nu_ready/view/home/widgets/announcement.dart';
+import 'package:nu_ready/view/signup_screen/shared/constants.dart';
 
 class respondersHome extends StatefulWidget {
   @override
@@ -36,7 +36,7 @@ class _respondersHomeState extends State<respondersHome> with TickerProviderStat
                 height: 30,
               ),
               const SizedBox(width: 10),
-              Text("ANNOUNCEMENTS"),
+              Text("ANNOUNCEMENTS",style:textStyleTitle),
             ],
           ),
         ),

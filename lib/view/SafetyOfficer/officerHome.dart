@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:nu_ready/style_widgets/style.dart';
 import 'package:nu_ready/view/home/widgets/announcement.dart';
 import 'package:nu_ready/view/SafetyOfficer/postAnnouncement.dart';
+import 'package:nu_ready/view/signup_screen/shared/constants.dart';
 
 class officerHome extends StatefulWidget {
   @override
@@ -42,7 +43,7 @@ class _officerHomeState extends State<officerHome> with TickerProviderStateMixin
                 Image.asset("assets/icons/ic-title-announcement.png",height: 30,
                 ),
                 const SizedBox(width: 10),
-                Text("ANNOUNCEMENT")
+                Text("ANNOUNCEMENT",style:textStyleTitle)
               ],
             ),
             centerTitle: true,

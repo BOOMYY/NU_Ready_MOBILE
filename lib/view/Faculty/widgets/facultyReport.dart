@@ -6,6 +6,7 @@ import 'package:nu_ready/style_widgets/style.dart';
 import 'package:nu_ready/view/report/widgets/report.dart';
 import 'dart:async';
 import 'package:intl/intl.dart';
+import 'package:nu_ready/view/signup_screen/shared/constants.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'dart:io' as Io;
@@ -27,11 +28,13 @@ class _facultyReportState extends State<facultyReport> {
   TextEditingController _message = TextEditingController();
   final List<String> curPort = ['Accident/Incident'];
   final List<String> hazPort  =['Hazard'];
+  final List<String> othPort =[' '];
   String selectedReport;
   String selectedVal;
   List<String>listahan=[];
   List<String> currentBldg =['Main Building', 'Annex', 'JMB'];
-  final List<String> floors = ['1st Floor', '2nd Floor', '3rd Floor', '4th Floor', '5th Floor', '6th Floor', '7th Floor', '8th Floor','9th Floor','10th Floor','11th Floor','12th Floor','13th Floor','14th Floor'];
+  final List<String> floors = ['1st Floor', '2nd Floor', '3rd Floor', '4th Floor', '5th Floor', '6th Floor', '7th Floor', '8th Floor','9th Floor','10th Floor','11th Floor','12th Floor'];
+
 
   var _pickedimage;
   final picker = ImagePicker();
@@ -64,8 +67,8 @@ class _facultyReportState extends State<facultyReport> {
   }
 
 
-  String selectedBldg = 'Main Building';
-  String selectedFlr = '1st Floor';
+  String selectedBldg;
+  String selectedFlr;
   List<String>FloorList=['1st Floor', '2nd Floor', '3rd Floor', '4th Floor', '5th Floor', '6th Floor', '7th Floor', '8th Floor','9th Floor','10th Floor','11th Floor','12th Floor'];
 
 
@@ -103,7 +106,7 @@ class _facultyReportState extends State<facultyReport> {
     };
     String body = json.encode(data);
     http.Response response = await http.post(
-      Uri.parse('http://192.168.254.198:3000/report/post'),
+      Uri.parse('http://192.168.1.6:3000/report/post'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
@@ -170,7 +173,7 @@ class _facultyReportState extends State<facultyReport> {
               ),),
             value: _currentReport,
             onChanged: (String newValue){
-              listahan = newValue == 'Slippery Floor' || newValue =='Unprotected Electrical Wires' || newValue == 'Broken Equipment' || newValue == 'Water Leakage' ||  newValue == 'Faulty Pavement/Floor'?hazPort : listahan = newValue == 'Unprotected Electrical Wires'? hazPort : curPort;
+              listahan = newValue == 'Slippery Floor' || newValue =='Unprotected Electrical Wires' || newValue == 'Broken Equipment' || newValue == 'Water Leakage' ||  newValue == 'Faulty Pavement/Floor'?hazPort :listahan = newValue == 'Others'?othPort: listahan = newValue == 'Unprotected Electrical Wires'? hazPort : curPort;
               setState(() {
                 if(newValue=='Slippery Floor' || newValue=='Unprotected Electrical Wires' || newValue=='Broken Equipment' ||  newValue == 'Water Leakage' ||newValue == 'Faulty Pavement/Floor'){
                   selectedReport='Hazard';
@@ -178,6 +181,9 @@ class _facultyReportState extends State<facultyReport> {
                 }else if(newValue=='Head Injuries' || newValue=='Sprains/Stains'||newValue=='Dislocated Joints'||newValue=='Fractures/Broken Bones'||newValue=='Slip/Fall'||newValue=='Panic Attacks'||newValue=='Passed Out'){
                   selectedReport='Accident/Incident';
                   report.possibleReport='Accident/Incident';
+                }else if(newValue=='Others'){
+                  selectedReport=' ';
+                  report.possibleReport=' ';
                 }
                 _currentReport = newValue;
                 report.report = newValue;
@@ -190,7 +196,7 @@ class _facultyReportState extends State<facultyReport> {
               return 'Please select possible report/threat!';
             }
           },
-            items: <String>['Slippery Floor','Unprotected Electrical Wires', 'Broken Equipment', 'Water Leakage', 'Faulty Pavement/Floor','Head Injuries', 'Sprains/Stains', 'Dislocated Joints', 'Fractures/Broken Bones', 'Slip/Fall', 'Panic Attacks', 'Passed Out']
+            items: <String>['Slippery Floor','Unprotected Electrical Wires', 'Broken Equipment', 'Water Leakage', 'Faulty Pavement/Floor','Head Injuries', 'Sprains/Stains', 'Dislocated Joints', 'Fractures/Broken Bones', 'Slip/Fall', 'Panic Attacks', 'Passed Out','Others']
                 .map<DropdownMenuItem<String>>((String value) {
               return DropdownMenuItem<String>(
                 value: value,
@@ -265,12 +271,13 @@ class _facultyReportState extends State<facultyReport> {
               selectedBldg = val;
               report.building  = selectedBldg;
               if(selectedBldg == currentBldg[0]){
-                FloorList = floors.sublist(0,floors.length-6);
+                FloorList = floors.sublist(0,floors.length-4);
                 print(report.building);
               }else if(selectedBldg == currentBldg[1]){
                 FloorList = floors.sublist(0,floors.length);
                 print(report.building);
               }else if(selectedBldg == currentBldg[2]){
+                FloorList = floors.sublist(0,floors.length-7);
                 print(report.building);
               }else{
                 FloorList = [];
@@ -436,6 +443,7 @@ class _facultyReportState extends State<facultyReport> {
                   child: new Text(
                     "Type of Report:",
                     style: TextStyle(
+
                       fontSize: 18,
                       fontWeight: FontWeight.w500,
                     ),
@@ -524,7 +532,7 @@ class _facultyReportState extends State<facultyReport> {
                 height: 30,
               ),
               const SizedBox(width: 10),
-              Text("REPORT"),
+              Text("REPORT",style:textStyleTitle),
             ],
           ),
         ));

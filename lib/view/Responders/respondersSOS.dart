@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:nu_ready/style_widgets/style.dart';
 import 'package:intl/intl.dart';
+import 'package:nu_ready/view/signup_screen/shared/constants.dart';
 import 'package:nu_ready/view/sos/widgets/sos.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
@@ -63,7 +64,7 @@ class _respondersSOSState extends State<respondersSOS> {
     };
     String body = json.encode(data);
     http.Response response = await http.post(
-      Uri.parse('http://192.168.254.198:3000/sos/post'),
+      Uri.parse('http://192.168.1.6:3000/sos/post'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
@@ -90,8 +91,8 @@ class _respondersSOSState extends State<respondersSOS> {
   Future<Null> getUserID() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     setState(() {
-      id = prefs.getString("id");
-      name = prefs.getString("name");
+      id = prefs.getString("respondersID");
+      name = prefs.getString("fullname");
       studentNo = prefs.getString("studentNo");
       verify = prefs.getString("verify");
     });
@@ -126,7 +127,7 @@ class _respondersSOSState extends State<respondersSOS> {
 
   Widget _buildBldgType(){
     return Padding(
-      padding: const EdgeInsets.all(8.0),
+      padding: const EdgeInsets.all(5.0),
       child: Container(
         child: SizedBox(
           width: 150,
@@ -222,135 +223,153 @@ class _respondersSOSState extends State<respondersSOS> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: AppBar(
+        backgroundColor: kPrimaryColor,
+        title: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Image.asset(
+              "assets/icons/ic-title-request-help.png",
+              height: 30,
+            ),
+            const SizedBox(width: 10),
+            Text("REQUEST FOR HELP",style:textStyleTitle),
+          ],
+        ),
+      ),
       backgroundColor: Colors.white,
-      body: SingleChildScrollView(
-        child: Container(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: <Widget>[
+      body: Container(
+        width: MediaQuery.of(context).size.width,
+        child: SingleChildScrollView(
+          child: Container(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: <Widget>[
 
-              Padding(
-                padding: const EdgeInsets.all(0.0),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-                    Center(
-                      child: Text(
-                        "Press and Hold for 3 seconds to activate",
-                        style: TextStyle(
-                          color: Colors.black,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w500,
+                Padding(
+                  padding: const EdgeInsets.all(15.0),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      Center(
+                        child: Text(
+                          "Press and Hold for 3 seconds to activate",
+                          style: TextStyle(
+                            color: Colors.black,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              Form(
-                key: _formKey,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    _buildBldgType(),
-                    _buildFloor(),
-                  ],
+                Form(
+                  key: _formKey,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      _buildBldgType(),
+                      _buildFloor(),
+                    ],
+                  ),
                 ),
-              ),
 
-              SizedBox(
-                height: 20.0,
-              ),
-              //TODO SOS BUTTON HERE
-              GestureDetector(
-                onPanCancel: ()=>
-                    Fluttertoast.showToast(
-                        msg: "HOLD BUTTON FOR 3 SECONDS!",
-                        toastLength: Toast.LENGTH_LONG,
-                        gravity: ToastGravity.BOTTOM,
-                        backgroundColor: Colors.red,
-                        textColor: Colors.white,
-                        fontSize: 16.0).then((value) => _timer.cancel(),),
-                onPanDown: (_) =>{
-                  _timer = Timer(Duration(seconds: 3), (){
-                    if(_formKey.currentState.validate()){
-                      save();
-                      setState(() {
-                        torchIsOn = true;
-                        TorchCompat.turnOn();
-                        musicIsOn = true;
-                        player.play("audios/sos_alarm_sound.mp3");
-                      });
-                    }
+                SizedBox(
+                  height: 20.0,
+                ),
+                //TODO SOS BUTTON HERE
+                GestureDetector(
+                  onPanCancel: ()=>
+                      Fluttertoast.showToast(
+                          msg: "HOLD BUTTON FOR 3 SECONDS!",
+                          toastLength: Toast.LENGTH_LONG,
+                          gravity: ToastGravity.BOTTOM,
+                          backgroundColor: Colors.red,
+                          textColor: Colors.white,
+                          fontSize: 16.0).then((value) => _timer.cancel(),),
+                  onPanDown: (_) =>{
+                    _timer = Timer(Duration(seconds: 3), (){
+                      if(_formKey.currentState.validate()){
+                        save();
+                        setState(() {
+                          torchIsOn = true;
+                          TorchCompat.turnOn();
+                          musicIsOn = true;
+                          player.play("audios/sos_alarm_sound.mp3");
+                        });
+                      }
 
 
-                  })},
+                    })},
 //                child: Padding(
 //                  padding: EdgeInsets.symmetric(vertical: 1 * SizeConfig.heightMultiplier),
-                child: Image.asset("assets/icons/sos-button.png",
-                    height: 250,
-                    fit: BoxFit.fill),
+                  child: Image.asset("assets/icons/sos-button.png",
+                      height: 250,
+                      fit: BoxFit.fill),
 //                ),
-              ),
-              SizedBox(
-                height: 20.0,
-              ),
-              //TODO CONTEXT: WILL APPEAR ONLY AFTER CLICKING SO DAPAT NA-KAHIDE MUNA
-              Text(
-                "Looking for help!!!",
-                style: TextStyle(
-                  fontSize: 32.0,
-                  fontWeight: FontWeight.bold,
                 ),
-              ),
-              //TODO LOCATION: WILL APPEAR ONLY AFTER CLICKING SO DAPAT NA-KAHIDE MUNA
-              Padding(
-                padding: EdgeInsets.fromLTRB(15, 0, 0, 0),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children:<Widget>[
-                          Text(
-                              'TURN ON SOUNDS'
-                          ),
-                          Switch(
-                            value: musicIsOn,
-                            onChanged: (value){
-                              setState(() {
-                                musicIsOn = value;
-                                if(musicIsOn==true){
-                                  player.play("audios/sos_alarm_sound.mp3");
-
-                                }else{
+                SizedBox(
+                  height: 20.0,
+                ),
+                //TODO CONTEXT: WILL APPEAR ONLY AFTER CLICKING SO DAPAT NA-KAHIDE MUNA
+                Text(
+                  "Looking for help!!!",
+                  style: TextStyle(
+                    fontSize: 32.0,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                //TODO LOCATION: WILL APPEAR ONLY AFTER CLICKING SO DAPAT NA-KAHIDE MUNA
+                  Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children:<Widget>[
+                              Text(
+                                  'TURN ON SOUNDS'
+                              ),
+                              Switch(
+                                value: musicIsOn,
+                                onChanged: (value){
                                   setState(() {
-                                    audioPlayer.stop();
+                                    musicIsOn = value;
+                                    if(musicIsOn==true){
+                                      player.play("audios/sos_alarm_sound.mp3");
+
+                                    }else{
+                                      setState(() {
+                                        audioPlayer.stop();
+                                      });
+                                    }
+                                    print(musicIsOn);
                                   });
-                                }
-                                print(musicIsOn);
-                              });
-                            },
-                          ),Text(
-                              'TURN ON TORCH'
-                          ),
-                          Switch(
-                            value: torchIsOn,
-                            onChanged: (value){
-                              setState(() {
-                                torchIsOn = value;
-                                if(torchIsOn == true){
-                                  TorchCompat.turnOn();
-                                }else{TorchCompat.turnOff();
-                                }
-                                print(torchIsOn);
-                              });
-                            },
-                          )]),
-                  ],
-                ),
-              ),
-            ],
+                                },
+                              ),Text(
+                                  'TURN ON TORCH'
+                              ),
+                              Switch(
+                                value: torchIsOn,
+                                onChanged: (value){
+                                  setState(() {
+                                    torchIsOn = value;
+                                    if(torchIsOn == true){
+                                      TorchCompat.turnOn();
+                                    }else{TorchCompat.turnOff();
+                                    }
+                                    print(torchIsOn);
+                                  });
+                                },
+                              )]),
+                      ],
+                    ),
+                  ),
+
+              ],
+            ),
           ),
         ),
       ),

@@ -34,7 +34,7 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
 
 
   void fetchData() async {
-    final response = await http.get(Uri.parse('http://192.168.254.198:3000/disasterMode/6114c9d243f87609a25495b2'));
+    final response = await http.get(Uri.parse('http://192.168.1.6:3000/disasterMode/6114c9d243f87609a25495b2'));
     Disaster disaster = Disaster.fromJson(json.decode(response.body));
     print(disaster.disaster);
     if (response.statusCode == 200) {
@@ -87,7 +87,7 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
       "time":announcement.time = time()
     };
     String body = json.encode(data);
-    http.Response response = await http.post(Uri.parse('http://192.168.254.198:3000/${specificUser}/post'),headers:{
+    http.Response response = await http.post(Uri.parse('http://192.168.1.6:3000/${specificUser}/post'),headers:{
       'Content-Type':'application/json; charset=utf-8'
     },
       body:body,
@@ -161,7 +161,7 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
               borderRadius: BorderRadius.all(Radius.circular(10)
               )),
           isDense: true,                      // Added this
-          contentPadding: EdgeInsets.all(5),
+          contentPadding: EdgeInsets.all(10),
           hintText: 'E.G ALERT'
       ),
       validator: (String value){
@@ -177,7 +177,20 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
   }
 
   Widget _buildDisasterType(){
-    return DropdownButtonFormField(
+    return Container(
+      child:SizedBox(
+        width: 300,
+      child:DropdownButtonFormField(
+      decoration: InputDecoration(
+        hintText: "Select disaster type*",
+        contentPadding: EdgeInsets.all(10.0),
+        isDense: true,
+        border: OutlineInputBorder(
+          borderRadius: const BorderRadius.all(
+            const Radius.circular(5.0),
+          ),
+        ),
+      ),
       value: _currentType,
       validator: (String value) {
         if(value.isEmpty){
@@ -201,11 +214,21 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
             child: Text(value),
           );
         }).toList(),
-    );
+    )));
   }
 
   Widget _buildSeverity(){
     return DropdownButtonFormField(
+      decoration: InputDecoration(
+        hintText: "Select Severity*",
+        contentPadding: EdgeInsets.all(10.0),
+        isDense: true,
+        border: OutlineInputBorder(
+          borderRadius: const BorderRadius.all(
+            const Radius.circular(5.0),
+          ),
+        ),
+      ),
       value: _severeType,
       onChanged: (String newValue) {
         setState(() {
@@ -229,6 +252,16 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
 
   Widget recipient(){
     return DropdownButtonFormField(
+      decoration: InputDecoration(
+        hintText: "Select Recipient*",
+        contentPadding: EdgeInsets.all(10.0),
+        isDense: true,
+        border: OutlineInputBorder(
+          borderRadius: const BorderRadius.all(
+            const Radius.circular(5.0),
+          ),
+        ),
+      ),
       value: type,
       onChanged: (String newValue) {
         setState(() {
@@ -256,7 +289,7 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
       },
       validator: (value) {
         if (value == null) {
-          return 'Relationship is required';
+          return 'Recipient is required';
         }
       },
       items: <String>['Students', 'Responders', 'Officers','Faculty','All']
@@ -300,13 +333,19 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SingleChildScrollView(
+      body: SafeArea(
+        minimum: EdgeInsets.all(10),
+        top: true,
+        left: true,
+        right: true,
+        bottom: true,
+      child:SingleChildScrollView(
         child: Form(
           key: _formKey,
           child: Column(
               children: <Widget>[
                 Container(
-                  padding: EdgeInsets.fromLTRB(40, 0, 40, 10),
+                  padding: EdgeInsets.fromLTRB(20, 0, 20, 10),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
@@ -332,8 +371,11 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
                       _buildAlertType(),
                       SizedBox(height: 10,),
                       Text('Type of Announcement',style: TextStyle(fontSize: 12)),
+                      SizedBox(height: 10,),
                       _buildDisasterType(),
+                      SizedBox(height: 10,),
                       Text('Type of Severity',style: TextStyle(fontSize: 12)),
+                      SizedBox(height: 10,),
                       _buildSeverity(),
                       SizedBox(height: 10,),
                       Text('Message',style: TextStyle(fontSize: 12)),
@@ -363,7 +405,7 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
               ]
           ),
         ),
-      ),
+      ),)
 
     );
   }

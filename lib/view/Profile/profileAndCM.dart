@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:nu_ready/style_widgets/style.dart';
 import 'package:nu_ready/view/Profile/classManagement.dart';
 import 'package:nu_ready/view/Profile/viewProfile.dart';
+import 'package:nu_ready/view/signup_screen/shared/constants.dart';
 import 'package:nu_ready/view/signup_screen/student.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -85,14 +86,24 @@ class _ProfileCMState extends State<ProfileCM>with SingleTickerProviderStateMixi
         slivers: <Widget>[
             SliverAppBar(
             centerTitle: true,
-            title: Text("PROFILE"),
+            title: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+//             TODO DITO YUNG TITLE NA ICON AND TEXT
+//            Image.asset("assets/icons/ic-title-safety-guides.png", height: 30,
+//            ),
+                Icon(Icons.account_circle),
+                const SizedBox(width: 10),
+                Text("PROFILE",style: textStyleTitle,)
+              ],
+            ),
             automaticallyImplyLeading: false,
             backgroundColor: kPrimaryColor,
             actions: <Widget>[
               IconButton(
                 icon: Icon(
                   Icons.border_color_outlined,
-                  color: Colors.black,
+                  color: Colors.white,
                 ),
                 onPressed: () {
                   showDialog(

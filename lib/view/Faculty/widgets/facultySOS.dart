@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:nu_ready/style_widgets/style.dart';
 import 'package:intl/intl.dart';
+import 'package:nu_ready/view/signup_screen/shared/constants.dart';
 import 'package:nu_ready/view/sos/widgets/sos.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
@@ -65,7 +66,7 @@ class _facultySOSState extends State<facultySOS> {
       "floor":report.floor,
     };
     String body = json.encode(data);
-    http.Response response = await http.post(Uri.parse('http://192.168.254.198:3000/sos/post'),headers:{
+    http.Response response = await http.post(Uri.parse('http://192.168.1.7:3000/sos/post'),headers:{
       'Content-Type':'application/json; charset=utf-8'
     },
       body: body,
@@ -234,7 +235,7 @@ class _facultySOSState extends State<facultySOS> {
               height: 30,
             ),
             const SizedBox(width: 10),
-            Text("REQUEST FOR HELP"),
+            Text("REQUEST FOR HELP",style: textStyleTitle,),
           ],
         ),
       ),
@@ -243,11 +244,8 @@ class _facultySOSState extends State<facultySOS> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             children: <Widget> [
-              SizedBox(
-                height: 20.0,
-              ),
               Padding(
-                padding: const EdgeInsets.all(10.0),
+                padding: const EdgeInsets.all(15.0),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: <Widget>[
@@ -311,13 +309,14 @@ class _facultySOSState extends State<facultySOS> {
                   fontWeight: FontWeight.bold,
                 ),),
               //TODO LOCATION: WILL APPEAR ONLY AFTER CLICKING SO DAPAT NA-KAHIDE MUNA
-              Padding(
-                padding: EdgeInsets.fromLTRB(15, 0, 0, 0),
+              Center(
+
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children:<Widget>[
                           Text(
                               'TURN ON SOUNDS'

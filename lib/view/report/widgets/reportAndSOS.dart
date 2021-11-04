@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nu_ready/view/report/widgets/report_home.dart';
+import 'package:nu_ready/view/signup_screen/shared/constants.dart';
 import 'package:nu_ready/view/sos/widgets/sos_home.dart';
 import 'package:nu_ready/style_widgets/style.dart';
 
@@ -38,7 +39,7 @@ class _Request_HelpState extends State<Request_Help> with SingleTickerProviderSt
                 Image.asset("assets/icons/ic-title-safety-guides.png", height: 30,
                 ),
                 const SizedBox(width: 10),
-                Text("Request Help and Report")
+                Text("REQUEST HELP AND REPORT",style: TextStyle(fontFamily: 'Comfortaa',fontSize: 15),)
               ],
             ),
             centerTitle: true,
@@ -59,10 +60,10 @@ class _Request_HelpState extends State<Request_Help> with SingleTickerProviderSt
                 controller: _tabcontroller,
                 tabs: <Widget>[
                   Tab(
-                    text: 'Request Help',
+                    text: 'REQUEST HELP',
                   ),
                   Tab(
-                    text: 'Report',
+                    text: 'REPORT',
                   ),
                 ],
               ),

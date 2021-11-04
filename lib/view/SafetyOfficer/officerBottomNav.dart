@@ -7,6 +7,8 @@ import 'package:nu_ready/view/SafetyOfficer/officerSOS.dart';
 import 'package:nu_ready/view/SafetyOfficer/officerViewProf.dart';
 import 'package:nu_ready/view/Safety_GuideLines/safety.dart';
 
+import 'disasterMode.dart';
+
 class officerHomePage extends StatefulWidget {
   @override
   _officerHomePageState createState() => _officerHomePageState();
@@ -20,7 +22,7 @@ class _officerHomePageState extends State<officerHomePage> {
   List<Widget> _screens =[
     officerHome(),
 //    officerReport(),
-//    officerSOS(),
+    disasterMode(),
     officerViewProfile(),
     //Safety_Home()
   ];
@@ -71,6 +73,7 @@ class _officerHomePageState extends State<officerHomePage> {
               ),
               title: new Text("Home",
                   style: TextStyle(
+                    fontFamily: 'Comfortaa',
                     fontSize: 12 ,
                     color: _selectedIndex == 0
                         ? kFont
@@ -94,30 +97,31 @@ class _officerHomePageState extends State<officerHomePage> {
 //              ),
 //            ),
 ////          SOS
-//            btnNav(icon: new ImageIcon(AssetImage("assets/icons/sos.png"),
-//              color: _selectedIndex == 2
-//                  ? Colors.red
-//                  : Colors.white,
-//              size: 50,
-//            ),
-//              title: new Text("",
-//                  style: TextStyle(
-//                    fontSize: 0,
-//                    color: _selectedIndex == 2
-//                        ? kFont
-//                        : Colors.white,)
-//              ),
-//            ),
+            btnNav(icon: new ImageIcon(AssetImage("assets/icons/icons_disaster_mode.png"),
+              color: _selectedIndex == 1
+                  ? Colors.red
+                  : Colors.red,
+            ),
+              title: new Text("Disaster Mode",
+                  style: TextStyle(
+                    fontFamily: 'Comfortaa',
+                    fontSize: 12,
+                    color: _selectedIndex == 1
+                        ? kFont
+                        : Colors.white,)
+              ),
+            ),
 //          REQUEST HELP
             btnNav(icon: new ImageIcon(AssetImage("assets/icons/ic-request-help.png"),
-              color: _selectedIndex == 1
+              color: _selectedIndex == 2
                   ? kFont
                   : Colors.white,
             ),
               title: new Text("View Profile",
                   style: TextStyle(
+                    fontFamily: 'Comfortaa',
                     fontSize: 12 ,
-                    color: _selectedIndex == 1
+                    color: _selectedIndex == 2
                         ? kFont
                         : Colors.white,)
               ),
@@ -145,6 +149,7 @@ class _officerHomePageState extends State<officerHomePage> {
           title:
           Text("NU-Ready",
             style: TextStyle(
+              fontFamily: 'Comfortaa',
               color: kFont,
               fontSize: 16,
             ),),

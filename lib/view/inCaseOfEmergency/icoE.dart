@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:nu_ready/style_widgets/animation/colors.dart';
 import 'package:nu_ready/view/inCaseOfEmergency/addICOE.dart';
 import 'package:http/http.dart' as http;
+import 'package:nu_ready/view/signup_screen/shared/constants.dart';
 import 'package:nu_ready/view/signup_screen/student.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -15,8 +16,8 @@ class inCaseOfEmergency extends StatefulWidget {
 class _inCaseOfEmergencyState extends State<inCaseOfEmergency> {
   String id;
   String name;
-  String gua1,gua2;
-  int con1,con2;
+  String gua1, gua2;
+  int con1, con2;
   String button;
 
   Future<Null> getUserID() async {
@@ -29,7 +30,7 @@ class _inCaseOfEmergencyState extends State<inCaseOfEmergency> {
 
   void fetchData() async {
     final response =
-        await http.get(Uri.parse('http://192.168.254.198:3000/users/${id}'));
+        await http.get(Uri.parse('http://192.168.1.6:3000/users/${id}'));
     StudentFetch stud = StudentFetch.fromJson(json.decode(response.body));
     print(stud.fname);
     print(response.statusCode);
@@ -50,117 +51,157 @@ class _inCaseOfEmergencyState extends State<inCaseOfEmergency> {
     getUserID().then((value) => fetchData());
   }
 
+  Future<void> _refreshAnnouncement() async {
+    return getUserID().then((value) => fetchData());
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: appBar,
-        title: Text('IN CASE OF EMERGENCY'),
+        title: Text(
+          'IN CASE OF EMERGENCY',
+          style: textStyleTitle,
+        ),
         centerTitle: true,
       ),
-      body: SingleChildScrollView(
-          child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: EdgeInsets.all(20),
-            child: Container(
-              height: 150,
-              child: Card(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(30.0),
-                ),
-                color: kPrimaryColor,
-                child: InkWell(
-                    splashColor: Colors.blue.withAlpha(30),
-                    onTap: () {
-                      button = "1";
-                      Navigator.of(context).push(MaterialPageRoute(
-                          builder: (context) => addICOE(button)));
-                    },
-                    child: Padding(
-                      padding: EdgeInsets.all(20),
-                      child: Row(
-                        children: [
-                          Image(
-                            image: AssetImage('assets/icons/icPhone.png'),
-                            width: 80,
-                            height: 80,
-                          ),
-                          Expanded(
-                              child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: <Widget>[
-                                    gua1!=null?Text(
-                                      "${gua1}",
-                                      style: TextStyle(
-                                          color: Colors.white, fontSize: 20),
-                                    ):Text("Add Contact",style: TextStyle(color: Colors.white),),
-                                    con1!=null?Text(
-                                      "${con1}",
-                                      style: TextStyle(
-                                          color: Colors.white, fontSize: 12),
-                                    ):Text(""),
+      body: RefreshIndicator(
+        onRefresh: _refreshAnnouncement,
+        child: Container(
+          child: SingleChildScrollView(
+              child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+               Padding(
+                padding: EdgeInsets.all(20),
+                child: Container(
+                  height: 150,
+                  child: Card(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(30.0),
+                    ),
+                    color: kPrimaryColor,
+                    child: InkWell(
+                        splashColor: Colors.blue.withAlpha(30),
+                        onTap: () {
+                          button = "1";
+                          Navigator.of(context).push(MaterialPageRoute(
+                              builder: (context) => addICOE(button)));
+                        },
+                        child: Padding(
+                          padding: EdgeInsets.all(20),
+                          child: Row(
+                            children: [
+                              Image(
+                                image: AssetImage('assets/icons/icPhone.png'),
+                                width: 80,
+                                height: 80,
+                              ),
+                              Expanded(
+                                  child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: <Widget>[
+                                    gua1 != null
+                                        ? Text(
+                                            "${gua1}",
+                                            style: TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 20,
+                                                fontFamily: 'Comfortaa',
+                                                fontWeight: FontWeight.bold),
+                                          )
+                                        : Text(
+                                            "Add Contact",
+                                            style: TextStyle(
+                                                color: Colors.white,
+                                                fontFamily: 'Comfortaa'),
+                                          ),
+                                    con1 != null
+                                        ? Text(
+                                            "${con1}",
+                                            style: TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 12,
+                                                fontFamily: 'Comfortaa'),
+                                          )
+                                        : Text(""),
                                   ])),
-                        ],
-                      ),
-                    )),
-              ),
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.all(20),
-            child: Container(
-              height: 150,
-              child: Card(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(30.0),
-                ),
-                color: kPrimaryColor,
-                child: InkWell(
-                    splashColor: Colors.blue.withAlpha(30),
-                    onTap: () {
-                      setState(() {
-                        button = "2";
-                      });
-                      Navigator.of(context).push(MaterialPageRoute(
-                          builder: (context) => addICOE(button)));
-                    },
-                    child: Padding(
-                      padding: EdgeInsets.all(20),
-                      child: Row(
-                        children: [
-                          Image(
-                            image: AssetImage('assets/icons/icPhone.png'),
-                            width: 80,
-                            height: 80,
+                            ],
                           ),
-                          Expanded(
-                              flex: 4,
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: <Widget>[
-                                    gua2!=null?Text(
-                                      "${gua2}",
-                                      style: TextStyle(
-                                          color: Colors.white, fontSize: 20),
-                                    ):Text("Add Contact",style: TextStyle(color: Colors.white)),
-                                    con2!=null?Text(
-                                      "${con2}",
-                                      style: TextStyle(
-                                          color: Colors.white, fontSize: 12),
-                                    ):Text(""),
-                              ])),
-                        ],
-                      ),
-                    )),
+                        )),
+                  ),
+                ),
               ),
-            ),
-          ),
-        ],
-      )),
+              Padding(
+                padding: EdgeInsets.all(20),
+                child: Container(
+                  height: 150,
+                  child: Card(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(30.0),
+                    ),
+                    color: kPrimaryColor,
+                    child: InkWell(
+                        splashColor: Colors.blue.withAlpha(30),
+                        onTap: () {
+                          setState(() {
+                            button = "2";
+                          });
+                          Navigator.of(context).push(MaterialPageRoute(
+                              builder: (context) => addICOE(button)));
+                        },
+                        child: Padding(
+                          padding: EdgeInsets.all(20),
+                          child: Row(
+                            children: [
+                              Image(
+                                image: AssetImage('assets/icons/icPhone.png'),
+                                width: 80,
+                                height: 80,
+                              ),
+                              Expanded(
+                                  flex: 4,
+                                  child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: <Widget>[
+                                        gua2 != null
+                                            ? Text(
+                                                "${gua2}",
+                                                style: TextStyle(
+                                                    color: Colors.white,
+                                                    fontSize: 20,
+                                                    fontFamily: 'Comfortaa',
+                                                    fontWeight: FontWeight.bold),
+                                              )
+                                            : Text("Add Contact",
+                                                style: TextStyle(
+                                                    color: Colors.white,
+                                                    fontFamily: 'Comfortaa')),
+                                        con2 != null
+                                            ? Text(
+                                                "${con2}",
+                                                style: TextStyle(
+                                                    color: Colors.white,
+                                                    fontSize: 12,
+                                                    fontFamily: 'Comfortaa'),
+                                              )
+                                            : Text(""),
+                                      ])),
+                            ],
+                          ),
+                        )),
+                  ),
+                ),
+              ),
+            ],
+          )),
+        ),
+      ),
 //      floatingActionButton: FloatingActionButton.extended(
 //        onPressed: () {
 //          Navigator.of(context)

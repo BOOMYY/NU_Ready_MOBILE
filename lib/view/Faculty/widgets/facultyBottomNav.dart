@@ -72,6 +72,7 @@ class _facultyHomePageState extends State<facultyHomePage> {
               ),
               title: new Text("Home",
                   style: TextStyle(
+                    fontFamily: 'Comfortaa',
                     fontSize: 12 ,
                     color: _selectedIndex == 0
                         ? kFont
@@ -88,6 +89,7 @@ class _facultyHomePageState extends State<facultyHomePage> {
             ),
               title: new Text("Report",
                   style: TextStyle(
+                    fontFamily: 'Comfortaa',
                     fontSize: 12 ,
                     color: _selectedIndex == 1
                         ? kFont
@@ -103,6 +105,7 @@ class _facultyHomePageState extends State<facultyHomePage> {
             ),
               title: new Text("",
                   style: TextStyle(
+                    fontFamily: 'Comfortaa',
                     fontSize: 0,
                     color: _selectedIndex == 2
                         ? kFont
@@ -117,6 +120,7 @@ class _facultyHomePageState extends State<facultyHomePage> {
             ),
               title: new Text("View Profile",
                   style: TextStyle(
+                    fontFamily: 'Comfortaa',
                     fontSize: 12 ,
                     color: _selectedIndex == 3
                         ? kFont
@@ -131,7 +135,8 @@ class _facultyHomePageState extends State<facultyHomePage> {
             ),
               title: new Text("Safety Guides",
                   style: TextStyle(
-                    fontSize: 11,
+                    fontFamily: 'Comfortaa',
+                    fontSize: 10,
                     color: _selectedIndex == 4
                         ? kFont
                         : Colors.white,)
@@ -146,6 +151,7 @@ class _facultyHomePageState extends State<facultyHomePage> {
           title:
           Text("NU-Ready",
             style: TextStyle(
+              fontFamily: 'Comfortaa',
               color: kFont,
               fontSize: 16,
             ),),

@@ -22,6 +22,8 @@ class _AddClassState extends State<AddClass> {
 
   ProfClassFetch profClassData;
   String currentUser;
+  String type;
+  String specificDay;
 
 
   void initState() {
@@ -43,14 +45,14 @@ class _AddClassState extends State<AddClass> {
 
     Map data ={
       "section":section.text,
-      "day":day.text,
+      "day":specificDay,
       "start":start.text,
       "end":end.text,
     };
 
     String body = json.encode(data);
   http.Response response = await http.post(Uri.parse(
-        'http://192.168.254.198:3000/profClass/compare'),
+        'http://192.168.1.6:3000/profClass/compare'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
@@ -89,7 +91,7 @@ class _AddClassState extends State<AddClass> {
       "class_id": profClassData.class_Id,
     };
     String body = json.encode(data);
-    http.Response response = await http.post(Uri.parse('http://192.168.254.198:3000/studentClass/post'),headers:{
+    http.Response response = await http.post(Uri.parse('http://192.168.1.6:3000/studentClass/post'),headers:{
       'Content-Type':'application/json; charset=utf-8'
     },
       body:body,
@@ -118,12 +120,83 @@ class _AddClassState extends State<AddClass> {
   }
 
 
+  Widget selectDay(){
+    return DropdownButtonFormField(
+      decoration: InputDecoration(
+        hintText: "Day*",
+        contentPadding: EdgeInsets.all(10.0),
+        isDense: true,
+        border: OutlineInputBorder(
+          borderRadius: const BorderRadius.all(
+            const Radius.circular(5.0),
+          ),
+        ),
+      ),
+      value: type,
+      onChanged: (String newValue) {
+        setState(() {
+          type= newValue;
+          if(type=='Students') {
+            specificDay = 'announcementStudent';
+          }else if(type=='Responders') {
+            specificDay = 'announcementResponders';
+            print(specificDay);
+          }else if(type=='Officers') {
+            specificDay = 'announcementOfficer';
+            print(specificDay);
+          }else if(type=='Faculty'){
+            specificDay = 'announcementFaculty';
+            print(specificDay);
+          }else{
+            specificDay = 'announcement';
+            print(specificDay);
+          }
+        });
+      },
+
+      validator: (value) {
+        if (value == null) {
+          return 'Recipient is required';
+        }
+      },
+      items: <String>['MONDAY', 'TUESDAY', 'WEDNESDAY','THURSDAY','FRIDAY','SATURDAY','SUNDAY']
+          .map<DropdownMenuItem<String>>((String value) {
+        return DropdownMenuItem<String>(
+          value: value,
+          child: Text(value),
+        );
+      }).toList(),
+    );
+  }
+
+  String _selectedTime;
+  Future<void> _show() async {
+    final TimeOfDay result = await showTimePicker(
+        context: context,
+        initialTime: TimeOfDay.now(),
+        builder: (context, child) {
+          return MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                // Using 12-Hour format
+                  alwaysUse24HourFormat: false),
+              // If you want 24-Hour format, just change alwaysUse24HourFormat to true
+              child: child);
+        });
+    if (result != null) {
+      setState(() {
+        _selectedTime = result.format(context);
+        print(_selectedTime);
+      });
+    }
+  }
+
   final _formKey = GlobalKey<FormState>();
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      resizeToAvoidBottomInset: true,
       appBar: AppBar(
-        title: Text('ADD CLASS'),
+        title: Text('ADD CLASS',style: TextStyle(fontFamily: 'Comfortaa'),),
         backgroundColor: kPrimaryColor,
         centerTitle: true,
       ),
@@ -138,18 +211,49 @@ class _AddClassState extends State<AddClass> {
                         padding: EdgeInsets.fromLTRB(10, 30, 10, 10),
                         child: buildTextFormField(
                             hintText: "Section", validator: "Input Section",controller: section)),
+                    Text('Example "INF-182"',style: TextStyle(fontSize: 14,color: Colors.grey),),
                     Padding(
                         padding: EdgeInsets.all(10),
-                        child: buildTextFormField(
-                            hintText: "Day", validator: "Input Day",controller: day)),
+//                        child: buildTextFormField(
+//                            hintText: "Day", validator: "Input Day",controller: day)
+                        child: selectDay(),
+                            ),
                     Padding(
                         padding: EdgeInsets.all(10),
-                        child: buildTextFormField(
-                            hintText: "Start", validator: "Input Time",controller: start)),
+//                        child: buildTextFormField(
+//                            hintText: "Start", validator: "Input Time",controller: start)),
+                      child: ElevatedButton.icon(
+                          icon: Icon(Icons.access_time),
+                          label: Text('Select Start Time'),
+                          style: ElevatedButton.styleFrom(
+                              primary: kPrimaryColor,
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.all(Radius.circular(15)))),
+                          onPressed: () {
+                            print("Button pressed");
+                            print("${section.text}\n ${day.text}\n ${start.text}\n ${end.text}\n");
+                            _show();
+
+                          }),
+                    ),
                     Padding(
                         padding: EdgeInsets.all(10),
-                        child: buildTextFormField(
-                            hintText: "End", validator: "Input Room",controller: end))
+//                        child: buildTextFormField(
+//                            hintText: "End", validator: "Input Room",controller: end
+                        child: ElevatedButton.icon(
+                            icon: Icon(Icons.access_time),
+                            label: Text('Select End Time'),
+                            style: ElevatedButton.styleFrom(
+                                primary: kPrimaryColor,
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.all(Radius.circular(15)))),
+                            onPressed: () {
+                              print("Button pressed");
+                              print("${section.text}\n ${day.text}\n ${start.text}\n ${end.text}\n");
+                              _show();
+
+                            }),
+                        )
                   ])),
               ElevatedButton.icon(
                   icon: Icon(Icons.add),

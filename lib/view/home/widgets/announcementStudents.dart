@@ -122,7 +122,7 @@ class _announcementPageStudentState extends State<announcementPageStudent> {
               height: 30,
             ),
             const SizedBox(width: 10),
-            Text("STUDENTS ANNOUNCEMENTS", style: TextStyle(fontSize: 14),),
+            Text("STUDENTS ANNOUNCEMENTS", style: TextStyle(fontSize: 14,fontFamily: 'Comfortaa'),),
           ],
         ),
       ),

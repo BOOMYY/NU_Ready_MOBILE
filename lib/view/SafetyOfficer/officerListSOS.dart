@@ -23,7 +23,7 @@ class _SosPageState extends State<SosPage> {
   String status;
   String names;
   String solvedAt;
-
+  String _currentValue='ALL';
 
 
   @override
@@ -67,7 +67,7 @@ class _SosPageState extends State<SosPage> {
 
   Future<List<SosFetch>> fetchAnnouncement() async {
     try {
-      final String jsonplaceholder = "http://192.168.254.198:3000/sos";
+      final String jsonplaceholder = "http://192.1.6.198:3000/sos";
       final response = await http.get(Uri.parse(jsonplaceholder));
       print(response.body);
 
@@ -98,7 +98,7 @@ class _SosPageState extends State<SosPage> {
     };
     String body = json.encode(data);
     http.Response response = await http.patch(
-      Uri.parse('http://192.168.254.198:3000/sos/${id}'),
+      Uri.parse('http://192.168.1.6:3000/sos/${id}'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
@@ -124,6 +124,71 @@ class _SosPageState extends State<SosPage> {
   }
 
 
+  Widget _showMyDialog() {
+    return AlertDialog(
+      title: const Text('Filter'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            ListBody(
+              children: <Widget>[
+//                    Icon(Icons.email,size: 24.0,),
+                SizedBox(
+                  height: 10.0,
+                ),_buildFilter(),
+
+              ],
+            ),
+          ],
+        ),
+      ),
+      actions: <Widget>[
+
+      ],
+    );
+  }
+
+
+
+  Widget _buildFilter() {
+    return DropdownButtonFormField(
+      decoration: InputDecoration(
+        hintText: "Report type*",
+        contentPadding: EdgeInsets.all(10.0),
+        isDense: true,
+        border: OutlineInputBorder(
+          borderRadius: const BorderRadius.all(
+            const Radius.circular(5.0),
+          ),
+        ),
+      ),
+      value: _currentValue,
+      validator: (String value){
+        if(value.isEmpty){
+          'Please Select';
+        }},
+      onChanged: (String newValue) {
+        setState(() {
+          _currentValue = newValue;
+        });
+      },
+      items: <String>[
+        'NOT YET ATTENDED',
+        'NEED ATTENTION',
+        'RESOLVED',
+        'ATTENDED',
+        'ALL'
+      ].map<DropdownMenuItem<String>>((String value) {
+        return DropdownMenuItem<String>(
+          value: value,
+          child: Text(value),
+        );
+      }).toList(),
+    );
+
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -133,6 +198,15 @@ class _SosPageState extends State<SosPage> {
             "REQUEST HELP LIST"
         ),
         centerTitle: true,
+        actions: <Widget>[
+          IconButton(onPressed: () {
+            showDialog(
+                context: context,
+                builder: (_) {
+                  return  _showMyDialog();
+                });
+          }, icon: Icon(Icons.filter_list))
+        ],
       ),
       body: RefreshIndicator(
         onRefresh: _refreshAnnouncement,
@@ -164,28 +238,29 @@ class _SosPageState extends State<SosPage> {
               return Slidable(
                 actionPane: SlidableDrawerActionPane(),
 
-                child: Card(
+                child: reports.status == _currentValue? Card(
                   child: Column(
                       children: <Widget>[
                         CustomListItemTwo(
-//                            thumbnail: Container(
-//                              decoration:
-//                              BoxDecoration(
-//                                image: DecorationImage(
-//                                  image:  new ExactAssetImage('assets/images/red.png')
-//                                ),
-//                                //color: (user.severity == 'EXTREMELY SEVERE' ? Colors.red : user.severity == 'SEVERE' ? Colors.yellow : Colors.white),
-//                              ),
-//                            ),
                           announcementType: reports.name,
-
                           message: reports.building+' '+reports.floor,
                           publishDate: reports.date,
                           publishTime: reports.time,
                           status: reports.status,
                         ),]
                   ),
-                ),
+                ):_currentValue=='ALL'?Card(
+                  child: Column(
+                      children: <Widget>[
+                        CustomListItemTwo(
+                          announcementType: reports.name,
+                          message: reports.building+' '+reports.floor,
+                          publishDate: reports.date,
+                          publishTime: reports.time,
+                          status: reports.status,
+                        ),]
+                  ),
+                ):Container(),
                 secondaryActions:<Widget>[
                   IconSlideAction(
                     caption: 'Resolved',

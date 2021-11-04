@@ -77,6 +77,7 @@ class _HomePageState extends State<HomePage> {
         ),
         title: new Text("Home",
             style: TextStyle(
+              fontFamily: 'Comfortaa',
               fontSize: 12 ,
               color: _selectedIndex == 0
                   ? kFont
@@ -93,6 +94,7 @@ class _HomePageState extends State<HomePage> {
           ),
            title: new Text("Request Help",
               style: TextStyle(
+                fontFamily: 'Comfortaa',
                 fontSize: 12 ,
                 color: _selectedIndex == 1
                     ? kFont
@@ -106,6 +108,7 @@ class _HomePageState extends State<HomePage> {
           ),
             title: new Text("View Profile",
               style: TextStyle(
+                fontFamily: 'Comfortaa',
                 fontSize: 12 ,
                 color: _selectedIndex == 2
                     ? kFont
@@ -120,7 +123,8 @@ class _HomePageState extends State<HomePage> {
           ),
             title: new Text("Safety Guides",
               style: TextStyle(
-                fontSize: 11,
+                fontFamily: 'Comfortaa',
+                fontSize: 12,
                 color: _selectedIndex == 3
                     ? kFont
                     : Colors.white,)
@@ -135,6 +139,7 @@ class _HomePageState extends State<HomePage> {
           title:
           Text("NU-Ready",
             style: TextStyle(
+              fontFamily: 'Comfortaa',
               color: kFont,
               fontSize: 16,
             ),),

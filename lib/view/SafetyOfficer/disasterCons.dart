@@ -9,19 +9,25 @@ class Disaster{
   bool disaster;
   String type;
   int id;
+  String date;
+  String time;
   Disaster({
-   this.disaster,this.id,this.type
+   this.disaster,this.id,this.type,this.date,this.time
 });
   factory Disaster.fromJson(Map<String, dynamic> json) {
     return Disaster(
       disaster: json['enabled'],
       id: json['id'],
-      type: json['type']
+      type: json['type'],
+      date: json['date'],
+      time: json['time'],
     );
   }
   Map<String,dynamic> toJson() =>{
     "enabled": disaster,
     "id": id,
     "type": type,
+    "date": date,
+    "time": time
   };
 }

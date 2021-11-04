@@ -4,6 +4,7 @@ import 'package:audioplayers/audio_cache.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:intl/intl.dart';
 import 'package:nu_ready/view/Modal/studentStatus.dart';
 import 'package:nu_ready/view/SafetyOfficer/announcement.dart';
 import 'package:http/http.dart' as http;
@@ -25,7 +26,8 @@ class _announcementPageState extends State<announcementPage> {
   List<AnnouncementFetch> _users;
   bool _loading;
   String names;
-
+  bool dates;
+  String id;
   @override
   void initState() {
     fetchData();
@@ -38,44 +40,87 @@ class _announcementPageState extends State<announcementPage> {
     });
   }
 
+
+  String date() {
+    DateTime now = new DateTime.now();
+    String formatDate = DateFormat('MMM-dd-yyyy').format(now);
+    print(formatDate);
+    return formatDate.toString();
+  }
+  String time() {
+    DateTime now = new DateTime.now();
+    String formatDate = DateFormat.jm().format(now);
+    print(formatDate);
+    return formatDate.toString();
+  }
+
+
   Future<Null> getUserName() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     setState(() {
-      names= prefs.getString("fullname");
+      names=prefs.getString("fullname");
+      id= prefs.getString("id");
+      if(id==null){
+        id=prefs.getString("ids");
+      }else if(id==null){
+        id=prefs.getString("respondersID");
+      }else if(id==null){
+        id=prefs.getString("officerID");
+      }
       if(names==null){
         names=prefs.getString("name");
-      }else if(names==null){
+      }else if(id==null){
         names=prefs.getString("");
       }
     });
-    print("im here" + names.toString());
+    print("im here" + id.toString());
   }
 
 
   void fetchData() async {
     getUserName();
-    final response = await http.get(Uri.parse('http://192.168.254.198:3000/disasterMode/6114c9d243f87609a25495b2'));
+    final response = await http.get(Uri.parse(
+        'http://192.168.1.6:3000/disasterMode/6114c9d243f87609a25495b2'));
     Disaster disaster = Disaster.fromJson(json.decode(response.body));
-    final safe = await http.get(Uri.parse('http://192.168.254.198:3000/safeNotsafe/${names}'));
+//    final safe = await http.get(Uri.parse('http://192.168.254.198:3000/safeNotsafe/${id}'));
     //SafeOrUnsafeFetch safeOrUnsafe = SafeOrUnsafeFetch.fromJson(json.decode(safe.body));
     print(disaster.disaster);
-    print('DITO PO AKO${safe.body=='[]'}');
+//    print(safe.body);
+//    print('DITO PO AKO${safe.body=='[]'}');
+    print("checking" + disaster.date);
     if (response.statusCode == 200) {
-      setState(() {
-        if(disaster.disaster == true && safe.body=='[]') {
-          WidgetsBinding.instance.addPostFrameCallback((_) async {
-            await showDialog<String>(
-              barrierDismissible: false,
-              context: context,
-              builder: (BuildContext context) =>
-              new safeUnsafe(
-              ),
-            );
-          });
-        }else{
-          print('im here');
-        }
-      });
+        print("ditoooooooooo pumapasok");
+        setState(() {
+          if (disaster.disaster == true && disaster.date == date()) {
+            print(disaster.date);
+            setState(() {
+              dates = true;
+            });
+            print("bago lumipat" + dates.toString());
+            if (dates == true) {
+            WidgetsBinding.instance.addPostFrameCallback((_) async {
+              await showDialog<String>(
+                barrierDismissible: false,
+                context: context,
+                builder: (BuildContext context) =>
+                new safeUnsafe(
+                ),
+              );
+            });}
+          } else if(disaster.disaster == false && disaster.date != date()) {
+            setState(() {
+              dates = true;
+            });
+          }
+        });
+
+//      if (disaster.disaster == false && disaster.date != date()) {
+//        setState(() {
+//          dates = true;
+//        });
+//      } else {
+//        print(dates);
+//      }
     }
   }
 
@@ -85,7 +130,7 @@ class _announcementPageState extends State<announcementPage> {
   }
   Future<List<AnnouncementFetch>> fetchAnnouncement() async {
     try {
-    final String jsonplaceholder = "http://192.168.254.198:3000/announcement";
+    final String jsonplaceholder = "http://192.168.1.6:3000/announcement";
     final response = await http.get(Uri.parse(jsonplaceholder));
     print(response.body);
 

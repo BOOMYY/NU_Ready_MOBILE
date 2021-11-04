@@ -64,7 +64,7 @@ class _officerSOSState extends State<officerSOS> {
       "floor":report.floor,
     };
     String body = json.encode(data);
-    http.Response response = await http.post(Uri.parse('http://192.168.254.198:3000/sos/post'),headers:{
+    http.Response response = await http.post(Uri.parse('http://192.168.1.6:3000/sos/post'),headers:{
       'Content-Type':'application/json; charset=utf-8'
     },
       body:body,
@@ -244,11 +244,8 @@ class _officerSOSState extends State<officerSOS> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             children: <Widget> [
-              SizedBox(
-                height: 20.0,
-              ),
               Padding(
-                padding: const EdgeInsets.all(10.0),
+                padding: const EdgeInsets.all(15.0),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
@@ -312,8 +309,8 @@ class _officerSOSState extends State<officerSOS> {
                   fontWeight: FontWeight.bold,
                 ),),
               //TODO LOCATION: WILL APPEAR ONLY AFTER CLICKING SO DAPAT NA-KAHIDE MUNA
-              Padding(
-                padding: EdgeInsets.fromLTRB(15, 0, 0, 0),
+              Center(
+
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [

@@ -54,7 +54,7 @@ class _announcementPageOfficerState extends State<announcementPageOfficer> {
 
   void fetchData() async {
     getUserName();
-    final response = await http.get(Uri.parse('http://192.168.254.198:3000/disasterMode/6114c9d243f87609a25495b2'));
+    final response = await http.get(Uri.parse('http://192.168.1.6:3000/disasterMode/6114c9d243f87609a25495b2'));
     Disaster disaster = Disaster.fromJson(json.decode(response.body));
     final safe = await http.get(Uri.parse('http://192.168.254.198:3000/safeNotsafe/${names}'));
     //SafeOrUnsafeFetch safeOrUnsafe = SafeOrUnsafeFetch.fromJson(json.decode(safe.body));
@@ -84,7 +84,7 @@ class _announcementPageOfficerState extends State<announcementPageOfficer> {
   }
   Future<List<AnnouncementFetch>> fetchAnnouncement() async {
     try {
-      final String jsonplaceholder = "http://192.168.254.198:3000/announcementOfficer";
+      final String jsonplaceholder = "http://192.168.1.6:3000/announcementOfficer";
       final response = await http.get(Uri.parse(jsonplaceholder));
       print(response.body);
 

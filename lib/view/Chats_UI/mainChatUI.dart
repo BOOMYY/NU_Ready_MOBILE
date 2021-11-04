@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:nu_ready/style_widgets/animation/colors.dart';
 import 'package:nu_ready/view/Chats_UI/Recent_Chat/recentChats.dart';
+import 'package:nu_ready/view/signup_screen/shared/constants.dart';
 
 import 'Chat_Screen/recipientChat.dart';
 
@@ -10,13 +11,13 @@ class MainChatUI extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: appBar,
-        title: Text('CHAT'),
+        title: Text('CHAT',style: textStyleTitle,),
         centerTitle: true,
         actions: [
           IconButton(
             icon: Icon(
               Icons.border_color_outlined,
-              color: Colors.black,
+              color: Colors.white,
             ),
             onPressed: () {
               Navigator.of(context).push(MaterialPageRoute(builder: (context)=> recipientChat()));

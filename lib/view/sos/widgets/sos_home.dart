@@ -63,7 +63,7 @@ class _Sos_HomeState extends State<Sos_Home> {
     };
     String body = json.encode(data);
     http.Response response = await http.post(
-      Uri.parse('http://192.168.254.198:3000/sos/post'),
+      Uri.parse('http://192.168.1.6:3000/sos/post'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
@@ -228,9 +228,8 @@ class _Sos_HomeState extends State<Sos_Home> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             children: <Widget>[
-
               Padding(
-                padding: const EdgeInsets.all(0.0),
+                padding: const EdgeInsets.all(15.0),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
@@ -264,7 +263,6 @@ class _Sos_HomeState extends State<Sos_Home> {
               //TODO SOS BUTTON HERE
               GestureDetector(
                 onPanCancel: (){
-
                      _timer?.cancel();},
                 onPanDown: (_) =>{
                   _timer = Timer(Duration(seconds: 3), (){
@@ -277,8 +275,6 @@ class _Sos_HomeState extends State<Sos_Home> {
                         player.play("audios/sos_alarm_sound.mp3");
                       });
                     }
-
-
                   })},
 //                child: Padding(
 //                  padding: EdgeInsets.symmetric(vertical: 1 * SizeConfig.heightMultiplier),
@@ -299,13 +295,14 @@ class _Sos_HomeState extends State<Sos_Home> {
                 ),
               ),
               //TODO LOCATION: WILL APPEAR ONLY AFTER CLICKING SO DAPAT NA-KAHIDE MUNA
-              Padding(
-                  padding: EdgeInsets.fromLTRB(15, 0, 0, 0),
+              Center(
+
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
+                          mainAxisAlignment: MainAxisAlignment.center,
                           children:<Widget>[
                             Text(
                                 'TURN ON SOUNDS'

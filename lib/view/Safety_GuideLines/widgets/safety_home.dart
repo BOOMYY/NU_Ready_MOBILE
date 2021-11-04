@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nu_ready/view/signup_screen/shared/constants.dart';
 import 'first_aid_list.dart';
 import 'evacuation_plan.dart';
 import 'package:nu_ready/style_widgets/style.dart';
@@ -38,7 +39,7 @@ class _Safety_HomeState extends State<Safety_Home> with SingleTickerProviderStat
                 Image.asset("assets/icons/ic-title-safety-guides.png", height: 30,
                 ),
                 const SizedBox(width: 10),
-                Text("SAFETY GUIDES")
+                Text("SAFETY GUIDES",style: textStyleTitle)
               ],
             ),
             centerTitle: true,

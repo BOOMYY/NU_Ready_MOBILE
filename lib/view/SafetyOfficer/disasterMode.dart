@@ -1,10 +1,12 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:intl/intl.dart';
 import 'package:nu_ready/style_widgets/animation/colors.dart';
 import 'package:http/http.dart' as http;
 import 'package:nu_ready/view/SafetyOfficer/officerCons.dart';
 import 'package:nu_ready/view/SafetyOfficer/safetySafeOrNot.dart';
+import 'package:nu_ready/view/signup_screen/shared/constants.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:socket_io_client/socket_io_client.dart';
 
@@ -18,6 +20,7 @@ class disasterMode extends StatefulWidget {
 class _disasterModeState extends State<disasterMode> {
   List data = [];
   bool isSwitched;
+
   String type;
   String pass;
   String id;
@@ -31,8 +34,22 @@ class _disasterModeState extends State<disasterMode> {
     print(pass);
   }
 
+  String date() {
+    DateTime now = new DateTime.now();
+    String formatDate = DateFormat('MMM-dd-yyyy').format(now);
+    print(formatDate);
+    return formatDate.toString();
+  }
+  String time() {
+    DateTime now = new DateTime.now();
+    String formatDate = DateFormat.jm().format(now);
+    print(formatDate);
+    return formatDate.toString();
+  }
+
+
   void fetchData() async {
-    final response = await http.get(Uri.parse('http://192.168.254.198:3000/disasterMode/6114c9d243f87609a25495b2'));
+    final response = await http.get(Uri.parse('http://192.168.1.6:3000/disasterMode/6114c9d243f87609a25495b2'));
     Disaster disaster = Disaster.fromJson(json.decode(response.body));
     print(disaster.disaster);
     if (response.statusCode == 200) {
@@ -45,7 +62,7 @@ class _disasterModeState extends State<disasterMode> {
 
     void fetchCPass() async{
 
-    final response = await http.get(Uri.parse('http://192.168.254.198:3000/officer/${id}'));
+    final response = await http.get(Uri.parse('http://192.168.1.6:3000/officer/${id}'));
     OfficerFetch disaster = OfficerFetch.fromJson(json.decode(response.body));
     print(disaster.password);
     if(response.statusCode == 200){
@@ -82,12 +99,14 @@ class _disasterModeState extends State<disasterMode> {
     Map data = {
       "enabled": isSwitched,
       "type": type,
+      "date":date(),
+      "time":time(),
     };
     print(type);
     String body = json.encode(data);
     http.Response response = await http.patch(
       Uri.parse(
-          'http://192.168.254.198:3000/disasterMode/6114c9d243f87609a25495b2'),
+          'http://192.168.1.6:3000/disasterMode/6114c9d243f87609a25495b2'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
@@ -114,18 +133,18 @@ class _disasterModeState extends State<disasterMode> {
     Widget build(BuildContext context) {
       return Scaffold(
         appBar: AppBar(
+          centerTitle: true,
           backgroundColor: Colors.red,
           title: Row(
-            mainAxisAlignment: MainAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Image.asset("assets/icons/Group.png",
                 height: 30,
               ),
               const SizedBox(width: 5),
-              Text("Disaster Mode"),
+              Text("Disaster Mode",style:textStyleTitle),
             ],
           ),
-          centerTitle: true,
         ),
         body: SingleChildScrollView(
         child:Container(

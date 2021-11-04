@@ -1,3 +1,4 @@
+import 'package:badges/badges.dart';
 import 'package:flutter/material.dart';
 import 'package:nu_ready/view/Responders/respondersDrawer.dart';
 import 'package:nu_ready/view/Responders/respondersHome.dart';
@@ -71,6 +72,7 @@ class _respondersHomePageState extends State<respondersHomePage> {
               ),
               title: new Text("Home",
                   style: TextStyle(
+                    fontFamily: 'Comfortaa',
                     fontSize: 12 ,
                     color: _selectedIndex == 0
                         ? kFont
@@ -87,6 +89,7 @@ class _respondersHomePageState extends State<respondersHomePage> {
             ),
               title: new Text("Report",
                   style: TextStyle(
+                    fontFamily: 'Comfortaa',
                     fontSize: 12 ,
                     color: _selectedIndex == 1
                         ? kFont
@@ -102,6 +105,7 @@ class _respondersHomePageState extends State<respondersHomePage> {
             ),
               title: new Text("",
                   style: TextStyle(
+                    fontFamily: 'Comfortaa',
                     fontSize: 0,
                     color: _selectedIndex == 2
                         ? kFont
@@ -116,6 +120,7 @@ class _respondersHomePageState extends State<respondersHomePage> {
             ),
               title: new Text("View Profile",
                   style: TextStyle(
+                    fontFamily: 'Comfortaa',
                     fontSize: 12 ,
                     color: _selectedIndex == 3
                         ? kFont
@@ -130,7 +135,8 @@ class _respondersHomePageState extends State<respondersHomePage> {
             ),
               title: new Text("Safety Guides",
                   style: TextStyle(
-                    fontSize: 11,
+                    fontFamily: 'Comfortaa',
+                    fontSize: 10,
                     color: _selectedIndex == 4
                         ? kFont
                         : Colors.white,)
@@ -145,9 +151,17 @@ class _respondersHomePageState extends State<respondersHomePage> {
           title:
           Text("NU-Ready",
             style: TextStyle(
+              fontFamily: 'Comfortaa',
               color: kFont,
               fontSize: 16,
             ),),
+          actions: [
+            Padding(padding: EdgeInsets.all(10  ),
+            child:Badge(
+            badgeContent: Text('3'),
+            child: Icon(Icons.notification_add),
+                )
+          )],
         ),
         drawer:
         respondersDrawer(),

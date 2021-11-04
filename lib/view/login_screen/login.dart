@@ -16,6 +16,8 @@ import 'package:nu_ready/view/signup_screen/student.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 
+import 'forgotPassword.dart';
+
 class loginPage extends StatefulWidget {
 
 
@@ -29,7 +31,6 @@ class _loginPageState extends State<loginPage> {
   FocusNode myFocusNode = new FocusNode();
   GlobalKey<FormState> _formKeys = GlobalKey<FormState>();
   TextEditingController _passwordController = new TextEditingController();
-  bool _obscureText = true;
   Student student = Student('', '', 0, '','', '', '', '', '','');
   Faculty faculty = Faculty();
   Officer officer = Officer();
@@ -44,7 +45,7 @@ class _loginPageState extends State<loginPage> {
     };
     String body = json.encode(data);
       final response = await http.post(
-      Uri.parse('http://192.168.254.198:3000/users/signin'),
+      Uri.parse('http://192.168.1.6:3000/users/signin'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
@@ -56,7 +57,8 @@ class _loginPageState extends State<loginPage> {
       prefs.setString('id', studentFetch.id);
       prefs.setString('name', "${studentFetch.fname} ${studentFetch.lname}");
       prefs.setString('studentNo', studentFetch.studentNo);
-      prefs.setString('sectionMo', studentFetch.college);
+      prefs.setString('sectionMo', studentFetch.section);
+      prefs.setString('college',studentFetch.college);
       prefs.setString('imahe',studentFetch.img);
       prefs.setInt('contact', studentFetch.contact);
       Navigator.pushAndRemoveUntil(context, MaterialPageRoute(
@@ -68,6 +70,7 @@ class _loginPageState extends State<loginPage> {
       saves();
     }
   }
+
   Future<void> _showMyDialog() async {
     return showDialog<void>(
       context: context,
@@ -116,7 +119,7 @@ class _loginPageState extends State<loginPage> {
 
     String body = json.encode(data);
     response = await http.post(
-      Uri.parse('http://192.168.254.198:3000/faculty/signin'),
+      Uri.parse('http://192.168.1.6:3000/faculty/signin'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
@@ -152,7 +155,7 @@ class _loginPageState extends State<loginPage> {
 
     String body = json.encode(data);
     response = await http.post(
-      Uri.parse('http://192.168.254.198:3000/officer/signin'),
+      Uri.parse('http://192.168.1.6:3000/officer/signin'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
@@ -187,7 +190,7 @@ class _loginPageState extends State<loginPage> {
 
     String body = json.encode(data);
     response = await http.post(
-      Uri.parse('http://192.168.254.198:3000/responders/signin'),
+      Uri.parse('http://192.168.1.6:3000/responders/signin'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
@@ -229,6 +232,16 @@ class _loginPageState extends State<loginPage> {
         textColor: Colors.white,
         fontSize: 16.0);
   }
+
+  bool _obscureText = true;
+
+  void _toggle() {
+    setState(() {
+      _obscureText = !_obscureText;
+    });
+  }
+
+
   @override
   Widget build(BuildContext context) {
     double height_var = MediaQuery.of(context).size.height;
@@ -246,11 +259,11 @@ class _loginPageState extends State<loginPage> {
 //    TODO:  pwede pa maglagay ng any button or any design if kailangan hehehez
           ),
           body: SingleChildScrollView(
-            child: Container(
-              height: height_var,
-              width: double.infinity,
-              margin: EdgeInsets.only(left: 10, right: 10),
-              padding: EdgeInsets.symmetric(vertical: 40),
+//            child: Container(
+//              height: height_var,
+//              width: double.infinity,
+//              margin: EdgeInsets.only(left: 10, right: 10),
+//              padding: EdgeInsets.symmetric(vertical: 40),
               child: Column(
                 children: <Widget>[
                   Column(
@@ -264,9 +277,9 @@ class _loginPageState extends State<loginPage> {
                             child: Center(
                               child: Container(
 //                                TODO: EXAMPLE LANG YUNG LOGO DITO GALING SA NETWORK
-                                child: Image.asset("assets/icons/mainLogo.png"),
-                                height: 300,
-                                width: 300,
+                                child: Image.asset("assets/icons/circle_logo.png"),
+                                height: 250.0,
+                                width: 250.0,
                               ),
                             ),
                           ),
@@ -279,6 +292,7 @@ class _loginPageState extends State<loginPage> {
                             style: TextStyle(
                               fontSize: 30,
                               fontWeight: FontWeight.bold,
+                              fontFamily: 'Comfortaa',
                             ),
                           )),
                           Center(
@@ -290,7 +304,8 @@ class _loginPageState extends State<loginPage> {
                                     height: height_var / 20,
                                   ),
                                   Container(
-                                    width: width_var / 1.2,
+//                                    width: width_var / 1.2,
+                                    width: 300.0,
                                     child: TextFormField(
                                       decoration: InputDecoration(
                                         labelText: 'Email',
@@ -328,7 +343,7 @@ class _loginPageState extends State<loginPage> {
                                         if (!(value.contains(
                                             RegExp("\b*@students.national-u\.edu.ph\$")) || value.contains(
                                             RegExp("\b*@national-u\.edu.ph\$")))){
-                                          return "Sorry, we don't recognize this email address";
+                                          return "Invalid email or password";
                                         }
                                       },
                                       // onSaved: (value) => _password = value,
@@ -338,11 +353,15 @@ class _loginPageState extends State<loginPage> {
                                     height: width_var / 15,
                                   ),
                                   Container(
-                                    width: width_var / 1.2,
+//                                    width: width_var / 1.2,
+                                    width: 300.0,
                                     child: TextFormField(
                                       decoration: InputDecoration(
                                         labelText: 'Password',
                                         filled: true,
+                                        suffixIcon: IconButton(onPressed: (){
+                                          _toggle();
+                                        },icon:Icon(Icons.remove_red_eye),color: Colors.black,),
                                         prefixIcon: new Icon(
                                           Icons.lock,
                                           color: Colors.black,
@@ -376,15 +395,18 @@ class _loginPageState extends State<loginPage> {
                                       validator: (value) {
                                         if (!value.contains(RegExp(
                                             r'^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])[\w~@#$%^&*+=`|{}:;!.?\"()\/\\[\]-]{8,25}$'))) {
-                                          return 'Invalid password';
+                                          return 'Invalid email or password';
                                         }
                                       }
                                       // onSaved: (value) => _password = value,
                                     ),
                                   ),
                                   SizedBox(
-                                    height: height_var / 30,
+                                    height: height_var / 70,
                                   ),
+                                TextButton(onPressed: (){
+                                  Navigator.push(context,new MaterialPageRoute(builder: (context) => forgotPasswordPage(),));
+                                }, child: Text('Forgot Password?',style: TextStyle(  color: Color(0xFF2353FF),),)),
                                   Padding(
                                     padding:
                                         EdgeInsets.symmetric(horizontal: 10),
@@ -394,8 +416,9 @@ class _loginPageState extends State<loginPage> {
                                         borderRadius: BorderRadius.circular(10),
                                       ),
                                       child: MaterialButton(
-                                        minWidth: width_var / 1.2,
-                                        height: height_var / 13,
+                                        minWidth: 300.0,
+//                                        minWidth: width_var / 1.2,
+                                        height: 50.0,
                                         onPressed: () {
                                           if(_formKeys.currentState.validate()) {
                                             _showMyDialog();
@@ -419,6 +442,9 @@ class _loginPageState extends State<loginPage> {
                                         ),
                                       ),
                                     ),
+                                  ),
+                                  SizedBox(
+                                    height: 15,
                                   ),
                                   Padding(
                                     padding: const EdgeInsets.all(5.0),
@@ -449,6 +475,7 @@ class _loginPageState extends State<loginPage> {
                                                 fontSize: 14,
                                               )),
                                         ),
+
 //                                        InkWell(
 //                                          onTap: () {
 //                                            Navigator.push(
@@ -466,8 +493,11 @@ class _loginPageState extends State<loginPage> {
 //                                              )),
 //                                        ),
                                       ],
+
                                     ),
-                                  )
+
+                                  ),
+
                                 ],
                               ),
                             ),
@@ -478,7 +508,7 @@ class _loginPageState extends State<loginPage> {
                   )
                 ],
               ),
-            ),
+//            ),
           ),
         ),
       ),

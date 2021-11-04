@@ -4,38 +4,36 @@ import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:nu_ready/view/login_screen/login.dart';
 import 'package:nu_ready/view/Chats_UI/mainChatUI.dart';
+import 'package:nu_ready/view/signup_screen/shared/constants.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'announcementFaculty.dart';
 
-
 class FacultyDrawer extends StatefulWidget {
-
 //TODO function para sa picture, name, faculty no. and dagdag ng student list na list tile.
-
 
   @override
   _FacultyDrawerState createState() => _FacultyDrawerState();
 }
 
 class _FacultyDrawerState extends State<FacultyDrawer> {
-
-  String id="asdas";
-  String name="STEVEEE";
+  String id = "asdas";
+  String name = "STEVEEE";
   String studentNo = "xxx";
   String section;
   String verify = "true";
-  String empID;
+  String empID="";
   String img;
   @override
   void initState() {
     super.initState();
     getUserID();
   }
-  Future<Null> getUserID()async {
+
+  Future<Null> getUserID() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     setState(() {
-      id =prefs.getString("ids");
+      id = prefs.getString("ids");
       name = prefs.getString("fullname");
       empID = prefs.getString("empID");
       img = prefs.getString("imahe");
@@ -44,6 +42,7 @@ class _FacultyDrawerState extends State<FacultyDrawer> {
     print(name);
     print(empID);
   }
+
   Future<void> _showMyDialog() async {
     return showDialog<void>(
       context: context,
@@ -58,7 +57,9 @@ class _FacultyDrawerState extends State<FacultyDrawer> {
                 ListBody(
                   children: const <Widget>[
 //                    Icon(Icons.email,size: 24.0,),
-                    SizedBox(height: 10.0,),
+                    SizedBox(
+                      height: 10.0,
+                    ),
                     Text('Are you sure you want to log out?'),
                   ],
                 ),
@@ -73,7 +74,8 @@ class _FacultyDrawerState extends State<FacultyDrawer> {
                 prefs.clear();
                 print("EXIIIIIIIIIIIIT: ${prefs.getString("id")}");
                 print("EXIIIIIIIIIIIIT name: ${prefs.getString("name")}");
-                print("EXIIIIIIIIIIIIT student num: ${prefs.getString("studentNo")}");
+                print(
+                    "EXIIIIIIIIIIIIT student num: ${prefs.getString("studentNo")}");
                 Navigator.pushAndRemoveUntil(context, MaterialPageRoute(
                   builder: (BuildContext context) {
                     return loginPage();
@@ -92,13 +94,15 @@ class _FacultyDrawerState extends State<FacultyDrawer> {
       },
     );
   }
+
   Uint8List bytesImage;
-  Image base64ToImage(String img){
+  Image base64ToImage(String img) {
     print(img);
     String imgString = img;
     bytesImage = Base64Decoder().convert(imgString);
     return Image.memory(bytesImage);
   }
+
   @override
   Widget build(BuildContext context) {
 //    StudentFetch user = _users[0];
@@ -125,27 +129,19 @@ class _FacultyDrawerState extends State<FacultyDrawer> {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       GestureDetector(
-//                        onTap: (){
-//                          setState(() {
-//                            Navigator.push(context, new MaterialPageRoute(builder: (context) =>  HomePage()));
-//                          });
-//                          print('im here');
-//                        },
-                        child: CircleAvatar(
-//              TODO DITO YUNG IMAGE
-                          child: ClipOval(
-                            child: Container(
-                              color: Colors.lightBlue,
-
-                              child: Center(child: img == null ||img==""?Image(image: AssetImage('assets/images/no.png')):base64ToImage(img)),
-                            ),
+                        child: Container(
+                          width: 100,
+                          height: 100,
+                          decoration: BoxDecoration(
+                            border:
+                                Border.all(color: Colors.blueAccent, width: 2),
                           ),
-                          backgroundColor: Colors.black,
-                          radius: 50,
+                          child: img == null || img == ""
+                              ? Image(image: AssetImage('assets/images/no.png'))
+                              : base64ToImage(img),
                         ),
                       ),
                       const SizedBox(width: 15),
-
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -154,13 +150,14 @@ class _FacultyDrawerState extends State<FacultyDrawer> {
 //                    TODO DITO YUNG NAME
                             Text(name
 //                    style: ,
-                            ),
+                                ),
                             const SizedBox(height: 4),
 //                    TODO DITO NAMAN STUDENT NUMBER
-                            Text(id,
+                            Text(
+                              empID,
 ////                    style: ,
                             ),
-
+                            Text('Faculty')
                           ],
                         ),
                       ),
@@ -169,53 +166,58 @@ class _FacultyDrawerState extends State<FacultyDrawer> {
                 ),
                 new ListTile(
                   onTap: () {
-                    Navigator.push(
-                        context,MaterialPageRoute(builder: (context) => MainChatUI()));
+                    Navigator.push(context,
+                        MaterialPageRoute(builder: (context) => MainChatUI()));
                   },
-                  leading: new ImageIcon(AssetImage("assets/icons/ic-inbox-title.png")),
-                  title: new Text("Inbox",
+                  leading:
+                      new ImageIcon(AssetImage("assets/icons/icons_inbox.png")),
+                  title: new Text(
+                    "Inbox",style: textStyleTitle,
 //            style: ,)
                   ),
                 ),
                 new ListTile(
                   onTap: () {
                     Navigator.push(
-                        context,MaterialPageRoute(builder: (context) => announcementPageFaculty()));
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => announcementPageFaculty()));
                   },
-                  leading: new ImageIcon(AssetImage("assets/icons/ic-inbox-title.png")),
-                  title: new Text("Faculty Announcements",
+                  leading: new ImageIcon(
+                      AssetImage("assets/icons/icons_announcement.png")),
+                  title: new Text(
+                    "Faculty Announcements",style: textStyleTitle,
 //            style: ,)
                   ),
                 ),
-
               ],
             ),
           ),
           // This container holds the align
           Container(
-            // This align moves the children to the bottom
+              // This align moves the children to the bottom
               child: Align(
                   alignment: FractionalOffset.bottomCenter,
                   child: Container(
                       child: Column(
-                        children: <Widget>[
-                          new ListTile(
-                            leading: const Icon(CupertinoIcons.square_arrow_left,
-                              color: Colors.red,),
-                            title: new Text('Log out',
-                              style: TextStyle(
-                                color: Colors.red,
-                              ),
-                            ),
-                            onTap: () async{
-                              _showMyDialog();
-                            },
-                          )
-                        ],
+                    children: <Widget>[
+                      new ListTile(
+                        leading: const Icon(
+                          CupertinoIcons.square_arrow_left,
+                          color: Colors.red,
+                        ),
+                        title: new Text(
+                          'Log out',
+                          style: TextStyle(
+                            color: Colors.red,
+                          ),
+                        ),
+                        onTap: () async {
+                          _showMyDialog();
+                        },
                       )
-                  )
-              )
-          )
+                    ],
+                  ))))
         ],
       ),
     );

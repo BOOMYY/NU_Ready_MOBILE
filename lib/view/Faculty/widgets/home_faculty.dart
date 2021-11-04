@@ -5,6 +5,7 @@ import 'package:nu_ready/view/Faculty/widgets/status_list.dart';
 import 'package:nu_ready/view/Faculty/widgets/verify_students.dart';
 import 'package:nu_ready/view/home/widgets/announcement.dart';
 import 'package:nu_ready/view/home/widgets/home_drawer.dart';
+import 'package:nu_ready/view/signup_screen/shared/constants.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 
@@ -15,9 +16,9 @@ class homeFaculty extends StatefulWidget {
 
 class _homeFacultyState extends State<homeFaculty> with SingleTickerProviderStateMixin{
   TabController _tabcontroller;
-  String id;
+  String id="";
   String name = "x";
-  String empID;
+  String empID="";
 
   Future<Null> getUserID()async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -59,7 +60,7 @@ class _homeFacultyState extends State<homeFaculty> with SingleTickerProviderStat
                 Image.asset("assets/icons/ic-title-safety-guides.png", height: 30,
                 ),
                 const SizedBox(width: 10),
-                Text("STUDENT LIST")
+                Text("STUDENT LIST",style: textStyleTitle,)
               ],
             ),
             centerTitle: true,
@@ -92,7 +93,7 @@ class _homeFacultyState extends State<homeFaculty> with SingleTickerProviderStat
                 controller: _tabcontroller,
                 children: <Widget>[
                   announcementPage(),
-                  Status_List(),
+                  StatusList(),
 
                 ],
               ),

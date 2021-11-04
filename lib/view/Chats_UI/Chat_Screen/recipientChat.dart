@@ -71,7 +71,7 @@ class _recipientChatState extends State<recipientChat> {
 
     String body = json.encode(data);
     http.Response response = await http.post(Uri.parse(
-        'http://192.168.254.198:3000/conversation/'),
+        'http://192.168.1.6:3000/conversation/'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
@@ -113,7 +113,7 @@ class _recipientChatState extends State<recipientChat> {
 
     String body = json.encode(data);
     http.Response response = await http.post(Uri.parse(
-        'http://192.168.254.198:3000/message'),
+        'http://192.168.1.6:3000/message'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
@@ -131,7 +131,7 @@ class _recipientChatState extends State<recipientChat> {
     };
     String body = json.encode(data);
       response = await http.post(
-      Uri.parse('http://192.168.254.198:3000/users/findEmail'),
+      Uri.parse('http://192.168.1.6:3000/users/findEmail'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
@@ -151,7 +151,7 @@ class _recipientChatState extends State<recipientChat> {
 
     String body = json.encode(data);
     response = await http.post(
-      Uri.parse('http://192.168.254.198:3000/faculty/findEmail'),
+      Uri.parse('http://192.168.1.6:3000/faculty/findEmail'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
@@ -173,7 +173,7 @@ class _recipientChatState extends State<recipientChat> {
 
     String body = json.encode(data);
     response = await http.post(
-      Uri.parse('http://192.168.254.198:3000/officer/findEmail'),
+      Uri.parse('http://192.168.1.6:3000/officer/findEmail'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
@@ -194,7 +194,7 @@ class _recipientChatState extends State<recipientChat> {
 
     String body = json.encode(data);
     response = await http.post(
-      Uri.parse('http://192.168.254.198:3000/responders/findEmail'),
+      Uri.parse('http://192.168.1.6:3000/responders/findEmail'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
