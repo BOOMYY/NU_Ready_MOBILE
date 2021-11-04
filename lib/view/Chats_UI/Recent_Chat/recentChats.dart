@@ -99,23 +99,28 @@ class _ConvoState extends State<Convo> {
           ),
           child:
           _conversation?.isEmpty ?? true ?
-          Center(
-            child:
-            SingleChildScrollView(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: <Widget>[
-                  Image.asset('assets/images/1/empty_inbox.png',height: 250,width: 250,),
-                  Text("There are no new messages",
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                      color: Colors.black54,
-                    ),),
-                  Text("it seems no message in your box",style: TextStyle(color: Colors.grey,fontSize: 14),),
-                ],
-              ),
+          RefreshIndicator(
+            onRefresh: _refreshInbox,
+            child: ListView(
+              children:[
+                Center(
+                  heightFactor: 1.3,
+                child:
+                Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: <Widget>[
+                    Image.asset('assets/images/1/empty_inbox.png',height: 250,width: 250,),
+                    Text("There are no new messages",
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                        color: Colors.black54,
+                      ),),
+                    Text("it seems no message in your box",style: TextStyle(color: Colors.grey,fontSize: 14),),
+                  ],
+                ),
+              )],
             ),
           ): ListView.builder(
               itemCount: null == _conversation ? 0 : _conversation.length,

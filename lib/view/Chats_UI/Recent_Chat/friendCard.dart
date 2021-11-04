@@ -47,7 +47,8 @@ class _FriendCardState extends State<FriendCard> {
             color: Colors.red,
             icon: Icons.delete,
             onTap: (){
-                deleteConvo();
+                deleteConvo().then((value) => _refreshChat());
+                
             },
           )
         ],
@@ -57,8 +58,8 @@ class _FriendCardState extends State<FriendCard> {
           children: <Widget>[
             ListTile(
               leading: const Icon(Icons.message),
-              title: Text('${name}'),
-              subtitle: Text('${email}'),
+              title: name==null?Text('Loading'):Text('${name}'),
+              subtitle: email==null?Text('Loading'):Text('${email}'),
             ),
           ])
     )));
@@ -111,9 +112,10 @@ class _FriendCardState extends State<FriendCard> {
   }
 
   Future<Null> _refreshChat() async {
-    return fetchFriendData().then((users) {
+    return fetchFriendData().then((friendData){
       setState(() {
-        friendData = users;
+        this.name = '${friendData.fname} ${friendData.lname}';
+        this.email = '${friendData.email}';
       });
     });
   }

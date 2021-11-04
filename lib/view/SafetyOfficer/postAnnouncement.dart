@@ -158,7 +158,7 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
       controller: _subj,
       decoration: InputDecoration(
           border: OutlineInputBorder(
-              borderRadius: BorderRadius.all(Radius.circular(10)
+              borderRadius: BorderRadius.all(Radius.circular(5)
               )),
           isDense: true,                      // Added this
           contentPadding: EdgeInsets.all(10),
@@ -386,7 +386,7 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
                         style: ElevatedButton.styleFrom(
                             primary: kPrimaryColor,
                             shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.all(Radius.circular(15)))
+                                borderRadius: BorderRadius.all(Radius.circular(5)))
                         ),
                         onPressed: ()  {
                           if(_formKey.currentState.validate()){

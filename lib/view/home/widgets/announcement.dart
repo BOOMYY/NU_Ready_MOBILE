@@ -162,25 +162,31 @@ class _announcementPageState extends State<announcementPage> {
         onRefresh: _refreshAnnouncement,
         child: Container(
               color: Colors.white,
-              child: 
+              child:
               _users?.isEmpty ?? true ?
-              Center(
-                child:
-                SingleChildScrollView(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: <Widget>[
-                      Image.asset('assets/images/1/empty_announcement.png',height: 250,width: 250,),
-                      Text("No announcement for today",
-                        style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                            color: Colors.black54,
-                      ),),
-                      Text("Enjoy the class",style: TextStyle(color: Colors.grey,fontSize: 14),),
-                    ],
-                  ),
+              RefreshIndicator(
+                onRefresh: _refreshAnnouncement,
+                child: ListView(
+                  children: [Center(
+                    heightFactor: 1.3,
+                    child:
+                    SingleChildScrollView(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: <Widget>[
+                          Image.asset('assets/images/1/empty_announcement.png',height: 250,width: 250,),
+                          Text("No announcement for today",
+                            style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                                color: Colors.black54,
+                          ),),
+                          Text("Enjoy the class",style: TextStyle(color: Colors.grey,fontSize: 14),),
+                        ],
+                      ),
+                    ),
+                  ),]
                 ),
               ): ListView.builder(
                 itemCount: null == _users ? 0 : _users.length,

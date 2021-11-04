@@ -26,7 +26,7 @@ class _facultySOSState extends State<facultySOS> {
   bool torchIsOn=false;
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   List<String> currentBldg =['Main Building', 'Annex', 'JMB'];
-  final List<String> floors = ['1st Floor', '2nd Floor', '3rd Floor', '4th Floor', '5th Floor', '6th Floor', '7th Floor', '8th Floor','9th Floor','10th Floor','11th Floor','12th Floor','13th Floor','14th Floor'];
+  final List<String> floors = ['1st Floor', '2nd Floor', '3rd Floor', '4th Floor', '5th Floor', '6th Floor', '7th Floor', '8th Floor','9th Floor','10th Floor','11th Floor','12th Floor'];
 
   AudioCache player;
   static const timerFinishedAudio = "purge.mp3";
@@ -146,13 +146,13 @@ class _facultySOSState extends State<facultySOS> {
               selectedBldg = val;
               report.building  = selectedBldg;
               if(selectedBldg == currentBldg[0]){
-                FloorList = floors.sublist(0,floors.length-6);
+                FloorList = floors.sublist(0,floors.length-4);
                 print(report.building);
               }else if(selectedBldg == currentBldg[1]){
                 FloorList = floors.sublist(0,floors.length);
                 print(report.building);
               }else if(selectedBldg == currentBldg[2]){
-                FloorList = floors.sublist(0,floors.length-9);
+                FloorList = floors.sublist(0,floors.length-7);
                 print(report.building);
               }else{
                 FloorList = [];
