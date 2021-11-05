@@ -119,7 +119,7 @@ class _forgotPasswordPageState extends State<forgotPasswordPage> {
   }
 
   String OTP = "";
-
+  String anotherEmail ="";
   void generateOTP() {
     int min = 100000;
     int max = 999999;
@@ -130,38 +130,40 @@ class _forgotPasswordPageState extends State<forgotPasswordPage> {
   }
 
   void sendOTP() async {
-    String username = "nuready.mobile.auth2021@gmail.com";
-    String password = "Nuready2021";
-    final smtpServer = gmail(username, password);
 
-    final message = Message()
-      ..from = Address(username)
-      ..recipients.add(email.text)
-      ..subject = 'NU Ready App email verification'
-      ..html =
-          "<h3>Hey there ${name}!\nHere's your one-time password:</h3>\n<h1>${OTP}</h1>";
+      generateOTP();
+      String username = "nuready.mobile.auth2021@gmail.com";
+      String password = "Nuready2021";
+      final smtpServer = gmail(username, password);
 
-    try {
-      final sendReport = await send(message, smtpServer);
-      Fluttertoast.showToast(
-          msg: "OTP sent please check your mail",
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.BOTTOM,
-          backgroundColor: Colors.blue,
-          textColor: Colors.white,
-          fontSize: 16.0);
-      print('OTP sent');
-    } on MailerException catch (e) {
-      Fluttertoast.showToast(
-          msg: "Error sending OTP, please try again",
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.BOTTOM,
-          backgroundColor: Colors.blue,
-          textColor: Colors.white,
-          fontSize: 16.0);
-      print('OTP not sent\n' + e.toString());
-    }
-  }
+      final message = Message()
+        ..from = Address(username)
+        ..recipients.add(email.text)
+        ..subject = 'NU Ready App email verification'
+        ..html =
+            "<h3>Hey there ${name}!\nHere's your one-time password:</h3>\n<h1>${OTP}</h1>";
+
+      try {
+        final sendReport = await send(message, smtpServer);
+        Fluttertoast.showToast(
+            msg: "OTP sent please check your mail",
+            toastLength: Toast.LENGTH_SHORT,
+            gravity: ToastGravity.BOTTOM,
+            backgroundColor: Colors.blue,
+            textColor: Colors.white,
+            fontSize: 16.0);
+        print('OTP sent');
+      } on MailerException catch (e) {
+        Fluttertoast.showToast(
+            msg: "Error sending OTP, please try again",
+            toastLength: Toast.LENGTH_SHORT,
+            gravity: ToastGravity.BOTTOM,
+            backgroundColor: Colors.blue,
+            textColor: Colors.white,
+            fontSize: 16.0);
+        print('OTP not sent\n' + e.toString());
+
+  }}
 
   var verified = false;
 
@@ -203,11 +205,9 @@ class _forgotPasswordPageState extends State<forgotPasswordPage> {
                             textInputAction: TextInputAction.next,
                             controller: email,
                             validator: (value) {
-//                            if (!emailText.contains(RegExp("\b*@students.national-u\.edu.ph\$"))) {
-//                              return 'Sorry we dont recognize this email';
-//                            }else if(!emailText.contains(RegExp("\b*@national-u\.edu.ph\$"))){
-//                              return 'Sorry we dont recognize this email';
-//                            }
+                            if (value.isEmpty) {
+                              return "Email Can't Be Empty";
+                            }
                             },
                             onChanged: (value) {
 //                  student.email = value;
@@ -218,22 +218,32 @@ class _forgotPasswordPageState extends State<forgotPasswordPage> {
                             decoration: textInputDecoration.copyWith(
                                 suffixIcon: TextButton(
                                     child: Text('Send OTP'),
+
                                     onPressed: () {
-                                      studentFindByEmail().then((value) =>
-                                          facultyFindByEmail().then((value) =>
-                                              officerFindByEmail().then((value) =>
-                                                  respondersFindByEmail()
-                                                      .then((value) {
-                                                    if (!(userID == null)) {
-                                                      generateOTP();
-                                                      print('OTP: ${OTP}');
-                                                      sendOTP();
-                                                      print(userID);
-                                                      print(userType);
-                                                    }
-                                                  }))));
-                                      //sendOTP()
-                                    }))),
+                                      if(!(email.text.contains(RegExp("\b*@students.national-u\.edu.ph\$"))||email.text.contains(RegExp("\b*@national-u\.edu.ph\$")))){
+                                        Fluttertoast.showToast(
+                                            msg: "Sorry, we cant recognize this email",
+                                            toastLength: Toast.LENGTH_SHORT,
+                                            gravity: ToastGravity.BOTTOM,
+                                            backgroundColor: Colors.red,
+                                            textColor: Colors.white,
+                                            fontSize: 16.0);
+                                      }else {
+                                        studentFindByEmail().then((value) =>
+                                            facultyFindByEmail().then((value) =>
+                                                officerFindByEmail().then((
+                                                    value) =>
+                                                    respondersFindByEmail()
+                                                        .then((value) {
+                                                      if (!(userID == null)) {
+                                                        print('OTP: ${OTP}');
+                                                        sendOTP();
+                                                        print(userID);
+                                                        print(userType);
+                                                      }
+                                                    }))));
+                                        //sendOTP()
+                                      }}))),
                         SizedBox(
                           height: 10,
                         ),
@@ -258,12 +268,20 @@ class _forgotPasswordPageState extends State<forgotPasswordPage> {
                             child: ElevatedButton(
                           onPressed: () {
                             if (_formKeys.currentState.validate()) {
-                              if (verified) {
+                              if (verified==true) {
                                 Navigator.push(
                                     context,
                                     new MaterialPageRoute(
                                         builder: (context) =>
                                             newPasswordPage(userID, userType)));
+                              }else{
+                                Fluttertoast.showToast(
+                                    msg: "Sorry, wrong otp",
+                                    toastLength: Toast.LENGTH_SHORT,
+                                    gravity: ToastGravity.BOTTOM,
+                                    backgroundColor: Colors.red,
+                                    textColor: Colors.white,
+                                    fontSize: 16.0);
                               }
                             }
                           },
