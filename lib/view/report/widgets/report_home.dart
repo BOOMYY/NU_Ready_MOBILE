@@ -122,7 +122,6 @@ class _Report_HomeState extends State<Report_Home> {
       padding: const EdgeInsets.all(5.0),
       child: Container(
         child: SizedBox(
-          width: MediaQuery.of(context).size.width,
           child: DropdownButtonFormField(
             decoration: InputDecoration(
               hintText: "Report type*",
@@ -175,7 +174,6 @@ class _Report_HomeState extends State<Report_Home> {
       padding: const EdgeInsets.all(5.0),
       child: Container(
         child: SizedBox(
-          width: 300,
           child: DropdownButtonFormField(
             decoration: InputDecoration(
               hintText: "Select possible report/threat*",
@@ -217,7 +215,6 @@ class _Report_HomeState extends State<Report_Home> {
       padding: const EdgeInsets.all(5.0),
       child: Container(
         child: SizedBox(
-          width: MediaQuery.of(context).size.width,
           child: DropdownButtonFormField<String>(
             decoration: InputDecoration(
               hintText: "Select building*",
@@ -272,7 +269,6 @@ class _Report_HomeState extends State<Report_Home> {
       padding: const EdgeInsets.all(5.0),
       child: Container(
         child: SizedBox(
-          width: MediaQuery.of(context).size.width,
           child: DropdownButtonFormField(
             decoration: InputDecoration(
               hintText: "Select floor level*",
@@ -312,7 +308,6 @@ class _Report_HomeState extends State<Report_Home> {
       padding: const EdgeInsets.all(8.0),
       child: Container(
         child: SizedBox(
-          width: 300,
           child: TextFormField(
             controller: _message,
             textInputAction: TextInputAction.next,
