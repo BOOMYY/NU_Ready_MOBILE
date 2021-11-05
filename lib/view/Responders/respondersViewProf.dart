@@ -319,7 +319,7 @@ class _updateDialogState extends State<updateDialog> {
     };
     String body = json.encode(data);
     http.Response response = await http.patch(
-      Uri.parse('http://192.168.254.198:3000/responders/${id}'),
+      Uri.parse('http://192.168.1.6:3000/responders/${id}'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
