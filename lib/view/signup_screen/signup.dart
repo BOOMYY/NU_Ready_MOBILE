@@ -162,11 +162,12 @@ class _SignupPageState extends State<SignupPage> {
     };
     String body = json.encode(data);
     http.Response response = await http.post(
-      Uri.parse('http://192.168.1.6:3000/faculty/signUp'),
+      Uri.parse('http://192.168.1.6:3000/faculty/signupmob'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
     print(response.body);
+    print(response.statusCode);
     if (response.statusCode == 201) {
       Fluttertoast.showToast(
           msg: "Sign Up Successfully",
@@ -200,10 +201,11 @@ class _SignupPageState extends State<SignupPage> {
       "contact": responders.contact,
       "img": responders.img = "",
       "college": selectedDepartment,
+      "pwd": _pwd,
     };
     String body = json.encode(data);
     http.Response response = await http.post(
-      Uri.parse('http://192.168.1.6:3000/responders/signup'),
+      Uri.parse('http://192.168.1.6:3000/responders/signupmob'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
@@ -310,6 +312,30 @@ class _SignupPageState extends State<SignupPage> {
             },
             onChanged: (value) {
               student.studentNo = value;
+            },
+            decoration: textInputDecoration),
+      ],
+    );
+  }
+
+  Widget respondersID() {
+    return Column(
+      children: <Widget>[
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Text('Employee or Faculty ID'),
+        ),
+        TextFormField(
+            textInputAction: TextInputAction.next,
+            keyboardType: TextInputType.number,
+            controller: facultyNo,
+            validator: (String value) {
+              if (value.isEmpty) {
+                return 'Invalid faculty number';
+              }
+            },
+            onChanged: (value) {
+              responders.employeeID = value;
             },
             decoration: textInputDecoration),
       ],
@@ -948,7 +974,7 @@ class _SignupPageState extends State<SignupPage> {
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              selectedUsers == 'Student' ? studentNO() : facultyID(),
+              selectedUsers == 'Student' ? studentNO() : selectedUsers == "Faculty"?facultyID():respondersID(),
               selectedUsers != 'Responder'
                   ? Center(
                       child: Text(

@@ -27,7 +27,7 @@ class _announcementPageState extends State<announcementPage> {
   bool _loading;
   String names;
   bool dates;
-  String id;
+  String id,ids,usersName,respondersID,officerID,currentUser,currentUserName;
   @override
   void initState() {
     fetchData();
@@ -55,42 +55,88 @@ class _announcementPageState extends State<announcementPage> {
   }
 
 
-  Future<Null> getUserName() async {
+  Future<String> getCurrentUser() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    setState(() {
-      names=prefs.getString("fullname");
-      id= prefs.getString("id");
-      if(id==null){
-        id=prefs.getString("ids");
-      }else if(id==null){
-        id=prefs.getString("respondersID");
-      }else if(id==null){
-        id=prefs.getString("officerID");
-      }
-      if(names==null){
-        names=prefs.getString("name");
-      }else if(id==null){
-        names=prefs.getString("");
-      }
-    });
-    print("im here" + id.toString());
+    String currentUser;
+
+    if (prefs.getString('id') != null) {
+      currentUser = prefs.getString('id');
+    }else if(prefs.getString('ids') != null){
+      currentUser = prefs.getString('ids');
+    }else if (prefs.getString('officerID') != null){
+      currentUser = prefs.getString('officerID');
+    }
+    else{
+      currentUser = prefs.getString('respondersID');
+    }
+    return currentUser;
+  }
+
+  Future<String> getCurrentUserName() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String currentUserName;
+
+    if (prefs.getString('names') != null) {
+      currentUserName = prefs.getString('name');
+    }else{
+      currentUserName = prefs.getString('fullname');
+    }
+    return currentUserName;
   }
 
 
+
+//
+//  Future<Null> getUserName() async {
+//    SharedPreferences prefs = await SharedPreferences.getInstance();
+//    setState(() {
+//      id = prefs.getString("id");
+//      names = prefs.getString("name");
+//    });
+//
+//  }
+//
+//  Future<Null> getFacultyID() async {
+//    SharedPreferences prefs = await SharedPreferences.getInstance();
+//    setState(() {
+//      ids=prefs.getString("ids");
+//      usersName=prefs.getString('fullname');
+//    });
+//  }
+//  Future<Null> getResponders() async {
+//    SharedPreferences prefs = await SharedPreferences.getInstance();
+//    setState(() {
+//      respondersID=prefs.getString("respondersID");
+//      usersName=prefs.getString('fullname');
+//    });
+//
+//  }
+//  Future<Null> getOfficerID() async {
+//    SharedPreferences prefs = await SharedPreferences.getInstance();
+//    setState(() {
+//      officerID=prefs.getString('officerID');
+//      usersName=prefs.getString('fullname');
+//    });
+//  }
+
   void fetchData() async {
-    getUserName();
+//    getUserName();
+//    getFacultyID();
+//    getResponders();
+//    getOfficerID();
+    getCurrentUser();
     final response = await http.get(Uri.parse(
         'http://192.168.1.6:3000/disasterMode/6114c9d243f87609a25495b2'));
     Disaster disaster = Disaster.fromJson(json.decode(response.body));
-    final safe = await http.get(Uri.parse('http://192.168.1.6:3000/safeNotsafe/${id}'));
-    SafeOrUnsafeFetch safeOrUnsafe = SafeOrUnsafeFetch.fromJson(json.decode(safe.body));
+//    final safe = await http.get(Uri.parse('http://192.168.1.6:3000/safeNotsafe/${id!=null?null:ids!=null?ids:respondersID!=null?respondersID:officerID}'));
+    final safe = await http.get(Uri.parse('http://192.168.1.6:3000/safeNotsafe/${currentUser}'));
     print(disaster.disaster);
+    print(safe.body);
 //    print(safe.body);
 //    print('DITO PO AKO${safe.body=='[]'}');
     print("checking" + disaster.date);
     if (response.statusCode == 200) {
         print("ditoooooooooo pumapasok");
-        setState(() {
           if (disaster.disaster == true && safe.body == '[]') {
             WidgetsBinding.instance.addPostFrameCallback((_) async {
               await showDialog<String>(
@@ -104,7 +150,6 @@ class _announcementPageState extends State<announcementPage> {
           } else {
 
           }
-        });
 
 //      if (disaster.disaster == false && disaster.date != date()) {
 //        setState(() {

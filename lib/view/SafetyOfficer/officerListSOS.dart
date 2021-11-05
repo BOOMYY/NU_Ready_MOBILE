@@ -237,8 +237,19 @@ class _SosPageState extends State<SosPage> {
               print(reports.id);
               return Slidable(
                 actionPane: SlidableDrawerActionPane(),
-
-                child: reports.status == _currentValue? Card(
+//                child: reports.status == _currentValue? Card(
+//                  child: Column(
+//                      children: <Widget>[
+//                        CustomListItemTwo(
+//                          announcementType: reports.name,
+//                          message: reports.building+' '+reports.floor,
+//                          publishDate: reports.date,
+//                          publishTime: reports.time,
+//                          status: reports.status,
+//                        ),]
+//                  ),
+//                ):_currentValue=='ALL'?
+                  child:Card(
                   child: Column(
                       children: <Widget>[
                         CustomListItemTwo(
@@ -249,18 +260,7 @@ class _SosPageState extends State<SosPage> {
                           status: reports.status,
                         ),]
                   ),
-                ):_currentValue=='ALL'?Card(
-                  child: Column(
-                      children: <Widget>[
-                        CustomListItemTwo(
-                          announcementType: reports.name,
-                          message: reports.building+' '+reports.floor,
-                          publishDate: reports.date,
-                          publishTime: reports.time,
-                          status: reports.status,
-                        ),]
-                  ),
-                ):Container(),
+                ),
                 secondaryActions:<Widget>[
                   IconSlideAction(
                     caption: 'Resolved',

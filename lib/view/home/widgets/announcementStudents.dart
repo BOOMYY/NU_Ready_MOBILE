@@ -24,7 +24,7 @@ class _announcementPageStudentState extends State<announcementPageStudent> {
   List data;
   List<AnnouncementFetch> _users;
   bool _loading;
-  String names;
+  String names,id,ids,usersName,respondersID,officerID;
 
   @override
   void initState() {
@@ -38,25 +38,44 @@ class _announcementPageStudentState extends State<announcementPageStudent> {
     });
   }
 
+
   Future<Null> getUserName() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     setState(() {
-      names= prefs.getString("fullname");
-      if(names==null){
-        names=prefs.getString("name");
-      }else if(names==null){
-        names=prefs.getString("");
-      }
+      id = prefs.getString("id");
+      names = prefs.getString("name");
     });
-    print("im here" + names.toString());
+
   }
 
+  Future<Null> getFacultyID() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      ids=prefs.getString("ids");
+      usersName=prefs.getString('fullname');
+    });
+  }
+  Future<Null> getResponders() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      respondersID=prefs.getString("respondersID");
+      usersName=prefs.getString('fullname');
+    });
+
+  }
+  Future<Null> getOfficerID() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      officerID=prefs.getString('officerID');
+      usersName=prefs.getString('fullname');
+    });
+  }
 
   void fetchData() async {
     getUserName();
-    final response = await http.get(Uri.parse('http://192.168.254.198:3000/disasterMode/6114c9d243f87609a25495b2'));
+    final response = await http.get(Uri.parse('http://192.168.1.6:3000/disasterMode/6114c9d243f87609a25495b2'));
     Disaster disaster = Disaster.fromJson(json.decode(response.body));
-    final safe = await http.get(Uri.parse('http://192.168.254.198:3000/safeNotsafe/${names}'));
+    final safe = await http.get(Uri.parse('http://192.168.254.198:3000/safeNotsafe/${id!=null?null:ids!=null?ids:respondersID!=null?respondersID:officerID}'));
     //SafeOrUnsafeFetch safeOrUnsafe = SafeOrUnsafeFetch.fromJson(json.decode(safe.body));
     print(disaster.disaster);
     print('DITO PO AKO${safe.body=='[]'}');
@@ -84,7 +103,7 @@ class _announcementPageStudentState extends State<announcementPageStudent> {
   }
   Future<List<AnnouncementFetch>> fetchAnnouncement() async {
     try {
-      final String jsonplaceholder = "http://192.168.254.198:3000/announcementStudent";
+      final String jsonplaceholder = "http://192.168.1.6:3000/announcementStudent";
       final response = await http.get(Uri.parse(jsonplaceholder));
       print(response.body);
 
@@ -122,7 +141,7 @@ class _announcementPageStudentState extends State<announcementPageStudent> {
               height: 30,
             ),
             const SizedBox(width: 10),
-            Text("STUDENTS ANNOUNCEMENTS", style: TextStyle(fontSize: 14,fontFamily: 'Comfortaa'),),
+            Container(child: Text("STUDENTS ANNOUNCEMENTS", style: TextStyle(fontSize: 10,fontFamily: 'Comfortaa'),)),
           ],
         ),
       ),

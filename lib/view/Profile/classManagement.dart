@@ -20,6 +20,7 @@ class ClassManagement extends StatefulWidget {
 class _ClassManagementState extends State<ClassManagement> {
   List<StudentClassFetch> stud;
   String id;
+  String studentClass;
 
 
   @override
@@ -32,6 +33,7 @@ class _ClassManagementState extends State<ClassManagement> {
 
       });
     });
+
   }
 
   Future<Null> getUserID() async {
@@ -56,12 +58,12 @@ class _ClassManagementState extends State<ClassManagement> {
 
   Future<List<StudentClassFetch>> fetchClass() async {
     try {
-      final String jsonplaceholder = "http://192.168.1.6:3000/studentClass/${id}";
+      final String jsonplaceholder = "http://192.168.1.6:3000/studentClass/";
       final response = await http.get(Uri.parse(jsonplaceholder));
       print(response.body);
 
       if(200 == response.statusCode){
-        final List<StudentClassFetch> student = studentClassFromJson(response.body);
+        final List<StudentClassFetch> student = classFromJson(response.body);
         return student;
       } else{
         return List<StudentClassFetch>();
@@ -70,6 +72,34 @@ class _ClassManagementState extends State<ClassManagement> {
     }
   }
 
+
+  Future<List<StudentClassFetch>> getStudentClassData() async {
+
+    try {
+      Map data ={
+        "student_id":"${studentClass}",
+      };
+      String body = json.encode(data);
+      http.Response response = await http.post(Uri.parse(
+          'http://192.168.1.6:3000/studentClass/getByStudentID'),
+        headers: {'Content-Type': 'application/json; charset=utf-8'},
+        body: body,
+      );
+      print("RESPONSE BODY"+response.body);
+      print(response.statusCode);
+      if(200 == response.statusCode){
+        print("asdoasnda");
+        final List<StudentClassFetch> studentData = classFromJson(response.body);
+        print(studentData);
+        return studentData;
+      } else{
+        return List<StudentClassFetch>();
+      }}catch(e){
+      print(e);
+      return List<StudentClassFetch>();
+
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

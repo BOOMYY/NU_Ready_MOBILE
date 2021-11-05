@@ -57,6 +57,8 @@ class _StatusListState extends State<StatusList> {
         getStudentClassData().then((val) {
           setState(() {
             _studentClassData = val;
+            print("ANDITO DAW SI MIKE ${_studentClassData}");
+
           });
         })
         })
@@ -101,22 +103,25 @@ class _StatusListState extends State<StatusList> {
       Map data ={
         "class_id":"${currentClass}",
       };
-
       String body = json.encode(data);
       http.Response response = await http.post(Uri.parse(
           'http://192.168.1.6:3000/studentClass/getByClassId'),
         headers: {'Content-Type': 'application/json; charset=utf-8'},
         body: body,
       );
-      print(response.body);
-
+      print("RESPONSE BODY"+response.body);
+      print(response.statusCode);
       if(200 == response.statusCode){
-        final List<StudentClassFetch> data = studentClassFromJson(response.body);
-        return data;
+        print("asdoasnda");
+        final List<StudentClassFetch> studentData = classFromJson(response.body);
+        print(studentData);
+        return studentData;
       } else{
         return List<StudentClassFetch>();
       }}catch(e){
+      print(e);
       return List<StudentClassFetch>();
+
     }
   }
 
@@ -135,7 +140,6 @@ class _StatusListState extends State<StatusList> {
     print((DateFormat('EEEE').format(date)).toUpperCase());
 
     print('INSIDE checkCurrentSchedule');
-    print(date);
 
     TimeOfDay timeNow = TimeOfDay.now();
     String startHr = startTime.substring(0, 2);
@@ -188,7 +192,8 @@ class _StatusListState extends State<StatusList> {
             hour: int.parse(endHr) + 12, minute: int.parse(endMin));
       }
     }
-
+    print("otid"+ formattedDate);
+    print("TIME NOW"+timeNow.toString());
     int nowInMinutes = timeNow.hour * 60 + timeNow.minute;
     int startTimeInMinutes = timeStart.hour * 60 + timeStart.minute;
     int endTimeInMinutes = timeClose.hour * 60 + timeClose.minute;
@@ -207,7 +212,6 @@ class _StatusListState extends State<StatusList> {
         nowInMinutes < endTimeInMinutes) && (formattedDate == day)) {
       return true;
     }
-
     return false;
 
   }
@@ -222,6 +226,8 @@ class _StatusListState extends State<StatusList> {
           itemCount: null == _studentClassData ? 0 : _studentClassData.length,
           itemBuilder: (context, index) {
             StudentClassFetch data = _studentClassData[index];
+              // ignore: missing_return
+
               return StudentListCard(data.student_id, data.class_id);
             },
         ),

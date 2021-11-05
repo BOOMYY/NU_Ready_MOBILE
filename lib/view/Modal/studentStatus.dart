@@ -27,38 +27,70 @@ class _safeUnsafeState extends State<safeUnsafe> {
   String viewVal;
   String type;
   String remarks;
+  String currentUser,currentUserName;
 
-  Future<Null> getUserName() async {
+
+  Future<String> getCurrentUser() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    setState(() {
-      id = prefs.getString("id");
-      names = prefs.getString("name");
-    });
+    String currentUser;
 
+    if (prefs.getString('id') != null) {
+      currentUser = prefs.getString('id');
+    }else if(prefs.getString('ids') != null){
+      currentUser = prefs.getString('ids');
+    }else if (prefs.getString('officerID') != null){
+      currentUser = prefs.getString('officerID');
+    }
+    else{
+      currentUser = prefs.getString('respondersID');
+    }
+    return currentUser;
   }
 
-  Future<Null> getFacultyID() async {
+  Future<String> getCurrentUserName() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    setState(() {
-      ids=prefs.getString("ids");
-      usersName=prefs.getString('fullname');
-    });
-  }
-  Future<Null> getResponders() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    setState(() {
-      respondersID=prefs.getString("respondersID");
-      usersName=prefs.getString('fullname');
-    });
+    String currentUserName;
 
+    if (prefs.getString('names') != null) {
+      currentUserName = prefs.getString('name');
+    }else{
+      currentUserName = prefs.getString('fullname');
+    }
+    return currentUserName;
   }
-  Future<Null> getOfficerID() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    setState(() {
-      officerID=prefs.getString('officerID');
-      usersName=prefs.getString('fullname');
-    });
-  }
+
+
+//  Future<Null> getUserName() async {
+//    SharedPreferences prefs = await SharedPreferences.getInstance();
+//    setState(() {
+//      id = prefs.getString("id");
+//      names = prefs.getString("name");
+//    });
+//
+//  }
+//
+//  Future<Null> getFacultyID() async {
+//    SharedPreferences prefs = await SharedPreferences.getInstance();
+//    setState(() {
+//      ids=prefs.getString("ids");
+//      usersName=prefs.getString('fullname');
+//    });
+//  }
+//  Future<Null> getResponders() async {
+//    SharedPreferences prefs = await SharedPreferences.getInstance();
+//    setState(() {
+//      respondersID=prefs.getString("respondersID");
+//      usersName=prefs.getString('fullname');
+//    });
+//
+//  }
+//  Future<Null> getOfficerID() async {
+//    SharedPreferences prefs = await SharedPreferences.getInstance();
+//    setState(() {
+//      officerID=prefs.getString('officerID');
+//      usersName=prefs.getString('fullname');
+//    });
+//  }
   String date() {
     DateTime now = new DateTime.now();
     String formatDate = DateFormat('MMM-dd-yyyy').format(now);
@@ -86,7 +118,7 @@ class _safeUnsafeState extends State<safeUnsafe> {
     };
     String body = json.encode(data);
     http.Response response = await http.post(Uri.parse(
-        'http://192.168.254.198:3000/safeNotsafe/post'),
+        'http://192.168.1.6:3000/safeNotsafe/post'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
@@ -129,14 +161,16 @@ class _safeUnsafeState extends State<safeUnsafe> {
     player  = new AudioCache(prefix: audioFilesPrefix, fixedPlayer: audioPlayer);
     fetchData();
     super.initState();
-    getUserName();
+//    getUserName();
     print("IM HERE");
     print(type);
     print(names);
     print(id);
-    getFacultyID();
-    getOfficerID();
-    getResponders();
+//    getFacultyID();
+//    getOfficerID();
+//    getResponders();
+     getCurrentUser().then((value) => currentUser = value);
+     getCurrentUserName().then((value) => currentUserName = value);
   }
 
   @override
@@ -265,13 +299,14 @@ class buldingFloor extends StatefulWidget {
 class _buldingFloorState extends State<buldingFloor> {
 
   List<String> currentBldg =['Main Building', 'Annex', 'JMB'];
-  List<String> floors = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th','9th','10th','11th','12th','13th','14th'];
+  List<String> floors = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th','9th','10th','11th','12th'];
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   String selectedBldg;
   String selectedFlr;
   List<String>FloorList=['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th','9th','10th','11th','12th'];
   Report report = Report('','','','','','','','','Main Building','1st Floor');
   String flr;
+  String currentUser,currentUserName;
   TextEditingController message = TextEditingController();
 
   AudioCache player;
@@ -282,37 +317,69 @@ class _buldingFloorState extends State<buldingFloor> {
   SafeOrNotSafe details = SafeOrNotSafe('', '','', '','', '');
   String names,status,building,floor,remarks,id,ids,respondersID,facultyID,usersName,officerID;
 
-  Future<Null> getUserName() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    setState(() {
-      id = prefs.getString("id");
-      names = prefs.getString("name");
-    });
+//  Future<Null> getUserName() async {
+//    SharedPreferences prefs = await SharedPreferences.getInstance();
+//    setState(() {
+//      id = prefs.getString("id");
+//      names = prefs.getString("name");
+//    });
+//
+//  }
+//
+//  Future<Null> getFacultyID() async {
+//    SharedPreferences prefs = await SharedPreferences.getInstance();
+//    setState(() {
+//      ids=prefs.getString("ids");
+//      usersName=prefs.getString('fullname');
+//    });
+//  }
+//  Future<Null> getResponders() async {
+//    SharedPreferences prefs = await SharedPreferences.getInstance();
+//    setState(() {
+//      respondersID=prefs.getString("respondersID");
+//      usersName=prefs.getString('fullname');
+//    });
+//
+//  }
+//  Future<Null> getOfficerID() async {
+//    SharedPreferences prefs = await SharedPreferences.getInstance();
+//    setState(() {
+//      officerID=prefs.getString('officerID');
+//      usersName=prefs.getString('fullname');
+//    });
+//  }
 
+
+  Future<String> getCurrentUser() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String currentUser;
+
+    if (prefs.getString('id') != null) {
+      currentUser = prefs.getString('id');
+    }else if(prefs.getString('ids') != null){
+      currentUser = prefs.getString('ids');
+    }else if (prefs.getString('officerID') != null){
+      currentUser = prefs.getString('officerID');
+    }
+    else{
+      currentUser = prefs.getString('respondersID');
+    }
+    return currentUser;
   }
 
-  Future<Null> getFacultyID() async {
+  Future<String> getCurrentUserName() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    setState(() {
-      ids=prefs.getString("ids");
-      usersName=prefs.getString('fullname');
-    });
-  }
-  Future<Null> getResponders() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    setState(() {
-      respondersID=prefs.getString("respondersID");
-      usersName=prefs.getString('fullname');
-    });
+    String currentUserName;
 
+    if (prefs.getString('names') != null) {
+      currentUserName = prefs.getString('name');
+    }else{
+      currentUserName = prefs.getString('fullname');
+    }
+    return currentUserName;
   }
-  Future<Null> getOfficerID() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    setState(() {
-      officerID=prefs.getString('officerID');
-      usersName=prefs.getString('fullname');
-    });
-  }
+
+
 
   String date() {
     DateTime now = new DateTime.now();
@@ -342,7 +409,7 @@ class _buldingFloorState extends State<buldingFloor> {
     };
     String body = json.encode(data);
     http.Response response = await http.post(Uri.parse(
-        'http://192.168.254.198:3000/safeNotsafe/post'),
+        'http://192.168.1.6:3000/safeNotsafe/post'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
@@ -370,10 +437,12 @@ class _buldingFloorState extends State<buldingFloor> {
   void initState(){
     player  = new AudioCache(prefix: audioFilesPrefix, fixedPlayer: audioPlayer);
     super.initState();
-    getUserName();
-    getFacultyID();
-    getResponders();
-    getOfficerID();
+//    getUserName();
+//    getFacultyID();
+//    getResponders();
+//    getOfficerID();
+      getCurrentUser().then((value) => currentUser = value);
+      getCurrentUserName().then((value) => currentUserName = value);
   }
 
   Widget _buildBldgType(){
@@ -397,13 +466,13 @@ class _buldingFloorState extends State<buldingFloor> {
               selectedBldg = val;
               report.building  = selectedBldg;
               if(selectedBldg == currentBldg[0]){
-                FloorList = floors.sublist(0,floors.length-6);
+                FloorList = floors.sublist(0,floors.length-4);
                 print(report.building);
               }else if(selectedBldg == currentBldg[1]){
                 FloorList = floors.sublist(0,floors.length);
                 print(report.building);
               }else if(selectedBldg == currentBldg[2]){
-                FloorList = floors.sublist(0,floors.length-9);
+                FloorList = floors.sublist(0,floors.length-7);
 
                 print(report.building);
               }else{
