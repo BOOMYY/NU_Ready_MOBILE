@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:nu_ready/style_widgets/animation/colors.dart';
 import 'package:nu_ready/view/Chats_UI/mainChatUI.dart';
@@ -6,6 +8,8 @@ import 'package:nu_ready/view/Profile/classCard.dart';
 import 'package:nu_ready/view/Profile/profClass.dart';
 import 'package:nu_ready/view/Profile/studentClass.dart';
 import 'package:http/http.dart' as http;
+import 'package:nu_ready/view/signup_screen/student.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'addClassList.dart';
 
 class ClassManagement extends StatefulWidget {
@@ -15,6 +19,7 @@ class ClassManagement extends StatefulWidget {
 
 class _ClassManagementState extends State<ClassManagement> {
   List<StudentClassFetch> stud;
+  String id;
 
 
   @override
@@ -29,9 +34,29 @@ class _ClassManagementState extends State<ClassManagement> {
     });
   }
 
+  Future<Null> getUserID() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      id = prefs.getString("id");
+
+    });
+
+  }
+  Future<StudentFetch> getStudentData() async {
+    final response = await http.get(
+      Uri.parse('http://192.168.1.6:3000/users/${id}'),
+    );
+    print(response.statusCode);
+    if (json.decode(response.body) != null) {
+      StudentFetch studentFetch =
+      StudentFetch.fromJson(json.decode(response.body));
+      return studentFetch;
+    } else {}
+  }
+
   Future<List<StudentClassFetch>> fetchClass() async {
     try {
-      final String jsonplaceholder = "http://192.168.1.6:3000/studentClass";
+      final String jsonplaceholder = "http://192.168.1.6:3000/studentClass/${id}";
       final response = await http.get(Uri.parse(jsonplaceholder));
       print(response.body);
 

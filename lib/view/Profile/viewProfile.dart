@@ -130,7 +130,7 @@ class _ViewProfileState extends State<ViewProfile> {
                     width: 70,
                     child: Text('Name')),
                 Container(
-                  width: 250,
+                  width: MediaQuery.of(context).size.width*0.7,
                   child: TextField(
                     enabled: false,
                     decoration: InputDecoration(
@@ -156,7 +156,7 @@ class _ViewProfileState extends State<ViewProfile> {
                         width: 70,
                         child: Text('Student no.')),
                     Container(
-                      width: 250,
+                      width: MediaQuery.of(context).size.width*0.7,
                       child: TextField(
                         enabled: false,
                         decoration: InputDecoration(
@@ -182,7 +182,7 @@ class _ViewProfileState extends State<ViewProfile> {
                         width: 70,
                         child: Text('Section')),
                     Container(
-                      width: 250,
+                      width: MediaQuery.of(context).size.width*0.7,
                       child: TextField(
                         enabled: false,
                         decoration: InputDecoration(
@@ -208,7 +208,7 @@ class _ViewProfileState extends State<ViewProfile> {
                         width: 70,
                         child: Text('Contact')),
                     Container(
-                      width: 250,
+                      width: MediaQuery.of(context).size.width*0.7,
                       child: TextField(
                         enabled: false,
                         decoration: InputDecoration(

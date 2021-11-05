@@ -82,8 +82,8 @@ class _announcementPageState extends State<announcementPage> {
     final response = await http.get(Uri.parse(
         'http://192.168.1.6:3000/disasterMode/6114c9d243f87609a25495b2'));
     Disaster disaster = Disaster.fromJson(json.decode(response.body));
-//    final safe = await http.get(Uri.parse('http://192.168.254.198:3000/safeNotsafe/${id}'));
-    //SafeOrUnsafeFetch safeOrUnsafe = SafeOrUnsafeFetch.fromJson(json.decode(safe.body));
+    final safe = await http.get(Uri.parse('http://192.168.254.198:3000/safeNotsafe/${id}'));
+    SafeOrUnsafeFetch safeOrUnsafe = SafeOrUnsafeFetch.fromJson(json.decode(safe.body));
     print(disaster.disaster);
 //    print(safe.body);
 //    print('DITO PO AKO${safe.body=='[]'}');
@@ -91,13 +91,7 @@ class _announcementPageState extends State<announcementPage> {
     if (response.statusCode == 200) {
         print("ditoooooooooo pumapasok");
         setState(() {
-          if (disaster.disaster == true && disaster.date == date()) {
-            print(disaster.date);
-            setState(() {
-              dates = true;
-            });
-            print("bago lumipat" + dates.toString());
-            if (dates == true) {
+          if (disaster.disaster == true && safe.body == '[]') {
             WidgetsBinding.instance.addPostFrameCallback((_) async {
               await showDialog<String>(
                 barrierDismissible: false,
@@ -106,11 +100,9 @@ class _announcementPageState extends State<announcementPage> {
                 new safeUnsafe(
                 ),
               );
-            });}
-          } else if(disaster.disaster == false && disaster.date != date()) {
-            setState(() {
-              dates = true;
             });
+          } else {
+
           }
         });
 

@@ -44,7 +44,6 @@ class _StatusListState extends State<StatusList> {
   void initState() {
     super.initState();
     getFacultyUserID();
-
     getAllClass().then((val) {
       setState(() {
         _allClass = val;
@@ -136,6 +135,7 @@ class _StatusListState extends State<StatusList> {
     print((DateFormat('EEEE').format(date)).toUpperCase());
 
     print('INSIDE checkCurrentSchedule');
+    print(date);
 
     TimeOfDay timeNow = TimeOfDay.now();
     String startHr = startTime.substring(0, 2);

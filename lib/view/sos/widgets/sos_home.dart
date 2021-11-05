@@ -225,6 +225,7 @@ class _Sos_HomeState extends State<Sos_Home> {
       backgroundColor: Colors.white,
       body: SingleChildScrollView(
         child: Container(
+          width: MediaQuery.of(context).size.width,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             children: <Widget>[
@@ -248,12 +249,18 @@ class _Sos_HomeState extends State<Sos_Home> {
               ),
               Form(
                 key: _formKey,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    _buildBldgType(),
-                    _buildFloor(),
-                  ],
+                child: Container(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                          width: MediaQuery.of(context).size.width/2,
+                          child: _buildBldgType()),
+                      Container(
+                          width: MediaQuery.of(context).size.width/2,
+                          child: _buildFloor()),
+                    ],
+                  ),
                 ),
               ),
 
@@ -296,7 +303,6 @@ class _Sos_HomeState extends State<Sos_Home> {
               ),
               //TODO LOCATION: WILL APPEAR ONLY AFTER CLICKING SO DAPAT NA-KAHIDE MUNA
               Center(
-
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -304,8 +310,11 @@ class _Sos_HomeState extends State<Sos_Home> {
                       Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children:<Widget>[
-                            Text(
-                                'TURN ON SOUNDS'
+                            Container(
+                              width: MediaQuery.of(context).size.width/5,
+                              child: Text(
+                                  'TURN ON SOUNDS'
+                              ),
                             ),
                             Switch(
                               value: musicIsOn,
@@ -323,8 +332,11 @@ class _Sos_HomeState extends State<Sos_Home> {
                                   print(musicIsOn);
                                 });
                               },
-                            ),Text(
-                                'TURN ON TORCH'
+                            ),Container(
+                              width: MediaQuery.of(context).size.width/5,
+                              child: Text(
+                                  'TURN ON TORCH'
+                              ),
                             ),
                             Switch(
                               value: torchIsOn,

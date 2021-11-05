@@ -154,7 +154,7 @@ class _StudentListCardState extends State<StudentListCard> {
     };
     String body = json.encode(data);
     http.Response response = await http.post(
-      Uri.parse('http://192.168.254.198:3000/safeNotsafe/post'),
+      Uri.parse('http://192.168.1.6:3000/safeNotsafe/post'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
@@ -178,8 +178,7 @@ class _StudentListCardState extends State<StudentListCard> {
     }
   }
 
-  Future<SafeOrUnsafeFetch> update(status,id) async {
-
+  Future<SafeOrUnsafeFetch> update(status, id) async {
     Map data = {
       "status": status,
       "date": date().toString(),
@@ -212,7 +211,6 @@ class _StudentListCardState extends State<StudentListCard> {
     }
   }
 
-
   void fetchData() async {
     final response = await http.get(Uri.parse(
         'http://192.168.1.6:3000/disasterMode/6114c9d243f87609a25495b2'));
@@ -227,18 +225,20 @@ class _StudentListCardState extends State<StudentListCard> {
     }
   }
 
-  Future<SafeOrUnsafeFetch> checkingStats() async{
-    final safe = await http.get(Uri.parse('http://192.168.1.6:3000/safeNotsafe/${studentId}'));
-    if(safe.body=='[]'){
+  Future<SafeOrUnsafeFetch> checkingStats() async {
+    final safe = await http
+        .get(Uri.parse('http://192.168.1.6:3000/safeNotsafe/${studentId}'));
+    if (safe.body == '[]') {
       sendStatus();
-    }else{
-      print(safe.body.substring(9,33));
-      String sub = safe.body.substring(9,33);
+    } else {
+      print(safe.body.substring(9, 33));
+      String sub = safe.body.substring(9, 33);
       print('andito ${time}');
-      update(status,sub);
+      update(status, sub);
     }
   }
 
+  @override
   void initState() {
     super.initState();
     fetchData();
@@ -254,8 +254,7 @@ class _StudentListCardState extends State<StudentListCard> {
     getClassData().then((value) => {
           setState(() => {
                 this.classData = value,
-                this.classInfo =
-                    '${value.section} | ${value.room} | ${value.start} - ${value.end}'
+                this.classInfo = '${value.section} | ${value.room} | ${value.start} - ${value.end}'
               })
         });
   }

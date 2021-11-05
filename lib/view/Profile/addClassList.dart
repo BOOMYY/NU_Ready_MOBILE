@@ -132,31 +132,32 @@ class _AddClassState extends State<AddClass> {
           ),
         ),
       ),
-      value: type,
+      value: specificDay,
       onChanged: (String newValue) {
         setState(() {
-          type= newValue;
-          if(type=='Students') {
-            specificDay = 'announcementStudent';
-          }else if(type=='Responders') {
-            specificDay = 'announcementResponders';
-            print(specificDay);
-          }else if(type=='Officers') {
-            specificDay = 'announcementOfficer';
-            print(specificDay);
-          }else if(type=='Faculty'){
-            specificDay = 'announcementFaculty';
-            print(specificDay);
-          }else{
-            specificDay = 'announcement';
-            print(specificDay);
-          }
+          specificDay= newValue;
+//          if(type=='Students') {
+//            specificDay = 'announcementStudent';
+//          }else if(type=='Responders') {
+//            specificDay = 'announcementResponders';
+//            print(specificDay);
+//          }else if(type=='Officers') {
+//            specificDay = 'announcementOfficer';
+//            print(specificDay);
+//          }else if(type=='Faculty'){
+//            specificDay = 'announcementFaculty';
+//            print(specificDay);
+//          }else{
+//            specificDay = 'announcement';
+//            print(specificDay);
+//          }
+        print(specificDay);
         });
       },
 
       validator: (value) {
         if (value == null) {
-          return 'Recipient is required';
+          return 'Day is Required';
         }
       },
       items: <String>['MONDAY', 'TUESDAY', 'WEDNESDAY','THURSDAY','FRIDAY','SATURDAY','SUNDAY']
@@ -220,40 +221,40 @@ class _AddClassState extends State<AddClass> {
                             ),
                     Padding(
                         padding: EdgeInsets.all(10),
-//                        child: buildTextFormField(
-//                            hintText: "Start", validator: "Input Time",controller: start)),
-                      child: ElevatedButton.icon(
-                          icon: Icon(Icons.access_time),
-                          label: Text('Select Start Time'),
-                          style: ElevatedButton.styleFrom(
-                              primary: kPrimaryColor,
-                              shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.all(Radius.circular(15)))),
-                          onPressed: () {
-                            print("Button pressed");
-                            print("${section.text}\n ${day.text}\n ${start.text}\n ${end.text}\n");
-                            _show();
+                        child: buildTextFormField(
+                            hintText: "Start", validator: "Input Time",controller: start)),
+//                      child: ElevatedButton.icon(
+//                          icon: Icon(Icons.access_time),
+//                          label: Text('Select Start Time'),
+//                          style: ElevatedButton.styleFrom(
+//                              primary: kPrimaryColor,
+//                              shape: RoundedRectangleBorder(
+//                                  borderRadius: BorderRadius.all(Radius.circular(15)))),
+//                          onPressed: () {
+//                            print("Button pressed");
+//                            print("${section.text}\n ${day.text}\n ${start.text}\n ${end.text}\n");
+//                            _show();
+//
+//                          }),
 
-                          }),
-                    ),
                     Padding(
                         padding: EdgeInsets.all(10),
-//                        child: buildTextFormField(
-//                            hintText: "End", validator: "Input Room",controller: end
-                        child: ElevatedButton.icon(
-                            icon: Icon(Icons.access_time),
-                            label: Text('Select End Time'),
-                            style: ElevatedButton.styleFrom(
-                                primary: kPrimaryColor,
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.all(Radius.circular(15)))),
-                            onPressed: () {
-                              print("Button pressed");
-                              print("${section.text}\n ${day.text}\n ${start.text}\n ${end.text}\n");
-                              _show();
-
-                            }),
-                        )
+                        child: buildTextFormField(
+                            hintText: "End", validator: "Input Room",controller: end
+//                        child: ElevatedButton.icon(
+//                            icon: Icon(Icons.access_time),
+//                            label: Text('Select End Time'),
+//                            style: ElevatedButton.styleFrom(
+//                                primary: kPrimaryColor,
+//                                shape: RoundedRectangleBorder(
+//                                    borderRadius: BorderRadius.all(Radius.circular(15)))),
+//                            onPressed: () {
+//                              print("Button pressed");
+//                              print("${section.text}\n ${day.text}\n ${start.text}\n ${end.text}\n");
+//                              _show();
+//
+//                            }),
+                        )),
                   ])),
               ElevatedButton.icon(
                   icon: Icon(Icons.add),

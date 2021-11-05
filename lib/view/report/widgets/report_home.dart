@@ -122,7 +122,7 @@ class _Report_HomeState extends State<Report_Home> {
       padding: const EdgeInsets.all(5.0),
       child: Container(
         child: SizedBox(
-          width: 300,
+          width: MediaQuery.of(context).size.width,
           child: DropdownButtonFormField(
             decoration: InputDecoration(
               hintText: "Report type*",
@@ -214,10 +214,10 @@ class _Report_HomeState extends State<Report_Home> {
 
   Widget _buildBldgType(){
     return Padding(
-      padding: const EdgeInsets.all(8.0),
+      padding: const EdgeInsets.all(5.0),
       child: Container(
         child: SizedBox(
-          width: 300,
+          width: MediaQuery.of(context).size.width,
           child: DropdownButtonFormField<String>(
             decoration: InputDecoration(
               hintText: "Select building*",
@@ -272,7 +272,7 @@ class _Report_HomeState extends State<Report_Home> {
       padding: const EdgeInsets.all(5.0),
       child: Container(
         child: SizedBox(
-          width: 300,
+          width: MediaQuery.of(context).size.width,
           child: DropdownButtonFormField(
             decoration: InputDecoration(
               hintText: "Select floor level*",
@@ -441,7 +441,7 @@ class _Report_HomeState extends State<Report_Home> {
           child: Column(
             children: <Widget> [
               SizedBox(
-                height: 20.0,
+                height: 10.0,
               ),
               Center(
                 child: Padding(
@@ -459,19 +459,21 @@ class _Report_HomeState extends State<Report_Home> {
                     children: <Widget> [
                       Padding(
                         padding: const EdgeInsets.all(2.0),
-                        child: _buildReportType(),
+                        child: Container(
+                            width: MediaQuery.of(context).size.width,child: _buildReportType()),
                       ),
                       Padding(
                         padding: const EdgeInsets.all(2.0),
-                        child: _buildPossibleReport(),
+                        child: Container(
+                            width: MediaQuery.of(context).size.width,child: _buildPossibleReport()),
                       ),
                       Padding(
                         padding: const EdgeInsets.all(2.0),
-                        child: _buildBldgType(),
+                        child: Container(width: MediaQuery.of(context).size.width,child: _buildBldgType()),
                       ),
                       Padding(
                         padding: const EdgeInsets.all(2.0),
-                        child: _buildFloor(),
+                        child: Container(width: MediaQuery.of(context).size.width,child: _buildFloor()),
                       ),
                       SizedBox(
                         height: 20.0,
@@ -487,10 +489,9 @@ class _Report_HomeState extends State<Report_Home> {
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
                         ),),
-
                       Padding(
                         padding: const EdgeInsets.all(10.0),
-                        child: _buildMessage(),
+                        child: Container(width: MediaQuery.of(context).size.width,child: _buildMessage()),
 
                       ),
                       Column(
@@ -501,7 +502,7 @@ class _Report_HomeState extends State<Report_Home> {
                           getImages();
                       }, icon: Icon(Icons.image))],),
                       Container(
-                        width: 300.0,
+                        width: MediaQuery.of(context).size.width,
                         child: ElevatedButton.icon(
                           icon: Icon(Icons.send),
                           label: Text('SEND REPORT'),
