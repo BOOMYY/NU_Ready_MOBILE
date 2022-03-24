@@ -3,6 +3,8 @@ import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:nu_ready/style_widgets/style.dart';
+import 'package:nu_ready/view/Modal/studentStatus.dart';
+import 'package:nu_ready/view/SafetyOfficer/disasterCons.dart';
 import 'package:nu_ready/view/report/widgets/report.dart';
 import 'dart:async';
 import 'package:intl/intl.dart';
@@ -10,6 +12,8 @@ import 'package:nu_ready/view/signup_screen/shared/constants.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'dart:io' as Io;
+
+import '../../constanst.dart';
 class facultyReport extends StatefulWidget {
   @override
   _facultyReportState createState() => _facultyReportState();
@@ -34,7 +38,7 @@ class _facultyReportState extends State<facultyReport> {
   List<String>listahan=[];
   List<String> currentBldg =['Main Building', 'Annex', 'JMB'];
   final List<String> floors = ['1st Floor', '2nd Floor', '3rd Floor', '4th Floor', '5th Floor', '6th Floor', '7th Floor', '8th Floor','9th Floor','10th Floor','11th Floor','12th Floor'];
-
+  String _severeType='1';
 
   var _pickedimage;
   final picker = ImagePicker();
@@ -53,8 +57,8 @@ class _facultyReportState extends State<facultyReport> {
     var pickedFile = await picker.getImage(
         source: ImageSource.gallery,
         imageQuality: 80,
-        maxHeight: 150,
-        maxWidth: 150);
+        maxHeight: 1280,
+        maxWidth: 720);
     setState(() {
       if (pickedFile != null) {
         _pickedimage = Io.File(pickedFile.path);
@@ -96,6 +100,7 @@ class _facultyReportState extends State<facultyReport> {
       "ID": report.ID,
       "name": report.name,
       "status": report.status = "NOT YET ATTENDED",
+      "remarks":false,
       "date": report.date = date(),
       "time": report.time = time(),
       "building": report.building,
@@ -106,7 +111,7 @@ class _facultyReportState extends State<facultyReport> {
     };
     String body = json.encode(data);
     http.Response response = await http.post(
-      Uri.parse('http://192.168.1.6:3000/report/post'),
+      Uri.parse('${reportsList}/post'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
@@ -133,7 +138,7 @@ class _facultyReportState extends State<facultyReport> {
     }
   }
 
-  Future<Null> getUserID() async {
+  Future<Null> getFacultyUserID() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     setState(() {
       id = prefs.getString("ids");
@@ -147,11 +152,44 @@ class _facultyReportState extends State<facultyReport> {
     print(report.name);
   }
 
+
+
+
+  void fetchDisasterData() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    getFacultyUserID();
+    final response = await http.get(Uri.parse(
+        '${disasterMode}'));
+    Disaster disaster = Disaster.fromJson(json.decode(response.body));
+    final safe = await http.get(Uri.parse('${safeNotSafe}${id}'));
+    print(disaster.disaster);
+    print("pumpasok sa safe.body ${safe.body.contains(date())}");
+    print(prefs.getBool('one'));
+    if (response.statusCode == 200) {
+      print("ditoooooooooo pumapasok");
+      if (disaster.disaster == true && (!safe.body.contains(date()))) {
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          await showDialog<String>(
+            barrierDismissible: false,
+            context: context,
+            builder: (BuildContext context) =>
+            new safeUnsafe(
+            ),
+          );
+        });
+      } else {
+
+      }
+    }
+  }
+
+
   @override
   void initState() {
+    getFacultyUserID();
+    fetchDisasterData();
     _buildReportType();
     super.initState();
-    getUserID();
     date();
     time();
   }
@@ -160,7 +198,6 @@ class _facultyReportState extends State<facultyReport> {
       padding: const EdgeInsets.all(5.0),
       child: Container(
         child: SizedBox(
-          width: 300,
           child: DropdownButtonFormField(
             decoration: InputDecoration(
               hintText: "Report type*",
@@ -214,7 +251,6 @@ class _facultyReportState extends State<facultyReport> {
       padding: const EdgeInsets.all(5.0),
       child: Container(
         child: SizedBox(
-          width: 300,
           child: DropdownButtonFormField(
             decoration: InputDecoration(
               hintText: "Select possible report/threat*",
@@ -252,10 +288,9 @@ class _facultyReportState extends State<facultyReport> {
   }
   Widget _buildBldgType(){
     return Padding(
-      padding: const EdgeInsets.all(8.0),
+      padding: const EdgeInsets.all(5.0),
       child: Container(
         child: SizedBox(
-          width: 300,
           child: DropdownButtonFormField<String>(
             decoration: InputDecoration(
               hintText: "Select building*",
@@ -311,7 +346,6 @@ class _facultyReportState extends State<facultyReport> {
       padding: const EdgeInsets.all(5.0),
       child: Container(
         child: SizedBox(
-          width: 300,
           child: DropdownButtonFormField(
             decoration: InputDecoration(
               hintText: "Select floor level*",
@@ -348,10 +382,9 @@ class _facultyReportState extends State<facultyReport> {
 
   Widget _buildMessage() {
     return Padding(
-      padding: const EdgeInsets.all(8.0),
+      padding: const EdgeInsets.all(5.0),
       child: Container(
         child: SizedBox(
-          width: 300,
           child: TextFormField(
             controller: _message,
             textInputAction: TextInputAction.next,
@@ -400,6 +433,7 @@ class _facultyReportState extends State<facultyReport> {
               child: const Text('Okay, report it'),
               onPressed: () {
                 print("DITO BOI");
+                sendNotifReportWeb();
                 sendFacultyReport();
                 setState(() {
                   selectedReport=null;
@@ -425,6 +459,63 @@ class _facultyReportState extends State<facultyReport> {
       },
     );
   }
+
+  Widget _buildSeverity(){
+    return Padding(
+      padding:EdgeInsets.all(5.0),
+      child: DropdownButtonFormField(
+        decoration: InputDecoration(
+          hintText: "Select Severity*",
+          contentPadding: EdgeInsets.all(8.0),
+          isDense: true,
+          border: OutlineInputBorder(
+            borderRadius: const BorderRadius.all(
+              const Radius.circular(5.0),
+            ),
+          ),
+        ),
+        value: _severeType,
+        onChanged: (String newValue) {
+          setState(() {
+            _severeType = newValue;
+          });
+        },
+        onSaved: (String value){
+          _severeType = value;
+        },
+        items: <String>['1', '2', '3','4','5']
+            .map<DropdownMenuItem<String>>((String value) {
+          return DropdownMenuItem<String>(
+            value: value,
+            child: Text(value),
+          );
+        }).toList(),
+      ),
+    );
+  }
+
+  Future sendNotifReportWeb() async{
+    Map data ={
+      "report":"Report",
+      "typeOfReport":report.report,
+      "status":report.status = "NOT YET ATTENDED",
+      "date":report.date = date(),
+      "time":report.time = time(),
+    };
+    String body = json.encode(data);
+    http.Response response = await http.post(Uri.parse('${notifReport}/post'),headers:{
+      'Content-Type':'application/json; charset=utf-8'
+    },
+      body:body,
+    );
+    print(response.body);
+    if(response.statusCode == 201){
+      print("andito ako");
+    }else{
+    }
+  }
+
+
 
   @override
   Widget build(BuildContext context) {
@@ -456,19 +547,20 @@ class _facultyReportState extends State<facultyReport> {
                     children: <Widget>[
                       Padding(
                         padding: const EdgeInsets.all(2.0),
-                        child: _buildReportType(),
+                        child: Container(width: MediaQuery.of(context).size.width*0.9,child: _buildReportType()),
                       ),
                       Padding(
                         padding: const EdgeInsets.all(2.0),
-                        child: _buildPossibleReport(),
+                        child: Container(width: MediaQuery.of(context).size.width*0.9,child: _buildPossibleReport()),
+                      ),
+
+                      Padding(
+                        padding: const EdgeInsets.all(2.0),
+                        child: Container(width: MediaQuery.of(context).size.width*0.9,child: _buildBldgType()),
                       ),
                       Padding(
                         padding: const EdgeInsets.all(2.0),
-                        child: _buildBldgType(),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(2.0),
-                        child: _buildFloor(),
+                        child: Container(width: MediaQuery.of(context).size.width*0.9,child: _buildFloor()),
                       ),
                       Divider(
                         thickness: 2,
@@ -483,7 +575,7 @@ class _facultyReportState extends State<facultyReport> {
                       ),
                       Padding(
                         padding: const EdgeInsets.all(10.0),
-                        child: _buildMessage(),
+                        child: Container(width: MediaQuery.of(context).size.width*0.9,child: _buildMessage()),
                       ),
                       Column(
                         mainAxisAlignment: MainAxisAlignment.start,
@@ -502,7 +594,7 @@ class _facultyReportState extends State<facultyReport> {
                         ],
                       ),
                       Container(
-                        width: 300.0,
+                        width: MediaQuery.of(context).size.width*0.9,
                         child: ElevatedButton.icon(
                             icon: Icon(Icons.send),
                             label: Text('SEND REPORT'),

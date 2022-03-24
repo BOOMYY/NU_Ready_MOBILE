@@ -5,12 +5,17 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:intl/intl.dart';
 import 'package:nu_ready/style_widgets/animation/colors.dart';
 import 'package:nu_ready/view/Faculty/widgets/facultyCons.dart';
+import 'package:nu_ready/view/Modal/studentStatus.dart';
+import 'package:nu_ready/view/SafetyOfficer/disasterCons.dart';
 import 'package:nu_ready/view/signup_screen/shared/constants.dart';
 import 'package:nu_ready/view/signup_screen/student.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
+
+import '../../constanst.dart';
 
 class facultyViewProfile extends StatefulWidget {
   @override
@@ -60,8 +65,49 @@ class _facultyViewProfileState extends State<facultyViewProfile> {
     return Image.memory(bytesImage);
   }
 
+
+  void fetchDisasterData() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    getUserID();
+    final response = await http.get(Uri.parse(
+        '${disasterMode}'));
+    Disaster disaster = Disaster.fromJson(json.decode(response.body));
+    final safe = await http.get(Uri.parse('${safeNotSafe}${id}'));
+    print(disaster.disaster);
+    print("pumpasok sa safe.body ${safe.body.contains(date())}");
+    print("checking" + disaster.date);
+    print(prefs.getBool('one'));
+    if (response.statusCode == 200) {
+      print("ditoooooooooo pumapasok");
+      if (disaster.disaster == true && (!safe.body.contains(date()))) {
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          await showDialog<String>(
+            barrierDismissible: false,
+            context: context,
+            builder: (BuildContext context) =>
+            new safeUnsafe(
+            ),
+          );
+        });
+      } else {
+
+      }
+    }
+  }
+
+  String date() {
+    DateTime now = new DateTime.now();
+    String formatDate = DateFormat('MMM-dd-yyyy').format(now);
+    print(formatDate);
+    return formatDate.toString();
+  }
+
+
+
   @override
   void initState() {
+    getUserID();
+    fetchDisasterData();
     super.initState();
     getUserID();
     print("IMGGGG"+img.toString());
@@ -126,7 +172,7 @@ class _facultyViewProfileState extends State<facultyViewProfile> {
                           width: 70,
                           child: Text('Name')),
                       Container(
-                        width: 250,
+                        width: MediaQuery.of(context).size.width*0.7,
                         child: TextField(
                           enabled: false,
                           decoration: InputDecoration(
@@ -152,7 +198,7 @@ class _facultyViewProfileState extends State<facultyViewProfile> {
                           width: 70,
                           child: Text('Emp ID.')),
                       Container(
-                        width: 250,
+                        width: MediaQuery.of(context).size.width*0.7,
                         child: TextField(
                           enabled: false,
                           decoration: InputDecoration(
@@ -178,7 +224,7 @@ class _facultyViewProfileState extends State<facultyViewProfile> {
                           width: 70,
                           child: Text('College')),
                       Container(
-                        width: 250,
+                        width: MediaQuery.of(context).size.width*0.7,
                         child: TextField(
                           enabled: false,
                           decoration: InputDecoration(
@@ -205,7 +251,7 @@ class _facultyViewProfileState extends State<facultyViewProfile> {
                           width: 70,
                           child: Text('Contact')),
                       Container(
-                        width: 250,
+                        width: MediaQuery.of(context).size.width*0.7,
                         child: TextField(
                           enabled: false,
                           decoration: InputDecoration(
@@ -262,7 +308,9 @@ class _updateDialogState extends State<updateDialog> {
   }
 
   Future getImages() async {
-    var pickedFile = await picker.getImage(source: ImageSource.gallery, imageQuality: 80, maxHeight: 150,maxWidth: 150);
+    var pickedFile = await picker.getImage(source: ImageSource.gallery, imageQuality: 80,
+        maxHeight: 1280,
+        maxWidth: 720);
     setState(() {
       if (pickedFile != null) {
         _pickedimage = Io.File(pickedFile.path);
@@ -309,7 +357,7 @@ class _updateDialogState extends State<updateDialog> {
     };
     String body = json.encode(data);
     http.Response response = await http.patch(
-      Uri.parse('http://192.168.1.6:3000/faculty/${id}'),
+      Uri.parse('https://nureadyserver.herokuapp.com/faculty/${id}'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
@@ -420,13 +468,17 @@ class _updateDialogState extends State<updateDialog> {
                 child: const Text('Update'),
                 onPressed: () async {
                   update(imgString,contact);
-                  Navigator.of(context).pop();
+                  Future.delayed(Duration(seconds: 5), () {
+                    // 5 seconds over, navigate to Page2.
+                    Navigator.of(context).pop();
+                  });
                   _contactController.clear();
                   setState(() {
                     _pickedimage = null;
                   });
                 },
               ),
+
               TextButton(
                 child: const Text('Cancel'),
                 onPressed: () {
@@ -514,7 +566,7 @@ class _updateDialogState extends State<updateDialog> {
                               getUserID();
                             }));
                           }else if(_formKeys.currentState.validate()){
-                            _showMyDialog().then((__) => setState(() {
+                            _showMyDialog().whenComplete(() => setState(() {
                               getUserID();
                             }));
                           }

@@ -1,12 +1,19 @@
 import 'dart:convert';
 import 'dart:typed_data';
+import 'package:badges/badges.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:nu_ready/view/Responders/reportsFetching.dart';
+import 'package:nu_ready/view/SafetyOfficer/sosFetching.dart';
+import 'package:nu_ready/view/home/widgets/dataPrivacyStudent.dart';
+import 'package:nu_ready/view/home/widgets/sosNotif.dart';
+import 'package:nu_ready/view/home/widgets/studNotifReports.dart';
 import 'package:nu_ready/view/login_screen/login.dart';
 import 'package:nu_ready/view/Chats_UI/mainChatUI.dart';
 import 'package:nu_ready/view/signup_screen/shared/constants.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
+import 'package:http/http.dart'as http;
+import '../../constanst.dart';
 import 'announcementFaculty.dart';
 
 class FacultyDrawer extends StatefulWidget {
@@ -24,10 +31,17 @@ class _FacultyDrawerState extends State<FacultyDrawer> {
   String verify = "true";
   String empID="";
   String img;
+  String responderID,facultyID,studentID;
+  List<ReportsFetch> _reports;
+  List<SosFetch>_sos;
+  int notifTotalCount = 0;
+  int sosNotifs = 0;
   @override
   void initState() {
     super.initState();
-    getUserID();
+    getID().whenComplete(() => {
+      updateNotifs()
+    });
   }
 
   Future<Null> getUserID() async {
@@ -103,6 +117,97 @@ class _FacultyDrawerState extends State<FacultyDrawer> {
     return Image.memory(bytesImage);
   }
 
+  void updateNotifs() {
+    fetchReport().then((temp) {
+      setState(() {
+        _reports = temp;
+      });
+    }).then((e) => {
+      notificationCounter()
+    });
+    fetchSOS().then((sos){
+      setState(() {
+        _sos = sos;
+      });
+    }).then((value){
+      SosnotificationCounter();
+    });
+
+  }
+
+
+
+  Future<Null> getID() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    print(prefs.getString('id'));
+    setState(() {
+      responderID = prefs.getString("respondersID");
+      facultyID = prefs.getString('ids');
+      studentID = prefs.getString('id');
+      empID = prefs.getString("empID");
+      name = prefs.getString("fullname");
+      img = prefs.getString("imahe");
+    });
+  }
+
+
+  void notificationCounter(){
+    for(ReportsFetch temp in _reports){
+      if((temp.status == 'RESOLVED' && temp.remarks == false)|| (temp.status == 'ATTENDED' && temp.remarks == false) ){
+        notifTotalCount++;
+        print("dito total notif"+notifTotalCount.toString());
+      }
+    }
+  }
+
+  void SosnotificationCounter(){
+    for(SosFetch temp in _sos){
+      if((temp.status == 'RESOLVED' && temp.remarks == false)|| (temp.status == 'ATTENDED' && temp.remarks == false)  ){
+        sosNotifs++;
+        print("dito sos notif"+sosNotifs.toString());
+      }
+    }
+  }
+
+
+  Future<List<ReportsFetch>> fetchReport() async {
+    try {
+
+      final String jsonplaceholder = "${reportsList}getByID/${responderID != null ? responderID : facultyID != null ? facultyID : studentID }";
+      final response = await http.get(Uri.parse(jsonplaceholder));
+      print(response.body);
+
+      if (200 == response.statusCode) {
+        print('something');
+        final List<ReportsFetch> announce = usersFromJson(response.body);
+        return announce;
+      } else {
+        return List<ReportsFetch>();
+      }
+    } catch (e) {
+      return List<ReportsFetch>();
+    }
+  }
+  Future<List<SosFetch>> fetchSOS() async {
+    try {
+
+      final String jsonplaceholder = "${sosList}getByID/${responderID != null ? responderID : facultyID != null ? facultyID : studentID }";
+      final response = await http.get(Uri.parse(jsonplaceholder));
+      print(response.body);
+
+      if (200 == response.statusCode) {
+        print('something');
+        final List<SosFetch> announce = FromJson(response.body);
+        return announce;
+      } else {
+        return List<SosFetch>();
+      }
+    } catch (e) {
+      return List<SosFetch>();
+    }
+  }
+
+
   @override
   Widget build(BuildContext context) {
 //    StudentFetch user = _users[0];
@@ -172,7 +277,43 @@ class _FacultyDrawerState extends State<FacultyDrawer> {
                   leading:
                       new ImageIcon(AssetImage("assets/icons/icons_inbox.png")),
                   title: new Text(
-                    "Inbox",style: textStyleTitle,
+                    "Chat",style: textStyleTitle,
+//            style: ,)
+                  ),
+                ),
+                new ListTile(
+                  onTap: () {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => studNotifReport()));
+                  },
+                  leading: notifTotalCount > 0
+                      ? new Badge(
+                    child: ImageIcon(
+                        AssetImage("assets/icons/icons_respond_to_reports.png")),
+                  )
+                      : ImageIcon(AssetImage("assets/icons/icons_respond_to_reports.png")),
+                  title: new Text(
+                    "Your Reports",style: textStyleTitle,
+//            style: ,)
+                  ),
+                ),
+                new ListTile(
+                  onTap: () {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => sosNotif()));
+                  },
+                  leading: sosNotifs > 0
+                      ? new Badge(
+                    child: ImageIcon(
+                        AssetImage("assets/icons/ic-title-request-help.png")),
+                  )
+                      : ImageIcon(AssetImage("assets/icons/ic-title-request-help.png")),
+                  title: new Text(
+                    "Your Request Help",style: textStyleTitle,
 //            style: ,)
                   ),
                 ),
@@ -187,6 +328,21 @@ class _FacultyDrawerState extends State<FacultyDrawer> {
                       AssetImage("assets/icons/icons_announcement.png")),
                   title: new Text(
                     "Faculty Announcements",style: textStyleTitle,
+//            style: ,)
+                  ),
+                ),
+                new ListTile(
+                  onTap: () {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => dataPrivacyStud()));
+                  },
+                  leading: new ImageIcon(
+                    AssetImage("assets/icons/privacy.png"),
+                  ),
+                  title: new Text(
+                    "Data Privacy",style: textStyleTitle,
 //            style: ,)
                   ),
                 ),

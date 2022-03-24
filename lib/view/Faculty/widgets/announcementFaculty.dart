@@ -4,6 +4,7 @@ import 'package:audioplayers/audio_cache.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:intl/intl.dart';
 import 'package:nu_ready/style_widgets/animation/colors.dart';
 import 'package:nu_ready/view/Modal/studentStatus.dart';
 import 'package:nu_ready/view/SafetyOfficer/announcement.dart';
@@ -11,6 +12,8 @@ import 'package:http/http.dart' as http;
 import 'package:nu_ready/view/SafetyOfficer/disasterCons.dart';
 import 'package:nu_ready/view/SafetyOfficer/safetySafeOrNotCons.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../constanst.dart';
 
 
 class announcementPageFaculty extends StatefulWidget {
@@ -24,12 +27,13 @@ class _announcementPageFacultyState extends State<announcementPageFaculty> {
   List data;
   List<AnnouncementFetch> _users;
   bool _loading;
-  String names;
+  String ids;
 
   @override
   void initState() {
-    fetchData();
     super.initState();
+    getUserName();
+    fetchDisasterData();
     fetchAnnouncement().then((users) {
       setState(() {
         _users = users;
@@ -41,42 +45,48 @@ class _announcementPageFacultyState extends State<announcementPageFaculty> {
   Future<Null> getUserName() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     setState(() {
-      names= prefs.getString("fullname");
-      if(names==null){
-        names=prefs.getString("name");
-      }else if(names==null){
-        names=prefs.getString("");
-      }
+      ids= prefs.getString("ids");
     });
-    print("im here" + names.toString());
+    print("im here" + ids.toString());
   }
 
 
-  void fetchData() async {
+  void fetchDisasterData() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
     getUserName();
-    final response = await http.get(Uri.parse('http://192.168.1.6:3000/disasterMode/6114c9d243f87609a25495b2'));
+    final response = await http.get(Uri.parse(
+        '${disasterMode}'));
     Disaster disaster = Disaster.fromJson(json.decode(response.body));
-    final safe = await http.get(Uri.parse('http://192.168.254.198:3000/safeNotsafe/${names}'));
-    //SafeOrUnsafeFetch safeOrUnsafe = SafeOrUnsafeFetch.fromJson(json.decode(safe.body));
+    final safe = await http.get(Uri.parse('${safeNotSafe}${ids}'));
     print(disaster.disaster);
-    print('DITO PO AKO${safe.body=='[]'}');
+    print("pumpasok sa safe.body ${safe.body.contains(date())}");
+    print("checking" + disaster.date);
+    print(prefs.getBool('one'));
     if (response.statusCode == 200) {
-      setState(() {
-        if(disaster.disaster == true && safe.body=='[]') {
-          WidgetsBinding.instance.addPostFrameCallback((_) async {
-            await showDialog<String>(
-              context: context,
-              builder: (BuildContext context) =>
-              new safeUnsafe(
-              ),
-            );
-          });
-        }else{
-          print('im here');
-        }
-      });
+      print("ditoooooooooo pumapasok");
+      if (disaster.disaster == true && (!safe.body.contains(date()))) {
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          await showDialog<String>(
+            barrierDismissible: false,
+            context: context,
+            builder: (BuildContext context) =>
+            new safeUnsafe(
+            ),
+          );
+        });
+      } else {
+
+      }
     }
   }
+
+  String date() {
+    DateTime now = new DateTime.now();
+    String formatDate = DateFormat('MMM-dd-yyyy').format(now);
+    print(formatDate);
+    return formatDate.toString();
+  }
+
 
   @override
   void dispose() {
@@ -84,7 +94,7 @@ class _announcementPageFacultyState extends State<announcementPageFaculty> {
   }
   Future<List<AnnouncementFetch>> fetchAnnouncement() async {
     try {
-      final String jsonplaceholder = "http://192.168.1.6:3000/announcementFaculty";
+      final String jsonplaceholder = "${facultyAnnouncement}";
       final response = await http.get(Uri.parse(jsonplaceholder));
       print(response.body);
 
@@ -115,16 +125,11 @@ class _announcementPageFacultyState extends State<announcementPageFaculty> {
       appBar: AppBar(
         centerTitle: true,
         backgroundColor: kPrimaryColor,
-        title: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Image.asset("assets/icons/ic-title-announcement.png",
-              height: 30,
-            ),
-            const SizedBox(width: 10),
+        title:
+
             Text("FACULTY ANNOUNCEMENTS", style: TextStyle(fontSize: 14),),
-          ],
-        ),
+
+
       ),
       body: RefreshIndicator(
         onRefresh: _refreshAnnouncement,

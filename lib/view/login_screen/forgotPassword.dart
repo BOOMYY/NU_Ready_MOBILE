@@ -15,6 +15,8 @@ import 'package:nu_ready/view/signup_screen/student.dart';
 import 'package:mailer/mailer.dart';
 import 'package:mailer/smtp_server.dart';
 
+import '../constanst.dart';
+
 class forgotPasswordPage extends StatefulWidget {
   @override
   _forgotPasswordPageState createState() => _forgotPasswordPageState();
@@ -36,7 +38,7 @@ class _forgotPasswordPageState extends State<forgotPasswordPage> {
     };
     String body = json.encode(data);
     response = await http.post(
-      Uri.parse('http://192.168.1.6:3000/users/findEmail'),
+      Uri.parse('${usersList}findEmail'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
@@ -58,7 +60,7 @@ class _forgotPasswordPageState extends State<forgotPasswordPage> {
 
     String body = json.encode(data);
     response = await http.post(
-      Uri.parse('http://192.168.1.6:3000/faculty/findEmail'),
+      Uri.parse('${facultyList}findEmail'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
@@ -80,7 +82,7 @@ class _forgotPasswordPageState extends State<forgotPasswordPage> {
 
     String body = json.encode(data);
     response = await http.post(
-      Uri.parse('http://192.168.1.6:3000/officer/findEmail'),
+      Uri.parse('${officerList}findEmail'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
@@ -102,7 +104,7 @@ class _forgotPasswordPageState extends State<forgotPasswordPage> {
 
     String body = json.encode(data);
     response = await http.post(
-      Uri.parse('http://192.168.1.6:3000/responders/findEmail'),
+      Uri.parse('${respondersList}findEmail'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
@@ -236,8 +238,8 @@ class _forgotPasswordPageState extends State<forgotPasswordPage> {
                                                     respondersFindByEmail()
                                                         .then((value) {
                                                       if (!(userID == null)) {
-                                                        print('OTP: ${OTP}');
                                                         sendOTP();
+                                                        print('OTP: ${OTP}');
                                                         print(userID);
                                                         print(userType);
                                                       }

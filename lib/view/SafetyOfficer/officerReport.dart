@@ -215,7 +215,6 @@ class _officerReportState extends State<officerReport> {
       padding: const EdgeInsets.all(5.0),
       child: Container(
         child: SizedBox(
-          width: 300,
           child: DropdownButtonFormField(
             decoration: InputDecoration(
               hintText: "Select possible report/threat*",
@@ -256,7 +255,6 @@ class _officerReportState extends State<officerReport> {
       padding: const EdgeInsets.all(8.0),
       child: Container(
         child: SizedBox(
-          width: 300,
           child: DropdownButtonFormField<String>(
             decoration: InputDecoration(
               hintText: "Select building*",
@@ -312,7 +310,6 @@ class _officerReportState extends State<officerReport> {
       padding: const EdgeInsets.all(5.0),
       child: Container(
         child: SizedBox(
-          width: 300,
           child: DropdownButtonFormField(
             decoration: InputDecoration(
               hintText: "Select floor level*",
@@ -352,7 +349,6 @@ class _officerReportState extends State<officerReport> {
       padding: const EdgeInsets.all(8.0),
       child: Container(
         child: SizedBox(
-          width: 300,
           child: TextFormField(
             controller: _message,
             textInputAction: TextInputAction.next,
@@ -449,19 +445,19 @@ class _officerReportState extends State<officerReport> {
                     children: <Widget> [
                       Padding(
                         padding: const EdgeInsets.all(2.0),
-                        child: _buildReportType(),
+                        child: Container(width: MediaQuery.of(context).size.width*0.9,child: _buildReportType()),
                       ),
                       Padding(
                         padding: const EdgeInsets.all(2.0),
-                        child: _buildPossibleReport(),
+                        child: Container(width: MediaQuery.of(context).size.width*0.9,child: _buildPossibleReport()),
                       ),
                       Padding(
                         padding: const EdgeInsets.all(2.0),
-                        child: _buildBldgType(),
+                        child: Container(width: MediaQuery.of(context).size.width*0.9,child: _buildBldgType()),
                       ),
                       Padding(
                         padding: const EdgeInsets.all(2.0),
-                        child: _buildFloor(),
+                        child: Container(width: MediaQuery.of(context).size.width*0.9,child: _buildFloor()),
                       ),
                       Divider(
                         thickness: 3,
@@ -469,7 +465,10 @@ class _officerReportState extends State<officerReport> {
                       Text("DESCRIPTION(OPTIONAL)",style: TextStyle(fontSize: 18,fontWeight: FontWeight.bold ),),
                       Padding(
                         padding: const EdgeInsets.all(10.0),
-                        child: _buildMessage(),
+                        child: Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Container(width: MediaQuery.of(context).size.width*0.9,child: _buildMessage()),
+                        ),
                       ),
                       Column(
                         mainAxisAlignment: MainAxisAlignment.start,

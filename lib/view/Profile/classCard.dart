@@ -4,6 +4,8 @@ import 'package:http/http.dart' as http;
 import 'package:nu_ready/view/Profile/profClass.dart';
 import 'package:nu_ready/view/Profile/studentClass.dart';
 
+import '../constanst.dart';
+
 class ClassCard extends StatefulWidget {
   String student_id, class_id;
 
@@ -35,8 +37,8 @@ class _ClassCardState extends State<ClassCard> {
                   children: <Widget>[
                     ListTile(
                       leading: const Icon(Icons.access_time),
-                      title: Text('${instructor_name}'),
-                      subtitle: Text('${section} | ${start} - ${end}'),
+                      title: instructor_name==null?Text('Loading'):Text('${instructor_name}'),
+                      subtitle: section==null&&start==null&&end==null?Text('Loading'):Text('${section} | ${start} - ${end}'),
                     ),
                   ])
           ));
@@ -45,7 +47,7 @@ class _ClassCardState extends State<ClassCard> {
 
   Future<ProfClassFetch> fetchClassData() async {
     final response = await http.get(
-        Uri.parse('http://192.168.1.6:3000/profClass/${class_id}'));
+        Uri.parse('${profClassList}${class_id}'));
 
     ProfClassFetch classData = ProfClassFetch.fromJson(json.decode(response.body));
     if (response.statusCode == 200) {

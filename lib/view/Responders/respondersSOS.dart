@@ -5,12 +5,16 @@ import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:nu_ready/style_widgets/style.dart';
 import 'package:intl/intl.dart';
+import 'package:nu_ready/view/Modal/studentStatus.dart';
+import 'package:nu_ready/view/SafetyOfficer/disasterCons.dart';
 import 'package:nu_ready/view/signup_screen/shared/constants.dart';
 import 'package:nu_ready/view/sos/widgets/sos.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:torch_compat/torch_compat.dart';
+
+import '../constanst.dart';
 
 
 class respondersSOS extends StatefulWidget {
@@ -64,7 +68,7 @@ class _respondersSOSState extends State<respondersSOS> {
     };
     String body = json.encode(data);
     http.Response response = await http.post(
-      Uri.parse('http://192.168.1.6:3000/sos/post'),
+      Uri.parse('${sosList}post'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
@@ -88,6 +92,27 @@ class _respondersSOSState extends State<respondersSOS> {
     }
   }
 
+  Future notifSOS() async {
+    Map data = {
+      "sos":'Help Request',
+      "location": sos.building+' '+sos.floor,
+      "status": sos.status = "NOT YET ATTENDED",
+      "remarks": false,
+      "date": sos.date = date(),
+      "time": sos.time = time(),
+    };
+    String body = json.encode(data);
+    http.Response response = await http.post(
+      Uri.parse('${notifSos}/post'),
+      headers: {'Content-Type': 'application/json; charset=utf-8'},
+      body: body,
+    );
+    print(response.body);
+    if(response.statusCode==201){
+    }else{
+    }
+  }
+
   Future<Null> getUserID() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     setState(() {
@@ -103,9 +128,39 @@ class _respondersSOSState extends State<respondersSOS> {
     print(verify);
   }
 
+  void fetchDisasterData() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    getUserID();
+    final response = await http.get(Uri.parse(
+        '${disasterMode}'));
+    Disaster disaster = Disaster.fromJson(json.decode(response.body));
+    final safe = await http.get(Uri.parse('${safeNotSafe}${id}'));
+    print(disaster.disaster);
+    print("pumpasok sa safe.body ${safe.body.contains(date())}");
+    print("checking" + disaster.date);
+    print(prefs.getBool('one'));
+    if (response.statusCode == 200) {
+      print("ditoooooooooo pumapasok");
+      if (disaster.disaster == true && (!safe.body.contains(date()))) {
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          await showDialog<String>(
+            barrierDismissible: false,
+            context: context,
+            builder: (BuildContext context) =>
+            new safeUnsafe(
+            ),
+          );
+        });
+      } else {
+
+      }
+    }
+  }
+
   @override
   void initState() {
     player  = new AudioCache(prefix: audioFilesPrefix, fixedPlayer: audioPlayer);
+    fetchDisasterData();
     super.initState();
     getUserID();
     date();
@@ -269,8 +324,10 @@ class _respondersSOSState extends State<respondersSOS> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      _buildBldgType(),
-                      _buildFloor(),
+                      Container(
+                          width: MediaQuery.of(context).size.width/2,
+                          child: _buildBldgType()),
+                      Container(width:MediaQuery.of(context).size.width/2,child: _buildFloor()),
                     ],
                   ),
                 ),
@@ -280,32 +337,38 @@ class _respondersSOSState extends State<respondersSOS> {
                 ),
                 //TODO SOS BUTTON HERE
                 GestureDetector(
-                  onPanCancel: ()=>
-                      Fluttertoast.showToast(
-                          msg: "HOLD BUTTON FOR 3 SECONDS!",
-                          toastLength: Toast.LENGTH_LONG,
-                          gravity: ToastGravity.BOTTOM,
-                          backgroundColor: Colors.red,
-                          textColor: Colors.white,
-                          fontSize: 16.0).then((value) => _timer.cancel(),),
-                  onPanDown: (_) =>{
-                    _timer = Timer(Duration(seconds: 3), (){
-                      if(_formKey.currentState.validate()){
-                        save();
-                        setState(() {
+                  onPanDown: (_) => {
+                    _timer = Timer(Duration(seconds: 3), () {
+                      if (_formKey.currentState.validate()) {
+                        notifSOS();
+                        save().then((value) => setState(() {
                           torchIsOn = true;
                           TorchCompat.turnOn();
                           musicIsOn = true;
                           player.play("audios/sos_alarm_sound.mp3");
-                        });
+                        }));
                       }
 
+                    }),
+                  },
 
-                    })},
+                  onPanCancel: () {
+                    if(_timer.tick!=1){
+                      Fluttertoast.showToast(
+                          msg: "Hold For 3 Seconds",
+                          toastLength: Toast.LENGTH_SHORT,
+                          gravity: ToastGravity.BOTTOM,
+                          backgroundColor: Colors.red,
+                          textColor: Colors.white,
+                          fontSize: 16.0);
+                    }
+                    _timer?.cancel();
+                  },
 //                child: Padding(
 //                  padding: EdgeInsets.symmetric(vertical: 1 * SizeConfig.heightMultiplier),
                   child: Image.asset("assets/icons/sos-button.png",
-                      height: 250,
+                      height: MediaQuery.of(context).size.height * 0.3,
+                      width: MediaQuery.of(context).size.width * 0.7,
                       fit: BoxFit.fill),
 //                ),
                 ),
@@ -329,8 +392,11 @@ class _respondersSOSState extends State<respondersSOS> {
                         Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children:<Widget>[
-                              Text(
-                                  'TURN ON SOUNDS'
+                              Container(
+                                width: MediaQuery.of(context).size.width/5,
+                                child: Text(
+                                    'TURN ON SOUNDS'
+                                ),
                               ),
                               Switch(
                                 value: musicIsOn,
@@ -348,8 +414,11 @@ class _respondersSOSState extends State<respondersSOS> {
                                     print(musicIsOn);
                                   });
                                 },
-                              ),Text(
-                                  'TURN ON TORCH'
+                              ),Container(
+                                width: MediaQuery.of(context).size.width/5,
+                                child: Text(
+                                    'TURN ON TORCH'
+                                ),
                               ),
                               Switch(
                                 value: torchIsOn,

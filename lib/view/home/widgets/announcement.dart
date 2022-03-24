@@ -12,6 +12,7 @@ import 'package:nu_ready/view/SafetyOfficer/disasterCons.dart';
 import 'package:nu_ready/view/SafetyOfficer/safetySafeOrNotCons.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../constanst.dart';
 import '../../safeOrNotSafeCons.dart';
 
 class announcementPage extends StatefulWidget {
@@ -28,18 +29,25 @@ class _announcementPageState extends State<announcementPage> {
   String names;
   bool dates;
   String id,ids,usersName,respondersID,officerID,currentUser,currentUserName;
+
   @override
   void initState() {
-    fetchData();
-    super.initState();
+    if(mounted){
       fetchAnnouncement().then((users) {
-      setState(() {
-        _users = users;
-        _loading = false;
-      });
-    });
+        setState(() {
+          _users = users;
+          _loading = false;
+        });
+      });}
+    super.initState();
+    fetchData();
+
   }
 
+  _saveOptions() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('one', true);
+  }
 
   String date() {
     DateTime now = new DateTime.now();
@@ -55,89 +63,86 @@ class _announcementPageState extends State<announcementPage> {
   }
 
 
-  Future<String> getCurrentUser() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String currentUser;
+//  Future<String> getCurrentUser() async {
+//    SharedPreferences prefs = await SharedPreferences.getInstance();
+//    String currentUser;
+//
+//    if (prefs.getString('id') != null) {
+//      currentUser = prefs.getString('id');
+//    }else if(prefs.getString('ids') != null){
+//      currentUser = prefs.getString('ids');
+//    }else if (prefs.getString('officerID') != null){
+//      currentUser = prefs.getString('officerID');
+//    }
+//    else{
+//      currentUser = prefs.getString('respondersID');
+//    }
+//    return currentUser;
+//  }
 
-    if (prefs.getString('id') != null) {
-      currentUser = prefs.getString('id');
-    }else if(prefs.getString('ids') != null){
-      currentUser = prefs.getString('ids');
-    }else if (prefs.getString('officerID') != null){
-      currentUser = prefs.getString('officerID');
-    }
-    else{
-      currentUser = prefs.getString('respondersID');
-    }
-    return currentUser;
+//  Future<String> getCurrentUserName() async {
+//    SharedPreferences prefs = await SharedPreferences.getInstance();
+//    String currentUserName;
+//
+//    if (prefs.getString('names') != null) {
+//      currentUserName = prefs.getString('name');
+//    }else{
+//      currentUserName = prefs.getString('fullname');
+//    }
+//    return currentUserName;
+//  }
+
+
+
+
+  Future<Null> getUserName() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      id = prefs.getString("id");
+      names = prefs.getString("name");
+    });
+
   }
 
-  Future<String> getCurrentUserName() async {
+  Future<Null> getFacultyID() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    String currentUserName;
-
-    if (prefs.getString('names') != null) {
-      currentUserName = prefs.getString('name');
-    }else{
-      currentUserName = prefs.getString('fullname');
-    }
-    return currentUserName;
+    setState(() {
+      ids=prefs.getString("ids");
+      usersName=prefs.getString('fullname');
+    });
   }
+  Future<Null> getResponders() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      respondersID=prefs.getString("respondersID");
+      usersName=prefs.getString('fullname');
+    });
 
-
-
-//
-//  Future<Null> getUserName() async {
-//    SharedPreferences prefs = await SharedPreferences.getInstance();
-//    setState(() {
-//      id = prefs.getString("id");
-//      names = prefs.getString("name");
-//    });
-//
-//  }
-//
-//  Future<Null> getFacultyID() async {
-//    SharedPreferences prefs = await SharedPreferences.getInstance();
-//    setState(() {
-//      ids=prefs.getString("ids");
-//      usersName=prefs.getString('fullname');
-//    });
-//  }
-//  Future<Null> getResponders() async {
-//    SharedPreferences prefs = await SharedPreferences.getInstance();
-//    setState(() {
-//      respondersID=prefs.getString("respondersID");
-//      usersName=prefs.getString('fullname');
-//    });
-//
-//  }
-//  Future<Null> getOfficerID() async {
-//    SharedPreferences prefs = await SharedPreferences.getInstance();
-//    setState(() {
-//      officerID=prefs.getString('officerID');
-//      usersName=prefs.getString('fullname');
-//    });
-//  }
+  }
+  Future<Null> getOfficerID() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      officerID=prefs.getString('officerID');
+      usersName=prefs.getString('fullname');
+    });
+  }
 
   void fetchData() async {
-//    getUserName();
-//    getFacultyID();
-//    getResponders();
-//    getOfficerID();
-    getCurrentUser();
-    final response = await http.get(Uri.parse(
-        'http://192.168.1.6:3000/disasterMode/6114c9d243f87609a25495b2'));
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+
+    getUserName();
+    getFacultyID();
+    getResponders();
+    getOfficerID();
+    final response = await http.get(Uri.parse('${disasterMode}'));
     Disaster disaster = Disaster.fromJson(json.decode(response.body));
-//    final safe = await http.get(Uri.parse('http://192.168.1.6:3000/safeNotsafe/${id!=null?null:ids!=null?ids:respondersID!=null?respondersID:officerID}'));
-    final safe = await http.get(Uri.parse('http://192.168.1.6:3000/safeNotsafe/${currentUser}'));
+    final safe = await http.get(Uri.parse('${safeNotSafe}${id!=null?id:ids!=null?ids:respondersID!=null?respondersID:officerID!=null?officerID:''}'));
     print(disaster.disaster);
-    print(safe.body);
-//    print(safe.body);
-//    print('DITO PO AKO${safe.body=='[]'}');
-    print("checking" + disaster.date);
+    print("pumpasok sa safe.body ${safe.body.contains(date())}");
+    print(prefs.getBool('one'));
     if (response.statusCode == 200) {
         print("ditoooooooooo pumapasok");
-          if (disaster.disaster == true && safe.body == '[]') {
+          if (disaster.disaster == true && (!safe.body.contains(date()))) {
             WidgetsBinding.instance.addPostFrameCallback((_) async {
               await showDialog<String>(
                 barrierDismissible: false,
@@ -150,24 +155,17 @@ class _announcementPageState extends State<announcementPage> {
           } else {
 
           }
-
-//      if (disaster.disaster == false && disaster.date != date()) {
-//        setState(() {
-//          dates = true;
-//        });
-//      } else {
-//        print(dates);
-//      }
     }
   }
 
   @override
   void dispose() {
     super.dispose();
+    fetchAnnouncement();
   }
   Future<List<AnnouncementFetch>> fetchAnnouncement() async {
     try {
-    final String jsonplaceholder = "http://192.168.1.6:3000/announcement";
+    final String jsonplaceholder = "${announcement}";
     final response = await http.get(Uri.parse(jsonplaceholder));
     print(response.body);
 
@@ -212,6 +210,7 @@ class _announcementPageState extends State<announcementPage> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: <Widget>[
+                          SizedBox(height: MediaQuery.of(context).size.height*0.05),
                           Image.asset('assets/images/1/empty_announcement.png',height: 250,width: 250,),
                           Text("No announcement for today",
                             style: TextStyle(

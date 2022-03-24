@@ -298,7 +298,8 @@ class _officerSOSState extends State<officerSOS> {
 //                child: Padding(
 //                  padding: EdgeInsets.symmetric(vertical: 1 * SizeConfig.heightMultiplier),
                 child: Image.asset("assets/icons/sos-button.png",
-                    height: 250,
+                    height: MediaQuery.of(context).size.height * 0.3,
+                    width: MediaQuery.of(context).size.width * 0.7,
                     fit: BoxFit.fill),
 //                ),
               ),

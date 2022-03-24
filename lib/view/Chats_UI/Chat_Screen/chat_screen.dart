@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:intl/intl.dart';
 import 'package:nu_ready/style_widgets/animation/colors.dart';
 import 'package:nu_ready/view/Chats_UI/Chat_Screen/messagesFetch.dart';
 import 'package:nu_ready/view/Chats_UI/Recent_Chat/friend.dart';
@@ -8,7 +9,11 @@ import 'package:nu_ready/view/Chats_UI/User/user.dart';
 import 'package:flutter/material.dart';
 import 'package:nu_ready/view/Chats_UI/Chats/messages.dart';
 import 'package:http/http.dart' as http;
+import 'package:nu_ready/view/Modal/studentStatus.dart';
+import 'package:nu_ready/view/SafetyOfficer/disasterCons.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../constanst.dart';
 import '../mainChatUI.dart';
 
 class ChatScreen extends StatefulWidget {
@@ -24,6 +29,7 @@ class ChatScreen extends StatefulWidget {
 
 class _ChatScreenState extends State<ChatScreen> {
   final String friendName, conversationID, currentUser;
+  String id,names,usersName,ids,officerID,respondersID;
   String newMessage;
   List<MessagesFetch> _messages;
   _ChatScreenState(this.friendName, this.conversationID, this.currentUser);
@@ -34,6 +40,7 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   void initState() {
     super.initState();
+    fetchDisasterData();
     fetchMessages().then((value) {
       setState(() {
         _messages = value;
@@ -41,7 +48,7 @@ class _ChatScreenState extends State<ChatScreen> {
     });
     print('CurrentUser: ' + currentUser.toString());
     print('FRIEND: ' + friendName);
-    print('Conversation: ' + conversationID);
+//    print('Conversation: ' + conversationID);
 
   }
 
@@ -53,7 +60,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
   Future<List<MessagesFetch>> fetchMessages() async {
     try {
-      final String jsonplaceholder = "http://192.168.1.6:3000/message/${conversationID}";
+      final String jsonplaceholder = "${messageList}/${conversationID}";
       final response = await http.get(Uri.parse(jsonplaceholder));
       print(response.statusCode);
       if(200 == response.statusCode){
@@ -75,7 +82,7 @@ class _ChatScreenState extends State<ChatScreen> {
     };
     String body = json.encode(data);
     http.Response response = await http.post(Uri.parse(
-        'http://192.168.1.6:3000/message'),
+        '${messageList}'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
@@ -168,30 +175,102 @@ class _ChatScreenState extends State<ChatScreen> {
 
   Future<FriendFetch> fetchFriendData() async {
     final response = await http.get(
-        Uri.parse('http://192.168.1.6:3000/users/${friendID}'));
+        Uri.parse('${usersList}${friendID}'));
     FriendFetch friendData = FriendFetch.fromJson(json.decode(response.body));
     if (response.statusCode == 200) {
       return friendData;
     } else{
       final response = await http.get(
-          Uri.parse('http://192.168.1.6:3000/officer/${friendID}'));
+          Uri.parse('${officerList}${friendID}'));
       FriendFetch friendData = FriendFetch.fromJson(json.decode(response.body));
       if (response.statusCode == 200) {
         return friendData;
       }else{
         final response = await http.get(
-            Uri.parse('http://192.168.1.6:3000/faculty/${friendID}'));
+            Uri.parse('${facultyList}${friendID}'));
         FriendFetch friendData = FriendFetch.fromJson(json.decode(response.body));
         if (response.statusCode == 200) {
           return friendData;
         }else{
           final response = await http.get(
-              Uri.parse('http://192.168.1.6:3000/responders/${friendID}'));
+              Uri.parse('${respondersList}${friendID}'));
           FriendFetch friendData = FriendFetch.fromJson(json.decode(response.body));
           if (response.statusCode == 200) {
             return friendData;
           }
         }
+      }
+    }
+  }
+
+
+  String date() {
+    DateTime now = new DateTime.now();
+    String formatDate = DateFormat('MMM-dd-yyyy').format(now);
+    print(formatDate);
+    return formatDate.toString();
+  }
+
+  Future<Null> getUserName() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      id = prefs.getString("id");
+      names = prefs.getString("name");
+    });
+
+  }
+
+  Future<Null> getFacultyID() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      ids=prefs.getString("ids");
+      usersName=prefs.getString('fullname');
+    });
+  }
+  Future<Null> getResponders() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      respondersID=prefs.getString("respondersID");
+      usersName=prefs.getString('fullname');
+    });
+
+  }
+  Future<Null> getOfficerID() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      officerID=prefs.getString('officerID');
+      usersName=prefs.getString('fullname');
+    });
+  }
+
+  void fetchDisasterData() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    getUserName();
+    getOfficerID();
+    getFacultyID();
+    getResponders();
+    final response = await http.get(Uri.parse(
+        '${disasterMode}'));
+    Disaster disaster = Disaster.fromJson(json.decode(response.body));
+    final safe = await http.get(Uri.parse('${safeNotSafe}${id!=null?id:ids!=null?ids:respondersID!=null?respondersID:officerID!=null?officerID:''}'));
+    print(disaster.disaster);
+    print("pumpasok sa safe.body ${safe.body.contains(date())}");
+//    print("checking" + disaster.date);
+    print(prefs.getBool('one'));
+    if (response.statusCode == 200) {
+      print("ditoooooooooo pumapasok");
+      if (disaster.disaster == true && (!safe.body.contains(date()))) {
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          await showDialog<String>(
+            barrierDismissible: false,
+            context: context,
+            builder: (BuildContext context) =>
+            new safeUnsafe(
+            ),
+          );
+        });
+      } else {
+
       }
     }
   }
@@ -208,8 +287,8 @@ class _ChatScreenState extends State<ChatScreen> {
           IconButton(
             icon: Icon(Icons.arrow_back),
             onPressed: (){
+              fetchDisasterData();
               Navigator.pop(context);
-
             },
           )
 

@@ -4,12 +4,16 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:intl/intl.dart';
 import 'package:nu_ready/style_widgets/animation/colors.dart';
+import 'package:nu_ready/view/Modal/studentStatus.dart';
 import 'package:nu_ready/view/Responders/responders.dart';
+import 'package:nu_ready/view/SafetyOfficer/disasterCons.dart';
 import 'package:nu_ready/view/signup_screen/shared/constants.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
 
+import '../constanst.dart';
 import 'responders.dart';
 
 class respondersViewProfile extends StatefulWidget {
@@ -59,9 +63,47 @@ class _respondersViewProfileState extends State<respondersViewProfile> {
     print(contact);
   }
 
+  String date() {
+    DateTime now = new DateTime.now();
+    String formatDate = DateFormat('MMM-dd-yyyy').format(now);
+    print(formatDate);
+    return formatDate.toString();
+  }
+
+  void fetchDisasterData() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    getUserID();
+    final response = await http.get(Uri.parse(
+        '${disasterMode}'));
+    Disaster disaster = Disaster.fromJson(json.decode(response.body));
+    final safe = await http.get(Uri.parse('${safeNotSafe}${id}'));
+    print(disaster.disaster);
+    print("pumpasok sa safe.body ${safe.body.contains(date())}");
+    print("checking" + disaster.date);
+    print(prefs.getBool('one'));
+    if (response.statusCode == 200) {
+      print("ditoooooooooo pumapasok");
+      if (disaster.disaster == true && (!safe.body.contains(date()))) {
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          await showDialog<String>(
+            barrierDismissible: false,
+            context: context,
+            builder: (BuildContext context) =>
+            new safeUnsafe(
+            ),
+          );
+        });
+      } else {
+
+      }
+    }
+  }
+
+
   @override
   void initState() {
     super.initState();
+    fetchDisasterData();
     getUserID();
   }
 
@@ -126,11 +168,10 @@ class _respondersViewProfileState extends State<respondersViewProfile> {
                 ),
                 Row(mainAxisAlignment: MainAxisAlignment.center,
                     children: <Widget>[
-                      Expanded(
-                          flex: 4,
-                          child: Text('Name')),
                       Container(
-                        width: 250,
+                          width:70,child: Text('Name')),
+                      Container(
+                        width: MediaQuery.of(context).size.width*0.7,
                         child: TextField(
                           enabled: false,
                           decoration: InputDecoration(
@@ -153,11 +194,9 @@ class _respondersViewProfileState extends State<respondersViewProfile> {
                 Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: <Widget>[
-                      Expanded(
-                          flex: 4,
-                          child: Text('Emp ID.')),
+                      Container(width: 70,child: Text('Emp ID.')),
                       Container(
-                        width: 250,
+                        width: MediaQuery.of(context).size.width*0.7,
                         child: TextField(
                           enabled: false,
                           decoration: InputDecoration(
@@ -179,11 +218,9 @@ class _respondersViewProfileState extends State<respondersViewProfile> {
                 ),
                 Row(mainAxisAlignment: MainAxisAlignment.center,
                     children: <Widget>[
-                      Expanded(
-                          flex: 4,
-                          child: Text('College')),
+                      Container(width: 70,child: Text('College')),
                       Container(
-                        width: 250,
+                        width: MediaQuery.of(context).size.width*0.7,
                         child: TextField(
                           enabled: false,
                           decoration: InputDecoration(
@@ -205,11 +242,10 @@ class _respondersViewProfileState extends State<respondersViewProfile> {
                 ),
                 Row(mainAxisAlignment: MainAxisAlignment.center,
                     children: <Widget>[
-                      Expanded(
-                          flex: 4,
-                          child: Text('Contact')),
                       Container(
-                        width: 250,
+                          width:70,child: Text('Contact')),
+                      Container(
+                        width: MediaQuery.of(context).size.width*0.7,
                         child: TextField(
                           enabled: false,
                           decoration: InputDecoration(
@@ -228,8 +264,7 @@ class _respondersViewProfileState extends State<respondersViewProfile> {
                     ]),
               ],
             ),
-          ),
-        ),
+          ),),
       ),
     );
   }
@@ -269,8 +304,8 @@ class _updateDialogState extends State<updateDialog> {
     var pickedFile = await picker.getImage(
         source: ImageSource.gallery,
         imageQuality: 80,
-        maxHeight: 150,
-        maxWidth: 150);
+        maxHeight: 1280,
+        maxWidth: 720);
     setState(() {
       if (pickedFile != null) {
         _pickedimage = Io.File(pickedFile.path);
@@ -319,7 +354,7 @@ class _updateDialogState extends State<updateDialog> {
     };
     String body = json.encode(data);
     http.Response response = await http.patch(
-      Uri.parse('http://192.168.1.6:3000/responders/${id}'),
+      Uri.parse('${respondersList}${id}'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );

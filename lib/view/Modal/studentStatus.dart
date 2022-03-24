@@ -9,6 +9,7 @@ import 'package:nu_ready/view/SafetyOfficer/disasterCons.dart';
 import 'package:nu_ready/view/report/widgets/report.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
+import '../constanst.dart';
 import '../safeOrNotSafeCons.dart';
 import 'package:torch_compat/torch_compat.dart';
 class safeUnsafe extends StatefulWidget {
@@ -30,22 +31,22 @@ class _safeUnsafeState extends State<safeUnsafe> {
   String currentUser,currentUserName;
 
 
-  Future<String> getCurrentUser() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String currentUser;
-
-    if (prefs.getString('id') != null) {
-      currentUser = prefs.getString('id');
-    }else if(prefs.getString('ids') != null){
-      currentUser = prefs.getString('ids');
-    }else if (prefs.getString('officerID') != null){
-      currentUser = prefs.getString('officerID');
-    }
-    else{
-      currentUser = prefs.getString('respondersID');
-    }
-    return currentUser;
-  }
+//  Future<String> getCurrentUser() async {
+//    SharedPreferences prefs = await SharedPreferences.getInstance();
+//    String currentUser;
+//
+//    if (prefs.getString('id') != null) {
+//      currentUser = prefs.getString('id');
+//    }else if(prefs.getString('ids') != null){
+//      currentUser = prefs.getString('ids');
+//    }else if (prefs.getString('officerID') != null){
+//      currentUser = prefs.getString('officerID');
+//    }
+//    else{
+//      currentUser = prefs.getString('respondersID');
+//    }
+//    return currentUser;
+//  }
 
   Future<String> getCurrentUserName() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -60,37 +61,38 @@ class _safeUnsafeState extends State<safeUnsafe> {
   }
 
 
-//  Future<Null> getUserName() async {
-//    SharedPreferences prefs = await SharedPreferences.getInstance();
-//    setState(() {
-//      id = prefs.getString("id");
-//      names = prefs.getString("name");
-//    });
-//
-//  }
-//
-//  Future<Null> getFacultyID() async {
-//    SharedPreferences prefs = await SharedPreferences.getInstance();
-//    setState(() {
-//      ids=prefs.getString("ids");
-//      usersName=prefs.getString('fullname');
-//    });
-//  }
-//  Future<Null> getResponders() async {
-//    SharedPreferences prefs = await SharedPreferences.getInstance();
-//    setState(() {
-//      respondersID=prefs.getString("respondersID");
-//      usersName=prefs.getString('fullname');
-//    });
-//
-//  }
-//  Future<Null> getOfficerID() async {
-//    SharedPreferences prefs = await SharedPreferences.getInstance();
-//    setState(() {
-//      officerID=prefs.getString('officerID');
-//      usersName=prefs.getString('fullname');
-//    });
-//  }
+  Future<Null> getUserName() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      id = prefs.getString("id");
+      names = prefs.getString("name");
+    });
+
+  }
+
+  Future<Null> getFacultyID() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      ids=prefs.getString("ids");
+      usersName=prefs.getString('fullname');
+    });
+  }
+  Future<Null> getResponders() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      respondersID=prefs.getString("respondersID");
+      usersName=prefs.getString('fullname');
+    });
+
+  }
+  Future<Null> getOfficerID() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      officerID=prefs.getString('officerID');
+      usersName=prefs.getString('fullname');
+    });
+  }
+
   String date() {
     DateTime now = new DateTime.now();
     String formatDate = DateFormat('MMM-dd-yyyy').format(now);
@@ -105,6 +107,7 @@ class _safeUnsafeState extends State<safeUnsafe> {
   }
 
   Future sendStatus() async {
+
     Map data = {
       "name": names!=null?names:usersName,
       "user_ID":id!=null?id:ids!=null?ids:officerID!=null?officerID:respondersID,
@@ -118,7 +121,7 @@ class _safeUnsafeState extends State<safeUnsafe> {
     };
     String body = json.encode(data);
     http.Response response = await http.post(Uri.parse(
-        'http://192.168.1.6:3000/safeNotsafe/post'),
+        '${safeNotSafe}post'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
@@ -141,9 +144,23 @@ class _safeUnsafeState extends State<safeUnsafe> {
           fontSize: 16.0);
     }
   }
+  void fetchIfSubmitted()async{
+    final safe = await http.get(Uri.parse('${safeNotSafe}${id!=null?id:ids!=null?ids:officerID!=null?officerID:respondersID}'));
+    if(safe.body.contains(date())) {
+      Fluttertoast.showToast(
+          msg: "You Already Submitted A Request Today",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+          backgroundColor: Colors.red,
+          textColor: Colors.white,
+          fontSize: 16.0);
+    }else{
+      sendStatus();
+    }}
+
 
   void fetchData() async {
-    final response = await http.get(Uri.parse('http://192.168.1.6:3000/disasterMode/6114c9d243f87609a25495b2'));
+    final response = await http.get(Uri.parse('${disasterMode}'));
     Disaster disaster = Disaster.fromJson(json.decode(response.body));
     print(disaster.disaster);
     print(disaster.type);
@@ -154,7 +171,12 @@ class _safeUnsafeState extends State<safeUnsafe> {
     }
   }
 
-
+  @override
+  void dispose(){
+    super.dispose();
+    audioPlayer.stop().whenComplete(() => audioPlayer.dispose());
+    TorchCompat.turnOff().whenComplete(() => TorchCompat.dispose());
+  }
 
   @override
   void initState(){
@@ -166,11 +188,12 @@ class _safeUnsafeState extends State<safeUnsafe> {
     print(type);
     print(names);
     print(id);
-//    getFacultyID();
-//    getOfficerID();
-//    getResponders();
-     getCurrentUser().then((value) => currentUser = value);
-     getCurrentUserName().then((value) => currentUserName = value);
+    getUserName();
+    getFacultyID();
+    getOfficerID();
+    getResponders();
+     //getCurrentUser().then((value) => currentUser = value);
+    // getCurrentUserName().then((value) => currentUserName = value);
   }
 
   @override
@@ -188,14 +211,14 @@ class _safeUnsafeState extends State<safeUnsafe> {
               child: Column(
                 children: <Widget>[
                   Image.asset(type=='Earthquake'?'assets/icons/equake.png':type=='Bomb'?'assets/icons/bombD.png':type=='Fire' || type=="fire"?'assets/icons/fire.png':'assets/icons/intruders.png',width: 150,height: 150,),
-                  Text("${type} ALERT!"),
+                  Text(type!= null?'${type}':'Loading'),
                   SizedBox(
                     width: 200,
                     child: ElevatedButton(onPressed: (){
                       TorchCompat.turnOff();
                       audioPlayer.stop().whenComplete(() => audioPlayer.dispose());
                       status="I AM SAFE";
-                      sendStatus();
+                      fetchIfSubmitted();
                       Navigator.pop(context);
                     },child: Text('I AM SAFE'),
                       style:  ElevatedButton.styleFrom(
@@ -317,55 +340,55 @@ class _buldingFloorState extends State<buldingFloor> {
   SafeOrNotSafe details = SafeOrNotSafe('', '','', '','', '');
   String names,status,building,floor,remarks,id,ids,respondersID,facultyID,usersName,officerID;
 
-//  Future<Null> getUserName() async {
-//    SharedPreferences prefs = await SharedPreferences.getInstance();
-//    setState(() {
-//      id = prefs.getString("id");
-//      names = prefs.getString("name");
-//    });
-//
-//  }
-//
-//  Future<Null> getFacultyID() async {
-//    SharedPreferences prefs = await SharedPreferences.getInstance();
-//    setState(() {
-//      ids=prefs.getString("ids");
-//      usersName=prefs.getString('fullname');
-//    });
-//  }
-//  Future<Null> getResponders() async {
-//    SharedPreferences prefs = await SharedPreferences.getInstance();
-//    setState(() {
-//      respondersID=prefs.getString("respondersID");
-//      usersName=prefs.getString('fullname');
-//    });
-//
-//  }
-//  Future<Null> getOfficerID() async {
-//    SharedPreferences prefs = await SharedPreferences.getInstance();
-//    setState(() {
-//      officerID=prefs.getString('officerID');
-//      usersName=prefs.getString('fullname');
-//    });
-//  }
-
-
-  Future<String> getCurrentUser() async {
+  Future<Null> getUserName() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    String currentUser;
+    setState(() {
+      id = prefs.getString("id");
+      names = prefs.getString("name");
+    });
 
-    if (prefs.getString('id') != null) {
-      currentUser = prefs.getString('id');
-    }else if(prefs.getString('ids') != null){
-      currentUser = prefs.getString('ids');
-    }else if (prefs.getString('officerID') != null){
-      currentUser = prefs.getString('officerID');
-    }
-    else{
-      currentUser = prefs.getString('respondersID');
-    }
-    return currentUser;
   }
+
+  Future<Null> getFacultyID() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      ids=prefs.getString("ids");
+      usersName=prefs.getString('fullname');
+    });
+  }
+  Future<Null> getResponders() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      respondersID=prefs.getString("respondersID");
+      usersName=prefs.getString('fullname');
+    });
+
+  }
+  Future<Null> getOfficerID() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      officerID=prefs.getString('officerID');
+      usersName=prefs.getString('fullname');
+    });
+  }
+
+//
+//  Future<String> getCurrentUser() async {
+//    SharedPreferences prefs = await SharedPreferences.getInstance();
+//    String currentUser;
+//
+//    if (prefs.getString('id') != null) {
+//      currentUser = prefs.getString('id');
+//    }else if(prefs.getString('ids') != null){
+//      currentUser = prefs.getString('ids');
+//    }else if (prefs.getString('officerID') != null){
+//      currentUser = prefs.getString('officerID');
+//    }
+//    else{
+//      currentUser = prefs.getString('respondersID');
+//    }
+//    return currentUser;
+//  }
 
   Future<String> getCurrentUserName() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -409,7 +432,7 @@ class _buldingFloorState extends State<buldingFloor> {
     };
     String body = json.encode(data);
     http.Response response = await http.post(Uri.parse(
-        'http://192.168.1.6:3000/safeNotsafe/post'),
+        '${safeNotSafe}/post'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
@@ -422,9 +445,9 @@ class _buldingFloorState extends State<buldingFloor> {
           backgroundColor: Colors.green,
           textColor: Colors.white,
           fontSize: 16.0);
-    } else {
+    }else {
       Fluttertoast.showToast(
-          msg: "Status Send Failed",
+          msg: "Status Failed",
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
           backgroundColor: Colors.red,
@@ -433,16 +456,31 @@ class _buldingFloorState extends State<buldingFloor> {
     }
   }
 
+
+  void fetchIfSubmitted()async{
+    final safe = await http.get(Uri.parse('${safeNotSafe}${id!=null?id:ids!=null?ids:officerID!=null?officerID:respondersID}'));
+    if(safe.body.contains(date())) {
+      Fluttertoast.showToast(
+          msg: "You Already Submitted A Request Today",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+          backgroundColor: Colors.red,
+          textColor: Colors.white,
+          fontSize: 16.0);
+    }else{
+      sendStatus();
+    }}
+
   @override
   void initState(){
     player  = new AudioCache(prefix: audioFilesPrefix, fixedPlayer: audioPlayer);
     super.initState();
-//    getUserName();
-//    getFacultyID();
-//    getResponders();
-//    getOfficerID();
-      getCurrentUser().then((value) => currentUser = value);
-      getCurrentUserName().then((value) => currentUserName = value);
+    getUserName();
+    getFacultyID();
+    getResponders();
+    getOfficerID();
+//      getCurrentUser().then((value) => currentUser = value);
+//      getCurrentUserName().then((value) => currentUserName = value);
   }
 
   Widget _buildBldgType(){
@@ -578,37 +616,52 @@ class _buldingFloorState extends State<buldingFloor> {
       ),
     );
   }
+  String img;
+  String getImage(String image) {
+
+    try {
+      img = 'assets/images/${selectedBldg}/${selectedBldg} ${selectedFlr}.gif';
+    } catch (e) {
+      img = 'assets/images/Annex 1st.gif';
+    }
+    return img;
+  }
 
 
   Widget _showExit(){
-    return AlertDialog(
-      title: const Text('Emergency Exit'),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              child: Image.asset('assets/images/${selectedBldg}/${selectedBldg} ${selectedFlr}.gif'),
+    return WillPopScope(
+      onWillPop:  () async => false,
+      child: AlertDialog(
+        insetPadding:  EdgeInsets.symmetric(horizontal: 10),
+        title: const Text('Emergency Exit'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                child: InteractiveViewer(child: Image.asset(getImage(img),width: 600,)),
 
-            ),
-          ],
+              ),
+            ],
+          ),
         ),
+        actions: <Widget>[
+          TextButton(onPressed: (){
+              Navigator.pop(context);
+              Navigator.pop(context);
+              audioPlayer.stop().whenComplete(() => audioPlayer.dispose());
+              TorchCompat.turnOff().whenComplete(() => TorchCompat.dispose());
+          }, child: const Text("Close?"))
+        ],
       ),
-      actions: <Widget>[
-        TextButton(onPressed: (){
-            Navigator.pop(context);
-            Navigator.pop(context);
-            audioPlayer.stop().whenComplete(() => audioPlayer.dispose());
-            TorchCompat.turnOff().whenComplete(() => TorchCompat.dispose());
-        }, child: const Text("Close?"))
-      ],
     );
   }
 
   @override
   void dispose(){
     super.dispose();
-
+    audioPlayer.stop().whenComplete(() => audioPlayer.dispose());
+    TorchCompat.turnOff().whenComplete(() => TorchCompat.dispose());
   }
 
   @override
@@ -644,13 +697,13 @@ class _buldingFloorState extends State<buldingFloor> {
           onPressed: () async {
             if(_formKey.currentState.validate()) {
               status = "I AM NOT SAFE";
-              sendStatus();
               showDialog(
                 barrierDismissible: false,
                   context: context,
                   builder: (_) {
                     return _showExit();
                   });
+              fetchIfSubmitted();
             }
           },
         ),

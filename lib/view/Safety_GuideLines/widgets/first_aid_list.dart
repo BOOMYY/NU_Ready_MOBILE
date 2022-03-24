@@ -1,9 +1,15 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:nu_ready/style_widgets/animation/colors.dart';
+import 'package:nu_ready/view/Modal/studentStatus.dart';
+import 'package:nu_ready/view/SafetyOfficer/disasterCons.dart';
 import 'package:nu_ready/view/Safety_GuideLines/widgets/Aid.dart';
 import 'package:nu_ready/view/Safety_GuideLines/widgets/covidGuideLines.dart';
 import 'package:nu_ready/view/Safety_GuideLines/widgets/mainBuildingEvac.dart';
-
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:http/http.dart' as http;
 import 'firstAid.dart';
 
 class firstAidList extends StatefulWidget {
@@ -12,6 +18,7 @@ class firstAidList extends StatefulWidget {
 }
 
 class _firstAidListState extends State<firstAidList> {
+  String id,names,usersName,ids,officerID,respondersID;
 
   var type=[
     'ABOUT COVID-19',
@@ -74,6 +81,82 @@ class _firstAidListState extends State<firstAidList> {
 
   ];
   var pages = [['ABOUT COVID 19',covidGuideList()]];
+
+  String date() {
+    DateTime now = new DateTime.now();
+    String formatDate = DateFormat('MMM-dd-yyyy').format(now);
+    print(formatDate);
+    return formatDate.toString();
+  }
+
+  Future<Null> getUserName() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      id = prefs.getString("id");
+      names = prefs.getString("name");
+    });
+
+  }
+
+  Future<Null> getFacultyID() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      ids=prefs.getString("ids");
+      usersName=prefs.getString('fullname');
+    });
+  }
+  Future<Null> getResponders() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      respondersID=prefs.getString("respondersID");
+      usersName=prefs.getString('fullname');
+    });
+
+  }
+  Future<Null> getOfficerID() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      officerID=prefs.getString('officerID');
+      usersName=prefs.getString('fullname');
+    });
+  }
+
+  void fetchDisasterData() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    getUserName();
+    getOfficerID();
+    getFacultyID();
+    getResponders();
+    final response = await http.get(Uri.parse('http://192.168.1.7:3000/disasterMode/618ae2a4872d9b2b5c6b9542'));
+    Disaster disaster = Disaster.fromJson(json.decode(response.body));
+    final safe = await http.get(Uri.parse('http://192.168.1.7:3000/safeNotsafe/${id!=null?id:ids!=null?ids:respondersID!=null?respondersID:officerID!=null?officerID:''}'));
+    print(disaster.disaster);
+    print("pumpasok sa safe.body ${safe.body.contains(date())}");
+//    print("checking" + disaster.date);
+    print(prefs.getBool('one'));
+    if (response.statusCode == 200) {
+      print("ditoooooooooo pumapasok");
+      if (disaster.disaster == true && (!safe.body.contains(date()))) {
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          await showDialog<String>(
+            barrierDismissible: false,
+            context: context,
+            builder: (BuildContext context) =>
+            new safeUnsafe(
+            ),
+          );
+        });
+      } else {
+
+      }
+    }
+  }
+
+  @override
+  void initState(){
+    super.initState();
+    fetchDisasterData();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -148,37 +231,39 @@ showDialogFunc(context, img, title){
           ),
           padding: EdgeInsets.all(15),
           width: MediaQuery.of(context).size.width * 0.9,
-          height: 430,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: <Widget>[
-              ClipRRect(
-                borderRadius: BorderRadius.circular(5),
-                child: SingleChildScrollView(
-                  child: Image.asset(img,
-                  width: 300,
-                  height: 350,),
+          height: MediaQuery.of(context).size.height*0.5,
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: <Widget>[
+                InteractiveViewer(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(5),
+                    child: Image.asset(img,
+                    width: 300,
+                    height: 350,),
+
+                  ),
+                ), SizedBox(
+                  width: 250.0,
+                  child: ElevatedButton.icon(
+                      icon: Icon(Icons.close),
+                      label: Text('CLOSE',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                        ),),
+                      style: ElevatedButton.styleFrom(
+                          primary: Color(0xFFFEA596E),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.all(Radius.circular(10)))
+                      ),
+                      onPressed: ()  {
+                         Navigator.pop(context);
+
+                        }),
                 ),
-
-              ), SizedBox(
-                width: 250.0,
-                child: ElevatedButton.icon(
-                    icon: Icon(Icons.close),
-                    label: Text('CLOSE',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                      ),),
-                    style: ElevatedButton.styleFrom(
-                        primary: Color(0xFFFEA596E),
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.all(Radius.circular(10)))
-                    ),
-                    onPressed: ()  {
-                       Navigator.pop(context);
-
-                      }),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

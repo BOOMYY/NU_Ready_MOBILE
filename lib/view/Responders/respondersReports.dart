@@ -1,15 +1,20 @@
 import 'dart:convert';
 
+import 'package:badges/badges.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:intl/intl.dart';
 import 'package:nu_ready/style_widgets/animation/colors.dart';
+import 'package:nu_ready/view/Modal/studentStatus.dart';
 import 'package:nu_ready/view/Responders/reportsFetching.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_slidable/flutter_slidable.dart';
+import 'package:nu_ready/view/SafetyOfficer/disasterCons.dart';
 import 'package:nu_ready/view/my_flutter_app_icons.dart';
 import 'package:nu_ready/view/report/widgets/report.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../constanst.dart';
 
 class reportsPage extends StatefulWidget {
   String building,flr;
@@ -24,16 +29,16 @@ class _reportsPageState extends State<reportsPage> {
   bool _loading;
   String id;
   String status;
-  String names;
+  String usersName,respondersID,officerID;
   String solvedAt;
   String _currentValue='ALL';
   String _currentValues='Hazard';
   @override
   void initState() {
     print("IM HERE");
-    print(_currentValue);
-    getUserName();
+    print(_currentValue);;
     super.initState();
+    fetchData();
     fetchReport().then((reports) {
       setState(() {
         _reports = reports;
@@ -58,22 +63,10 @@ class _reportsPageState extends State<reportsPage> {
     return formatDate.toString();
   }
 
-  Future<Null> getUserName() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    setState(() {
-      names = prefs.getString("fullname");
-      if (names == null) {
-        names = prefs.getString("name");
-      } else if (names == null) {
-        names = prefs.getString("");
-      }
-    });
-    print("im here" + names.toString());
-  }
 
   Future<List<ReportsFetch>> fetchReport() async {
     try {
-      final String jsonplaceholder = "http://192.168.1.6:3000/report";
+      final String jsonplaceholder = "${reportsList}";
       final response = await http.get(Uri.parse(jsonplaceholder));
       print("hey:" + response.body);
 
@@ -106,7 +99,7 @@ class _reportsPageState extends State<reportsPage> {
     };
     String body = json.encode(data);
     http.Response response = await http.patch(
-      Uri.parse('http://192.168.1.6:3000/report/${id}'),
+      Uri.parse('${reportsList}${id}'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
@@ -183,7 +176,7 @@ class _reportsPageState extends State<reportsPage> {
       },
       items: <String>[
         'NOT YET ATTENDED',
-        'NEED ATTENTION',
+        'URGENT RESPONSE',
         'RESOLVED',
         'ATTENDED',
         'ALL'
@@ -197,40 +190,53 @@ class _reportsPageState extends State<reportsPage> {
 
   }
 
-  Widget _buildBuilding() {
-    return DropdownButtonFormField(
-      decoration: InputDecoration(
-        hintText: "Report type*",
-        contentPadding: EdgeInsets.all(10.0),
-        isDense: true,
-        border: OutlineInputBorder(
-          borderRadius: const BorderRadius.all(
-            const Radius.circular(5.0),
-          ),
-        ),
-      ),
-      value: _currentValues,
-      validator: (String value){
-        if(value.isEmpty){
-          'Please Select';
-        }},
-      onChanged: (String newValue) {
-        setState(() {
-          _currentValues = newValue;
-        });
-      },
-      items: <String>[
-        'Hazard',
-        'Accident/Incident',
-      ].map<DropdownMenuItem<String>>((String value) {
-        return DropdownMenuItem<String>(
-          value: value,
-          child: Text(value),
-        );
-      }).toList(),
-    );
+  Future<Null> getResponders() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      respondersID=prefs.getString("respondersID");
+      usersName=prefs.getString('fullname');
+    });
 
   }
+  Future<Null> getOfficerID() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      officerID=prefs.getString('officerID');
+      usersName=prefs.getString('fullname');
+    });
+  }
+
+  void fetchData() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+
+    getResponders();
+    getOfficerID();
+    final response = await http.get(Uri.parse(
+        '${disasterMode}'));
+    Disaster disaster = Disaster.fromJson(json.decode(response.body));
+    final safe = await http.get(Uri.parse('${safeNotSafe}${respondersID!=null?respondersID:officerID!=null?officerID:''}'));
+    print(disaster.disaster);
+    print("pumpasok sa safe.body ${safe.body.contains(date())}");
+
+    print(prefs.getBool('one'));
+    if (response.statusCode == 200) {
+      print("ditoooooooooo pumapasok");
+      if (disaster.disaster == true && (!safe.body.contains(date()))) {
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          await showDialog<String>(
+            barrierDismissible: false,
+            context: context,
+            builder: (BuildContext context) =>
+            new safeUnsafe(
+            ),
+          );
+        });
+      } else {
+
+      }
+    }
+  }
+
 
 
 
@@ -291,39 +297,26 @@ class _reportsPageState extends State<reportsPage> {
                     print(_currentValues);
                       return Slidable(
                         actionPane: SlidableDrawerActionPane(),
-                        child:reports.status==_currentValue?Card(
-                          child:Column(children: <Widget>[
-                            CustomListItemTwo(
-//                            thumbnail: Container(
-//                              decoration:
-//                              BoxDecoration(
-//                                image: DecorationImage(
-//                                  image:  new ExactAssetImage('assets/images/red.png')
-//                                ),
-//                                //color: (user.severity == 'EXTREMELY SEVERE' ? Colors.red : user.severity == 'SEVERE' ? Colors.yellow : Colors.white),
-//                              ),
-//                            ),
-                              announcementType: reports.possibleReport,
-                              subject: reports.name,
-                              message: reports.building + ' ' + reports.floor,
-                              publishDate: reports.date,
-                              publishTime: reports.time,
-                              status: reports.status,
-                              report: reports.report,
-                            ),
-                          ]),
+                        child:reports.status==_currentValue?
+                        Badge(
+                          position:BadgePosition(top: 2,end: 4),
+                          child: Card(
+                            child:Column(children: <Widget>[
+                              CustomListItemTwo(
+                                announcementType: reports.possibleReport,
+                                subject: reports.name,
+                                message: reports.building + ' ' + reports.floor,
+                                publishDate: reports.date,
+                                publishTime: reports.time,
+                                status: reports.status,
+                                report: reports.report,
+                                remarks: reports.remarks,
+                              ),
+                            ]),
+                          ),
                         ):reports.status==_currentValue ?Card(
                           child:Column(children: <Widget>[
                             CustomListItemTwo(
-//                            thumbnail: Container(
-//                              decoration:
-//                              BoxDecoration(
-//                                image: DecorationImage(
-//                                  image:  new ExactAssetImage('assets/images/red.png')
-//                                ),
-//                                //color: (user.severity == 'EXTREMELY SEVERE' ? Colors.red : user.severity == 'SEVERE' ? Colors.yellow : Colors.white),
-//                              ),
-//                            ),
                               announcementType: reports.possibleReport,
                               subject: reports.name,
                               message: reports.building + ' ' + reports.floor,
@@ -331,20 +324,15 @@ class _reportsPageState extends State<reportsPage> {
                               publishTime: reports.time,
                               status: reports.status,
                               report: reports.report,
+                              remarks: reports.remarks,
                             ),
                           ]),
-                        ):_currentValue=='ALL'?Card(
+                        ):_currentValue=='ALL'?
+
+                        reports.status =='RESOLVED' || reports.status == 'ATTENDED' ?
+                        Card(
                           child:Column(children: <Widget>[
                             CustomListItemTwo(
-//                            thumbnail: Container(
-//                              decoration:
-//                              BoxDecoration(
-//                                image: DecorationImage(
-//                                  image:  new ExactAssetImage('assets/images/red.png')
-//                                ),
-//                                //color: (user.severity == 'EXTREMELY SEVERE' ? Colors.red : user.severity == 'SEVERE' ? Colors.yellow : Colors.white),
-//                              ),
-//                            ),
                               announcementType: reports.possibleReport,
                               subject: reports.name,
                               message: reports.building + ' ' + reports.floor,
@@ -352,33 +340,52 @@ class _reportsPageState extends State<reportsPage> {
                               publishTime: reports.time,
                               status: reports.status,
                               report: reports.report,
+                              remarks: reports.remarks,
                             ),
                           ]),
-                        ):Container(),
+                        ) :
+                        Badge(
+                          position:BadgePosition(top: 2,end: 4),
+                          child: Card(
+                            child:Column(children: <Widget>[
+                              CustomListItemTwo(
+                                announcementType: reports.possibleReport,
+                                subject: reports.name,
+                                message: reports.building + ' ' + reports.floor,
+                                publishDate: reports.date,
+                                publishTime: reports.time,
+                                status: reports.status,
+                                report: reports.report,
+                                remarks: reports.remarks,
+                              ),
+                            ]),
+                          ),
+                        )
+
+                            :Container(),
                         secondaryActions: <Widget>[
                           IconSlideAction(
                             caption: 'Resolved',
                             color: Colors.green,
                             icon: Icons.check_circle,
                             onTap: () {
-                              print(names);
                               id = reports.id;
                               status = "RESOLVED";
                               solvedAt = date() + ' ' + time();
-                              updates(status, names, solvedAt);
+                              updates(status,  usersName, solvedAt);
                               print(reports.id);
 
                             },
                           ),
                           IconSlideAction(
-                            caption: 'Need Attention',
+                            caption: 'Urgent Response',
                             color: Colors.red,
-                            icon: IconData(59083, fontFamily: 'MaterialIcons'),
+                            icon: Icons.warning,
                             onTap: () {
                               id = reports.id;
-                              status = "NEED ATTENTION";
+                              status = "URGENT RESPONSE";
                               solvedAt = "";
-                              updates(status, names, solvedAt);
+                              updates(status,  usersName, solvedAt);
                               print(reports.id);
 
                             },
@@ -391,7 +398,7 @@ class _reportsPageState extends State<reportsPage> {
                               id = reports.id;
                               status = "ATTENDED";
                               solvedAt = "";
-                              updates(status, names, solvedAt);
+                              updates(status,  usersName, solvedAt);
                               print(reports.id);
 
                             },
@@ -406,17 +413,19 @@ class _reportsPageState extends State<reportsPage> {
   }
 }
 
+
 class CustomListItemTwo extends StatefulWidget {
   CustomListItemTwo(
       {Key key,
 //    this.thumbnail,
-      this.announcementType,
-      this.subject,
-      this.message,
-      this.publishDate,
-      this.publishTime,
-      this.status,
-      this.report})
+        this.announcementType,
+        this.subject,
+        this.message,
+        this.publishDate,
+        this.publishTime,
+        this.status,
+        this.report,
+        this.remarks})
       : super(key: key);
 
 //  final Widget thumbnail;
@@ -427,6 +436,7 @@ class CustomListItemTwo extends StatefulWidget {
   final String publishTime;
   final String status;
   final String report;
+  final bool remarks;
 
   @override
   _CustomListItemTwoState createState() => _CustomListItemTwoState();
@@ -455,42 +465,87 @@ class _CustomListItemTwoState extends State<CustomListItemTwo> {
                   message: widget.message,
                   publishDate: widget.publishDate,
                   publishTime: widget.publishTime,
-                  report: widget.report,
                 ),
               ),
             ),
 
-            Padding(
-              padding: const EdgeInsets.all(20.0),
-              child: Container(
-                width: 130,
-                height: 30,
-                decoration: BoxDecoration(
-                  color: (widget.status == "RESOLVED"
-                      ? Colors.green
-                      : widget.status == "NEED ATTENTION"
+            Column(
+              children: [
+                Text('Responder Remarks',style: TextStyle(fontSize: MediaQuery.of(context).size.height / 50,),),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 0, 5, 10),
+                  child: Container(
+                    width: MediaQuery.of(context).size.width * 0.4,
+                    height: MediaQuery.of(context).size.height /30,
+                    decoration: BoxDecoration(
+                      color: (widget.status == "RESOLVED"
+                          ? Colors.green
+                          : widget.status == "URGENT RESPONSE"
                           ? Colors.red
-                          : widget.status == "NOT YET ATTENDED"
-                              ? Colors.grey
-                              : widget.status == "ATTENDED"
-                                  ? Color(0xFFF9A826)
-                                  : Colors.red),
-                  borderRadius: BorderRadius.only(
-                      topRight: Radius.circular(20.0),
-                      bottomRight: Radius.circular(20.0),
-                      topLeft: Radius.circular(20.0),
-                      bottomLeft: Radius.circular(20.0)),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      widget.status,
-                      style: TextStyle(color: Colors.white),
+                          : widget.status == "ATTENDED"
+                          ? Color(0xFFF9A826)
+                          : Colors.red),
+                      borderRadius: BorderRadius.only(
+                          topRight: Radius.circular(20.0),
+                          bottomRight: Radius.circular(20.0),
+                          topLeft: Radius.circular(20.0),
+                          bottomLeft: Radius.circular(20.0)),
                     ),
-                  ],
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Text(widget.status,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: MediaQuery.of(context).size.height / 50,
+                            )),
+                      ],
+                    ),
+                  ),
                 ),
-              ),
+                Text('Student Remarks',style: TextStyle(fontSize: MediaQuery.of(context).size.height / 50,),),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 0, 5, 10),
+                  child: Container(
+                    width: MediaQuery.of(context).size.width * 0.4,
+                    height: MediaQuery.of(context).size.height / 30,
+                    decoration: BoxDecoration(
+                      color: (widget.remarks ? Colors.green : Colors.red),
+                      borderRadius: BorderRadius.only(
+                          topRight: Radius.circular(20.0),
+                          bottomRight: Radius.circular(20.0),
+                          topLeft: Radius.circular(20.0),
+                          bottomLeft: Radius.circular(20.0)),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        widget.remarks
+                            ? Text('VERIFIED',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize:
+                              MediaQuery.of(context).size.height / 50,
+                            ))
+                            : Text('FURTHER HELP',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize:
+                              MediaQuery.of(context).size.height / 50,
+                            )),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -500,22 +555,20 @@ class _CustomListItemTwoState extends State<CustomListItemTwo> {
 }
 
 class _ArticleDescription extends StatefulWidget {
-  const _ArticleDescription(
-      {Key key,
-      this.announcementType,
-      this.subject,
-      this.message,
-      this.publishDate,
-      this.publishTime,
-      this.report})
-      : super(key: key);
+  const _ArticleDescription({
+    Key key,
+    this.announcementType,
+    this.subject,
+    this.message,
+    this.publishDate,
+    this.publishTime,
+  }) : super(key: key);
 
   final String announcementType;
   final String subject;
   final String message;
   final String publishDate;
   final String publishTime;
-  final String report;
 
   @override
   __ArticleDescriptionState createState() => __ArticleDescriptionState();
@@ -528,7 +581,7 @@ class __ArticleDescriptionState extends State<_ArticleDescription> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Expanded(
-          flex: 4,
+          flex: 6,
           child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -537,8 +590,8 @@ class __ArticleDescriptionState extends State<_ArticleDescription> {
                   widget.announcementType,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 15.0,
+                  style: TextStyle(
+                    fontSize: MediaQuery.of(context).size.height / 40,
                     fontWeight: FontWeight.bold,
                     color: Colors.black54,
                   ),
@@ -548,8 +601,8 @@ class __ArticleDescriptionState extends State<_ArticleDescription> {
                   widget.subject,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 14.0,
+                  style: TextStyle(
+                    fontSize: MediaQuery.of(context).size.height / 40,
                     fontWeight: FontWeight.bold,
                     color: Colors.black,
                   ),
@@ -557,15 +610,10 @@ class __ArticleDescriptionState extends State<_ArticleDescription> {
                 const Padding(padding: EdgeInsets.only(bottom: 2.0)),
                 Text(
                   widget.message,
-                  style: const TextStyle(
-                    fontSize: 12.0,
-                    color: Colors.black87,
-                  ),
-                ),
-                Text(
-                  widget.report,
-                  style: const TextStyle(
-                    fontSize: 12.0,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: MediaQuery.of(context).size.height / 50,
                     color: Colors.black87,
                   ),
                 ),
@@ -574,16 +622,18 @@ class __ArticleDescriptionState extends State<_ArticleDescription> {
           ),
         ),
         Expanded(
-          flex: 1,
+          flex: 2,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.end,
             children: <Widget>[
               Text(
                 '${widget.publishDate} - ${widget.publishTime}',
-                style: const TextStyle(
-                  fontSize: 12.0,
-                  color: Colors.black54,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 10,
+                  color: Colors.black,
                 ),
               ),
             ],

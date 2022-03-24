@@ -1,12 +1,99 @@
-import 'package:flutter/material.dart';
-import 'package:nu_ready/style_widgets/animation/colors.dart';
+import 'dart:convert';
 
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:nu_ready/style_widgets/animation/colors.dart';
+import 'package:nu_ready/view/Modal/studentStatus.dart';
+import 'package:nu_ready/view/SafetyOfficer/disasterCons.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:http/http.dart'as http;
 class jmbEvac extends StatefulWidget {
   @override
   _jmbEvacState createState() => _jmbEvacState();
 }
 
 class _jmbEvacState extends State<jmbEvac> {
+
+  String id,names,usersName,ids,officerID,respondersID;
+
+  String date() {
+    DateTime now = new DateTime.now();
+    String formatDate = DateFormat('MMM-dd-yyyy').format(now);
+    print(formatDate);
+    return formatDate.toString();
+  }
+
+  Future<Null> getUserName() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      id = prefs.getString("id");
+      names = prefs.getString("name");
+    });
+
+  }
+
+  Future<Null> getFacultyID() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      ids=prefs.getString("ids");
+      usersName=prefs.getString('fullname');
+    });
+  }
+  Future<Null> getResponders() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      respondersID=prefs.getString("respondersID");
+      usersName=prefs.getString('fullname');
+    });
+
+  }
+  Future<Null> getOfficerID() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      officerID=prefs.getString('officerID');
+      usersName=prefs.getString('fullname');
+    });
+  }
+
+  void fetchDisasterData() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    getUserName();
+    getOfficerID();
+    getFacultyID();
+    getResponders();
+    final response = await http.get(Uri.parse(
+        'https://nureadyserver.herokuapp.com/disasterMode/618ab0b06006b70870a05c1b'));
+    Disaster disaster = Disaster.fromJson(json.decode(response.body));
+    final safe = await http.get(Uri.parse('https://nureadyserver.herokuapp.com/safeNotsafe/${id!=null?id:ids!=null?ids:respondersID!=null?respondersID:officerID!=null?officerID:''}'));
+    print(disaster.disaster);
+    print("pumpasok sa safe.body ${safe.body.contains(date())}");
+    print("checking" + disaster.date);
+    print(prefs.getBool('one'));
+    if (response.statusCode == 200) {
+      print("ditoooooooooo pumapasok");
+      if (disaster.disaster == true && (!safe.body.contains(date()))) {
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          await showDialog<String>(
+            barrierDismissible: false,
+            context: context,
+            builder: (BuildContext context) =>
+            new safeUnsafe(
+            ),
+          );
+        });
+      } else {
+
+      }
+    }
+  }
+
+  @override
+  void initState(){
+    super.initState();
+    fetchDisasterData();
+  }
+
+
   var type=[
     '1st Floor',
     '2nd Floor',
@@ -81,26 +168,27 @@ showDialogFunc(context, img, title){
             borderRadius: BorderRadius.circular(10),
             color: Colors.white,
           ),
-          padding: EdgeInsets.all(15),
-          width: MediaQuery.of(context).size.width * 2.0,
-          height: 430,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: <Widget>[
-              ClipRRect(
-                borderRadius: BorderRadius.circular(5),
-                child: SingleChildScrollView(
 
-                  child: Image.asset(img,
-                    width: 400,
-                    height: 300,
-                    fit: BoxFit.fitHeight,
+          width: MediaQuery.of(context).size.width *0.9,
+          height: MediaQuery.of(context).size.height*0.5,
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                InteractiveViewer(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(5),
+                    child: Image.asset(img,
+                      width: 400,
+                      height: 300,
+                    ),
+
+
                   ),
                 ),
 
-              ), SizedBox(
-                width: 550.0,
-                child: ElevatedButton.icon(
+                ElevatedButton.icon(
                     icon: Icon(Icons.close),
                     label: Text('CLOSE',
                       style: TextStyle(
@@ -115,8 +203,9 @@ showDialogFunc(context, img, title){
                       Navigator.pop(context);
 
                     }),
-              ),
-            ],
+
+              ],
+            ),
           ),
         ),
       ),

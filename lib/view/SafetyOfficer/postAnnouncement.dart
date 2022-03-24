@@ -7,7 +7,9 @@ import 'package:nu_ready/view/home/widgets/home_drawer.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../constanst.dart';
 import 'disasterCons.dart';
 class postAnnouncementPage extends StatefulWidget {
   @override
@@ -23,38 +25,54 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
   String message;
   String sev,cur;
   String _currentType='EARTHQUAKE ALERT';
-  String _severeType='EXTREMELY SEVERE';
-  String type;
-  String specificUser;
+
+  String type='All';
+  String officerID,usersName,specificUser;
   TextEditingController _message = TextEditingController();
   TextEditingController _subj = TextEditingController();
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
-
+  String _severeType='WARNING';
   Announcement announcement = Announcement('','EARTHQUAKE ALERT','EXTREMELY SEVERE','','','');
+
+  Future<Null> getOfficerID() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      officerID=prefs.getString('officerID');
+      usersName=prefs.getString('fullname');
+    });
+  }
 
 
   void fetchData() async {
-    final response = await http.get(Uri.parse('http://192.168.1.6:3000/disasterMode/6114c9d243f87609a25495b2'));
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+
+
+    getOfficerID();
+    final response = await http.get(Uri.parse(
+        '${disasterMode}'));
     Disaster disaster = Disaster.fromJson(json.decode(response.body));
+    final safe = await http.get(Uri.parse('${safeNotSafe}${officerID!=null?officerID:''}'));
     print(disaster.disaster);
+    print("pumpasok sa safe.body ${safe.body.contains(date())}");
+    print("checking" + disaster.date);
+    print(prefs.getBool('one'));
     if (response.statusCode == 200) {
-      setState(() {
-        if(disaster.disaster == true) {
-          WidgetsBinding.instance.addPostFrameCallback((_) async {
-            await showDialog<String>(
-              context: context,
-              builder: (BuildContext context) =>
-              new safeUnsafe(
-              ),
-            );
-          });
-        }else{
-          print('im here');
-        }
-      });
+      print("ditoooooooooo pumapasok");
+      if (disaster.disaster == true && (!safe.body.contains(date()))) {
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          await showDialog<String>(
+            barrierDismissible: false,
+            context: context,
+            builder: (BuildContext context) =>
+            new safeUnsafe(
+            ),
+          );
+        });
+      } else {
+
+      }
     }
   }
-
   @override
   void initState() {
     fetchData();
@@ -87,7 +105,7 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
       "time":announcement.time = time()
     };
     String body = json.encode(data);
-    http.Response response = await http.post(Uri.parse('http://192.168.1.6:3000/${specificUser}/post'),headers:{
+    http.Response response = await http.post(Uri.parse('${specificIP}/${specificUser}/post'),headers:{
       'Content-Type':'application/json; charset=utf-8'
     },
       body:body,
@@ -232,6 +250,15 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
       value: _severeType,
       onChanged: (String newValue) {
         setState(() {
+          if(newValue == 'WARNING'||newValue=='SEVERE'||newValue =='EXTREMELY SEVERE'){
+            setState(() {
+              type='All';
+            });
+          }else if(newValue==' '){
+            setState(() {
+              type='Students';
+            });
+          }
           _severeType = newValue;
           announcement.severity = newValue;
         });
@@ -240,7 +267,7 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
         _severeType = value;
         announcement.severity = value;
       },
-      items: <String>['WARNING', 'SEVERE', 'EXTREMELY SEVERE']
+      items: <String>['WARNING','SEVERE', 'EXTREMELY SEVERE',' ']
           .map<DropdownMenuItem<String>>((String value) {
         return DropdownMenuItem<String>(
           value: value,
@@ -268,16 +295,23 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
           type= newValue;
           if(type=='Students') {
             specificUser = 'announcementStudent';
+            _severeType = ' ';
           }else if(type=='Responders') {
             specificUser = 'announcementResponders';
+            _severeType = ' ';
             print(specificUser);
           }else if(type=='Officers') {
           specificUser = 'announcementOfficer';
+          _severeType = ' ';
             print(specificUser);
           }else if(type=='Faculty'){
             specificUser = 'announcementFaculty';
+            _severeType = ' ';
             print(specificUser);
-          }else{
+          }else if(type == 'All'){
+            setState(() {
+              _severeType = 'WARNING';
+            });
             specificUser = 'announcement';
             print(specificUser);
           }
@@ -292,7 +326,7 @@ class _postAnnouncementPageState extends State<postAnnouncementPage> {
           return 'Recipient is required';
         }
       },
-      items: <String>['Students', 'Responders', 'Officers','Faculty','All']
+      items: <String>['All','Students', 'Responders', 'Officers','Faculty']
           .map<DropdownMenuItem<String>>((String value) {
         return DropdownMenuItem<String>(
           value: value,

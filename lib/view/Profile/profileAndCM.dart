@@ -9,7 +9,8 @@ import 'package:nu_ready/view/Profile/viewProfile.dart';
 import 'package:nu_ready/view/signup_screen/shared/constants.dart';
 import 'package:nu_ready/view/signup_screen/student.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
+import 'package:http/http.dart' as http;
+import '../constanst.dart';
 
 class ProfileCM extends StatefulWidget {
   @override
@@ -65,10 +66,17 @@ class _ProfileCMState extends State<ProfileCM>with SingleTickerProviderStateMixi
     });
     print(college);
   }
+  Future<Null> fetchImageAndContact()async{
+    final response = await http.get(Uri.parse('${usersList}${id}'));
+    StudentFetch student = StudentFetch.fromJson(json.decode(response.body));
+    print(response.statusCode);
+    print(student.img);
+  }
 
   @override
   void initState(){
     super.initState();
+    fetchImageAndContact();
     _tabcontroller = TabController(
         length: 2, vsync: this);
 
@@ -82,71 +90,74 @@ class _ProfileCMState extends State<ProfileCM>with SingleTickerProviderStateMixi
   @override
   Widget build(BuildContext context) {
     return  Scaffold(
-      body: CustomScrollView(
-        slivers: <Widget>[
-            SliverAppBar(
-            centerTitle: true,
-            title: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
+      body: RefreshIndicator(
+        onRefresh: fetchImageAndContact,
+        child: CustomScrollView(
+          slivers: <Widget>[
+              SliverAppBar(
+              centerTitle: true,
+              title: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
 //             TODO DITO YUNG TITLE NA ICON AND TEXT
 //            Image.asset("assets/icons/ic-title-safety-guides.png", height: 30,
 //            ),
-                Icon(Icons.account_circle),
-                const SizedBox(width: 10),
-                Text("PROFILE",style: textStyleTitle,)
+                  Icon(Icons.account_circle),
+                  const SizedBox(width: 10),
+                  Text("PROFILE",style: textStyleTitle,)
+                ],
+              ),
+              automaticallyImplyLeading: false,
+              backgroundColor: kPrimaryColor,
+              actions: <Widget>[
+                IconButton(
+                  icon: Icon(
+                    Icons.border_color_outlined,
+                    color: Colors.white,
+                  ),
+                  onPressed: () {
+                    showDialog(
+                        barrierDismissible: false,
+                        context: context,
+                        builder: (BuildContext context) {
+                          return updateDialog();
+                        }).then((_) => setState((){
+                      getUserID();
+                    }));
+                  },
+                )
               ],
             ),
-            automaticallyImplyLeading: false,
-            backgroundColor: kPrimaryColor,
-            actions: <Widget>[
-              IconButton(
-                icon: Icon(
-                  Icons.border_color_outlined,
-                  color: Colors.white,
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Scaffold(
+                appBar: TabBar(
+                  unselectedLabelColor: Colors.grey,
+                  labelColor: Colors.black,
+                  indicatorColor: Colors.black,
+                  indicatorWeight: 4.0,
+                  indicatorSize: TabBarIndicatorSize.tab,
+                  controller: _tabcontroller,
+                  tabs: <Widget>[
+                    Tab(
+                      text: 'Profile',
+                    ),
+                    Tab(
+                      text: 'Class Management',
+                    ),
+                  ],
                 ),
-                onPressed: () {
-                  showDialog(
-                      barrierDismissible: false,
-                      context: context,
-                      builder: (BuildContext context) {
-                        return updateDialog();
-                      }).then((_) => setState((){
-                    getUserID();
-                  }));
-                },
-              )
-            ],
-          ),
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: Scaffold(
-              appBar: TabBar(
-                unselectedLabelColor: Colors.grey,
-                labelColor: Colors.black,
-                indicatorColor: Colors.black,
-                indicatorWeight: 4.0,
-                indicatorSize: TabBarIndicatorSize.tab,
-                controller: _tabcontroller,
-                tabs: <Widget>[
-                  Tab(
-                    text: 'Profile',
-                  ),
-                  Tab(
-                    text: 'Class Management',
-                  ),
-                ],
-              ),
-              body: TabBarView(
-                controller: _tabcontroller,
-                children: <Widget>[
-                  ViewProfile(),
-                  ClassManagement(),
-                ],
+                body: TabBarView(
+                  controller: _tabcontroller,
+                  children: <Widget>[
+                    ViewProfile(),
+                    ClassManagement(),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

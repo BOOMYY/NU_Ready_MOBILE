@@ -6,6 +6,7 @@ import 'package:nu_ready/view/Chats_UI/Chat_Screen/chat_screen.dart';
 import 'package:nu_ready/view/Chats_UI/Recent_Chat/friend.dart';
 import 'package:http/http.dart' as http;
 
+import '../../constanst.dart';
 import 'conversationFetch.dart';
 
 class FriendCard extends StatefulWidget {
@@ -29,17 +30,27 @@ class _FriendCardState extends State<FriendCard> {
   String conversationID;
   String currentUser;
   String friend;
-
+  List<ConversationFetch> _conversation;
   _FriendCardState(this.friendID,  this.conversationID, this.currentUser);
 
   Widget get friendCard{
   return
     new GestureDetector(
       onTap: (){
-        Navigator.push(
-            context,MaterialPageRoute(builder: (context) => ChatScreen(name, conversationID,currentUser)));
-        print(conversationID);
-      },child:Slidable(
+        if(name==null){
+          Fluttertoast.showToast(
+              msg: "Please Wait",
+              toastLength: Toast.LENGTH_SHORT,
+              gravity: ToastGravity.BOTTOM,
+              backgroundColor: Colors.green,
+              textColor: Colors.white,
+              fontSize: 16.0);
+        }else {
+          Navigator.push(
+              context, MaterialPageRoute(builder: (context) =>
+              ChatScreen(name, conversationID, currentUser)));
+          print(conversationID);
+        }},child:Slidable(
         actionPane: SlidableDrawerActionPane(),
         secondaryActions: <Widget>[
           IconSlideAction(
@@ -47,7 +58,7 @@ class _FriendCardState extends State<FriendCard> {
             color: Colors.red,
             icon: Icons.delete,
             onTap: (){
-                deleteConvo().then((value) => _refreshChat());
+                deleteConvo();
                 
             },
           )
@@ -66,27 +77,28 @@ class _FriendCardState extends State<FriendCard> {
   }
 
 
+
   Future<FriendFetch> fetchFriendData() async {
       final response = await http.get(
-          Uri.parse('http://192.168.1.6:3000/users/${friendID}'));
+          Uri.parse('${usersList}${friendID}'));
       FriendFetch friendData = FriendFetch.fromJson(json.decode(response.body));
       if (response.statusCode == 200) {
         return friendData;
       } else{
         final response = await http.get(
-            Uri.parse('http://192.168.1.6:3000/officer/${friendID}'));
+            Uri.parse('${officerList}${friendID}'));
         FriendFetch friendData = FriendFetch.fromJson(json.decode(response.body));
         if (response.statusCode == 200) {
           return friendData;
         }else{
           final response = await http.get(
-              Uri.parse('http://192.168.1.6:3000/faculty/${friendID}'));
+              Uri.parse('${facultyList}${friendID}'));
           FriendFetch friendData = FriendFetch.fromJson(json.decode(response.body));
           if (response.statusCode == 200) {
             return friendData;
           }else{
             final response = await http.get(
-                Uri.parse('http://192.168.1.6:3000/responders/${friendID}'));
+                Uri.parse('${respondersList}${friendID}'));
             FriendFetch friendData = FriendFetch.fromJson(json.decode(response.body));
             if (response.statusCode == 200) {
               return friendData;
@@ -97,7 +109,7 @@ class _FriendCardState extends State<FriendCard> {
   }
 
   Future<ConversationFetch> deleteConvo()async{
-    final response = await http.delete(Uri.parse('http://192.168.1.6:3000/conversation/${conversationID}'));
+    final response = await http.delete(Uri.parse('${conversationList}${conversationID}'));
     ConversationFetch convoData = ConversationFetch.fromJson(json.decode(response.body));
     if(response.statusCode==200){
       _refreshChat();
@@ -108,6 +120,7 @@ class _FriendCardState extends State<FriendCard> {
           backgroundColor: Colors.green,
           textColor: Colors.white,
           fontSize: 16.0);
+
     }
   }
 

@@ -5,11 +5,15 @@ import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:nu_ready/style_widgets/style.dart';
 import 'package:intl/intl.dart';
+import 'package:nu_ready/view/Modal/studentStatus.dart';
+import 'package:nu_ready/view/SafetyOfficer/disasterCons.dart';
 import 'package:nu_ready/view/sos/widgets/sos.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:torch_compat/torch_compat.dart';
+
+import '../../constanst.dart';
 
 
 class Sos_Home extends StatefulWidget {
@@ -18,7 +22,7 @@ class Sos_Home extends StatefulWidget {
 }
 
 class _Sos_HomeState extends State<Sos_Home> {
-  String id, name, studentNo, verify;
+  String id, name, studentNo, verify,ids,officerID,respondersID,usersName;
   bool musicIsOn=false;
   bool torchIsOn=false;
   bool isDispose = false;
@@ -56,6 +60,7 @@ class _Sos_HomeState extends State<Sos_Home> {
       "ID": sos.ID,
       "name": sos.name,
       "status": sos.status = "NOT YET ATTENDED",
+      "remarks": false,
       "date": sos.date = date(),
       "time": sos.time = time(),
       "building": sos.building,
@@ -63,7 +68,7 @@ class _Sos_HomeState extends State<Sos_Home> {
     };
     String body = json.encode(data);
     http.Response response = await http.post(
-      Uri.parse('http://192.168.1.6:3000/sos/post'),
+      Uri.parse('${sosList}post'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
@@ -87,6 +92,27 @@ class _Sos_HomeState extends State<Sos_Home> {
     }
   }
 
+  Future notifSOS() async {
+    Map data = {
+      "sos":'Help Request',
+      "location": sos.building+' '+sos.floor,
+      "status": sos.status = "NOT YET ATTENDED",
+      "date": sos.date = date(),
+      "time": sos.time = time(),
+    };
+    String body = json.encode(data);
+    http.Response response = await http.post(
+      Uri.parse('${notifSos}/post'),
+      headers: {'Content-Type': 'application/json; charset=utf-8'},
+      body: body,
+    );
+    print(response.body);
+    if(response.statusCode==201){
+    }else{
+    }
+  }
+
+
   Future<Null> getUserID() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     setState(() {
@@ -102,11 +128,42 @@ class _Sos_HomeState extends State<Sos_Home> {
     print(verify);
   }
 
+  void fetchData() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    getUserID();
+    final response = await http.get(Uri.parse(
+        '${disasterMode}'));
+    Disaster disaster = Disaster.fromJson(json.decode(response.body));
+    final safe = await http.get(Uri.parse('${safeNotSafe}${id}'));
+    print(disaster.disaster);
+    print("pumpasok sa safe.body ${safe.body.contains(date())}");
+
+    print(prefs.getBool('one'));
+    if (response.statusCode == 200) {
+      print("ditoooooooooo pumapasok");
+      if (disaster.disaster == true && (!safe.body.contains(date()))) {
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          await showDialog<String>(
+            barrierDismissible: false,
+            context: context,
+            builder: (BuildContext context) =>
+            new safeUnsafe(
+            ),
+          );
+        });
+      } else {
+
+      }
+    }
+  }
+
+
   @override
   void initState() {
     player  = new AudioCache(prefix: audioFilesPrefix, fixedPlayer: audioPlayer);
     super.initState();
     getUserID();
+    fetchData();
     date();
     time();
   }
@@ -269,24 +326,39 @@ class _Sos_HomeState extends State<Sos_Home> {
               ),
               //TODO SOS BUTTON HERE
               GestureDetector(
-                onPanCancel: (){
-                     _timer?.cancel();},
-                onPanDown: (_) =>{
-                  _timer = Timer(Duration(seconds: 3), (){
-                    if(_formKey.currentState.validate()){
-                      save();
-                      setState(() {
+                onPanDown: (_) => {
+                  _timer = Timer(Duration(seconds: 3), () {
+                    if (_formKey.currentState.validate()) {
+                      notifSOS();
+                      save().then((value) => setState(() {
                         torchIsOn = true;
                         TorchCompat.turnOn();
                         musicIsOn = true;
                         player.play("audios/sos_alarm_sound.mp3");
-                      });
+                      }));
                     }
-                  })},
+
+                  }),
+                },
+
+                onPanCancel: () {
+                  if(_timer.tick!=1){
+                    Fluttertoast.showToast(
+                        msg: "Hold For 3 Seconds",
+                        toastLength: Toast.LENGTH_SHORT,
+                        gravity: ToastGravity.BOTTOM,
+                        backgroundColor: Colors.red,
+                        textColor: Colors.white,
+                        fontSize: 16.0);
+                  }
+                  _timer?.cancel();
+                },
+
 //                child: Padding(
 //                  padding: EdgeInsets.symmetric(vertical: 1 * SizeConfig.heightMultiplier),
                 child: Image.asset("assets/icons/sos-button.png",
-                    height: 250,
+                    height: MediaQuery.of(context).size.height*0.3,
+                    width: MediaQuery.of(context).size.width*0.7,
                     fit: BoxFit.fill),
 //                ),
               ),
@@ -316,40 +388,44 @@ class _Sos_HomeState extends State<Sos_Home> {
                                   'TURN ON SOUNDS'
                               ),
                             ),
-                            Switch(
-                              value: musicIsOn,
-                              onChanged: (value){
-                                setState(() {
-                                  musicIsOn = value;
-                                  if(musicIsOn==true){
-                                    player.play("audios/sos_alarm_sound.mp3");
+                            Container(
+                              width: MediaQuery.of(context).size.width/6,
+                              child: Switch(
+                                value: musicIsOn,
+                                onChanged: (value){
+                                  setState(() {
+                                    musicIsOn = value;
+                                    if(musicIsOn==true){
+                                      player.play("audios/sos_alarm_sound.mp3");
 
-                                  }else{
-                                    setState(() {
-                                      audioPlayer.stop();
-                                    });
-                                  }
-                                  print(musicIsOn);
-                                });
-                              },
+                                    }else{
+                                      setState(() {
+                                        audioPlayer.stop();
+                                      });
+                                    }
+                                    print(musicIsOn);
+                                  });
+                                },
+                              ),
                             ),Container(
-                              width: MediaQuery.of(context).size.width/5,
                               child: Text(
                                   'TURN ON TORCH'
                               ),
                             ),
-                            Switch(
-                              value: torchIsOn,
-                              onChanged: (value){
-                                setState(() {
-                                  torchIsOn = value;
-                                  if(torchIsOn == true){
-                                  TorchCompat.turnOn();
-                                  }else{TorchCompat.turnOff();
-                                  }
-                                  print(torchIsOn);
-                                });
-                              },
+                            Container(
+                              child: Switch(
+                                value: torchIsOn,
+                                onChanged: (value){
+                                  setState(() {
+                                    torchIsOn = value;
+                                    if(torchIsOn == true){
+                                    TorchCompat.turnOn();
+                                    }else{TorchCompat.turnOff();
+                                    }
+                                    print(torchIsOn);
+                                  });
+                                },
+                              ),
                             )]),
                     ],
                   ),

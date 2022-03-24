@@ -20,5 +20,5 @@ const textStyle = TextStyle(
 
 const textStyleTitle = TextStyle(
   fontFamily: 'Comfortaa',
-
+  fontSize: 14,
 );

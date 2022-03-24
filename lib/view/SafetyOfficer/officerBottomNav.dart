@@ -1,14 +1,19 @@
+import 'package:badges/badges.dart';
 import 'package:flutter/material.dart';
+import 'package:nu_ready/view/Responders/reportsFetching.dart';
 import 'package:nu_ready/view/SafetyOfficer/officerDrawer.dart';
 import 'package:nu_ready/view/SafetyOfficer/officerHome.dart';
 import 'package:nu_ready/view/SafetyOfficer/officerReport.dart';
 import 'package:nu_ready/style_widgets/style.dart';
 import 'package:nu_ready/view/SafetyOfficer/officerSOS.dart';
 import 'package:nu_ready/view/SafetyOfficer/officerViewProf.dart';
+import 'package:nu_ready/view/SafetyOfficer/safetySafeOrNotCons.dart';
+import 'package:nu_ready/view/SafetyOfficer/sosFetching.dart';
 import 'package:nu_ready/view/Safety_GuideLines/safety.dart';
 
+import '../constanst.dart';
 import 'disasterMode.dart';
-
+import 'package:http/http.dart'as http;
 class officerHomePage extends StatefulWidget {
   @override
   _officerHomePageState createState() => _officerHomePageState();
@@ -18,11 +23,17 @@ class officerHomePage extends StatefulWidget {
 class _officerHomePageState extends State<officerHomePage> {
   PageController _pageController = PageController();
   int _selectedIndex = 0;
+  List<ReportsFetch> _reports;
+  List<SafeOrUnsafeFetch> _safeStat;
+  List<SosFetch> _helpReq;
 
+  int reportsCount = 0;
+  int safeNotSafeCount = 0;
+  int helpRequestCount = 0;
   List<Widget> _screens =[
     officerHome(),
 //    officerReport(),
-    disasterMode(),
+    DisasterMode(),
     officerViewProfile(),
     //Safety_Home()
   ];
@@ -43,6 +54,110 @@ class _officerHomePageState extends State<officerHomePage> {
       title: title,
     );
 
+  }
+
+  void notificationCounter(){
+    for(ReportsFetch temp in _reports){
+      if(!(temp.status == 'RESOLVED' || temp.status == 'ATTENDED')){
+        reportsCount++;
+        print(reportsCount);
+      }
+    }
+  }
+
+  Future<List<ReportsFetch>> fetchReport() async {
+    try {
+
+      final String jsonplaceholder = "${reportsList}";
+      final response = await http.get(Uri.parse(jsonplaceholder));
+      print(response.body);
+
+      if (200 == response.statusCode) {
+        print('something');
+        final List<ReportsFetch> announce = usersFromJson(response.body);
+        return announce;
+      } else {
+        return List<ReportsFetch>();
+      }
+    } catch (e) {
+      return List<ReportsFetch>();
+    }
+  }
+  void updateNotifs(){
+    fetchReport().then((reports) {
+      setState(() {
+        _reports = reports;
+        print("Dito _reports" + _reports.toString());
+      });
+    }).then((e)=>   notificationCounter());
+    fetchHelpRequest().then((helpRequest){
+      setState(() {
+        _helpReq = helpRequest;
+      });
+    }).then((e) => helpRequestCounter());
+    fetchSafeUnsafe().then((safeUnsafe) {
+      _safeStat = safeUnsafe;
+    }).then((e) => safeNotSafeCounter());
+  }
+
+  void safeNotSafeCounter() {
+    for (SafeOrUnsafeFetch temp in _safeStat) {
+      if (!(temp.status == 'RESOLVED' || temp.status == 'ATTENDED')) {
+        safeNotSafeCount++;
+        print(safeNotSafeCount);
+      }
+    }
+  }
+
+  Future<List<SafeOrUnsafeFetch>> fetchSafeUnsafe() async {
+    try {
+      final String jsonplaceholder = "$safeNotSafe";
+      final response = await http.get(Uri.parse(jsonplaceholder));
+      print(response.body);
+
+      if (200 == response.statusCode) {
+        print('something');
+        final List<SafeOrUnsafeFetch> announce = usersFromJsons(response.body);
+        return announce;
+      } else {
+        return List<SafeOrUnsafeFetch>();
+      }
+    } catch (e) {
+      return List<SafeOrUnsafeFetch>();
+    }
+  }
+
+  void helpRequestCounter() {
+    for (SosFetch temp in _helpReq) {
+      if (!(temp.status == 'RESOLVED' || temp.status == 'ATTENDED')) {
+        helpRequestCount++;
+        print(helpRequestCount);
+      }
+    }
+  }
+
+  Future<List<SosFetch>> fetchHelpRequest() async {
+    try {
+      final String jsonplaceholder = "$sosList";
+      final response = await http.get(Uri.parse(jsonplaceholder));
+      print(response.body);
+
+      if (200 == response.statusCode) {
+        print('something');
+        final List<SosFetch> announce = FromJson(response.body);
+        return announce;
+      } else {
+        return List<SosFetch>();
+      }
+    } catch (e) {
+      return List<SosFetch>();
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    updateNotifs();
   }
 
   @override
@@ -153,7 +268,39 @@ class _officerHomePageState extends State<officerHomePage> {
               color: kFont,
               fontSize: 16,
             ),),
+          actions: [ Padding(padding: EdgeInsets.fromLTRB(0,0,0,0),
+            child:
+            _reports == null ?
+            Badge(
+              child: Container(),
+            )
+                :
+            reportsCount > 0?Badge(
+              position: BadgePosition(top: 10,end: MediaQuery.of(context).size.width/1.15),
+              badgeContent: Text('',style:TextStyle(fontSize: 10),),
+              child: Container(
+              ),
+            ):Container(
+            ),
+
+          ),safeNotSafeCount > 0?Badge(
+
+            position: BadgePosition(top: 10,end: MediaQuery.of(context).size.width/1.15),
+            badgeContent: Text('',style:TextStyle(fontSize: 10),),
+            child: Container(
+            ),
+          ):Container(
+          ),
+            helpRequestCount > 0?Badge(
+
+              position: BadgePosition(top: 10,end: MediaQuery.of(context).size.width/1.15),
+              badgeContent: Text('',style:TextStyle(fontSize: 10),),
+              child: Container(
+              ),
+            ):Container(
+            ),],
         ),
+
         drawer:
         OfficerDrawer(),
       ),

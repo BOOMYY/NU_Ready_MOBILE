@@ -11,6 +11,8 @@ import 'package:nu_ready/view/SafetyOfficer/disasterCons.dart';
 import 'package:nu_ready/view/SafetyOfficer/safetySafeOrNotCons.dart';
 import 'package:nu_ready/view/signup_screen/student.dart';
 
+import '../../constanst.dart';
+
 class StudentListCard extends StatefulWidget {
   final String studentId;
   final String classId;
@@ -104,7 +106,7 @@ class _StudentListCardState extends State<StudentListCard> {
 
   Future<StudentFetch> getStudentData() async {
     final response = await http.get(
-      Uri.parse('http://192.168.1.6:3000/users/${studentId}'),
+      Uri.parse('${usersList}${studentId}'),
     );
     print(response.statusCode);
     if (json.decode(response.body) != null) {
@@ -116,7 +118,7 @@ class _StudentListCardState extends State<StudentListCard> {
 
   Future<ProfClassFetch> getClassData() async {
     final response = await http.get(
-      Uri.parse('http://192.168.1.6:3000/profClass/${classId}'),
+      Uri.parse('${profClassList}${classId}'),
     );
     print(response.statusCode);
     if (json.decode(response.body) != null) {
@@ -154,7 +156,7 @@ class _StudentListCardState extends State<StudentListCard> {
     };
     String body = json.encode(data);
     http.Response response = await http.post(
-      Uri.parse('http://192.168.1.6:3000/safeNotsafe/post'),
+      Uri.parse('${safeNotSafe}post'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
@@ -186,7 +188,7 @@ class _StudentListCardState extends State<StudentListCard> {
     };
     String body = json.encode(data);
     http.Response response = await http.patch(
-      Uri.parse('http://192.168.1.6:3000/safeNotsafe/${id}'),
+      Uri.parse('${safeNotSafe}${id}'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
@@ -213,7 +215,7 @@ class _StudentListCardState extends State<StudentListCard> {
 
   void fetchData() async {
     final response = await http.get(Uri.parse(
-        'http://192.168.1.6:3000/disasterMode/6114c9d243f87609a25495b2'));
+        '${disasterMode}'));
     Disaster disaster = Disaster.fromJson(json.decode(response.body));
     print(disaster.disaster);
     print(disaster.type);
@@ -227,16 +229,21 @@ class _StudentListCardState extends State<StudentListCard> {
 
   Future<SafeOrUnsafeFetch> checkingStats() async {
     final safe = await http
-        .get(Uri.parse('http://192.168.1.6:3000/safeNotsafe/${studentId}'));
-    if (safe.body == '[]') {
+        .get(Uri.parse('${safeNotSafe}${studentId}'));
+    if (!safe.body.contains(date())) {
       sendStatus();
     } else {
-      print(safe.body.substring(9, 33));
-      String sub = safe.body.substring(9, 33);
-      print('andito ${time}');
-      update(status, sub);
+      Fluttertoast.showToast(
+          msg: "You already submitted a request",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+          backgroundColor: Colors.red,
+          textColor: Colors.white,
+          fontSize: 16.0);
     }
   }
+
+
 
   @override
   void initState() {

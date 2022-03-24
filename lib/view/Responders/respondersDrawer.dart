@@ -1,17 +1,25 @@
 import 'dart:convert';
 import 'dart:typed_data';
+import 'package:badges/badges.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:nu_ready/view/Responders/reportsFetching.dart';
 import 'package:nu_ready/view/Responders/respondersReports.dart';
 import 'package:nu_ready/view/Responders/respondersSOS.dart';
 import 'package:nu_ready/view/SafetyOfficer/officerListSOS.dart';
 import 'package:nu_ready/view/SafetyOfficer/safetySafeOrNot.dart';
+import 'package:nu_ready/view/SafetyOfficer/safetySafeOrNotCons.dart';
+import 'package:nu_ready/view/SafetyOfficer/sosFetching.dart';
+import 'package:nu_ready/view/home/widgets/dataPrivacyStudent.dart';
+import 'package:nu_ready/view/home/widgets/sosNotif.dart';
+import 'package:nu_ready/view/home/widgets/studNotifReports.dart';
 import 'package:nu_ready/view/login_screen/login.dart';
 import 'package:nu_ready/view/Chats_UI/mainChatUI.dart';
 import 'package:nu_ready/view/signup_screen/shared/constants.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
 
+import '../constanst.dart';
 import 'announcementResponders.dart';
 
 class respondersDrawer extends StatefulWidget {
@@ -29,10 +37,199 @@ class _respondersDrawerState extends State<respondersDrawer> {
   String verify = "true";
   String empID = "";
   String img;
+  List<ReportsFetch> _reports;
+  List<SafeOrUnsafeFetch> _safeStat;
+  List<SosFetch> _helpReq;
+  List<SosFetch> _sos;
+  List<ReportsFetch> _notifTotal;
+  int reportsCount = 0;
+  int safeNotSafeCount = 0;
+  int helpRequestCount = 0;
+  int notifTotalCount = 0;
+  int sosNotifs = 0;
+  String responderID, facultyID, studentID;
   @override
   void initState() {
     super.initState();
-    getUserID();
+    getUserID().whenComplete(() => updateNotifs());
+  }
+
+  void notificationCounter() {
+    for (ReportsFetch temp in _notifTotal) {
+      if ((temp.status == 'RESOLVED' && temp.remarks == false) ||
+          (temp.status == 'ATTENDED' && temp.remarks == false)) {
+        notifTotalCount++;
+        print("dito total notif" + notifTotalCount.toString());
+      }
+    }
+  }
+
+  void SosnotificationCounter() {
+    for (SosFetch temp in _sos) {
+      if ((temp.status == 'RESOLVED' && temp.remarks == false) ||
+          (temp.status == 'ATTENDED' && temp.remarks == false)) {
+        sosNotifs++;
+        print("dito sos notif" + sosNotifs.toString());
+      }
+    }
+  }
+
+  Future<List<ReportsFetch>> fetchReports() async {
+    try {
+      final String jsonplaceholder =
+          "${reportsList}getByID/${id != null ? id : facultyID != null ? facultyID : studentID}";
+      final response = await http.get(Uri.parse(jsonplaceholder));
+      print(response.body);
+
+      if (200 == response.statusCode) {
+        print('something');
+        final List<ReportsFetch> announce = usersFromJson(response.body);
+        return announce;
+      } else {
+        return List<ReportsFetch>();
+      }
+    } catch (e) {
+      return List<ReportsFetch>();
+    }
+  }
+
+  Future<List<SosFetch>> fetchSOS() async {
+    try {
+      final String jsonplaceholder =
+          "${sosList}getByID/${id != null ? id : facultyID != null ? facultyID : studentID}";
+      final response = await http.get(Uri.parse(jsonplaceholder));
+      print(response.body);
+
+      if (200 == response.statusCode) {
+        print('something');
+        final List<SosFetch> announce = FromJson(response.body);
+        return announce;
+      } else {
+        return List<SosFetch>();
+      }
+    } catch (e) {
+      return List<SosFetch>();
+    }
+  }
+
+  void updateNotifs() {
+    fetchReport().then((temp) {
+      setState(() {
+        _reports = temp;
+      });
+    }).then((e) => {reportsCounter()});
+
+    fetchSafeUnsafe()
+        .then((temp) => {
+              setState(() {
+                _safeStat = temp;
+              })
+            })
+        .then((e) => safeNotSafeCounter());
+
+    fetchHelpRequest()
+        .then((temp) => {
+              setState(() {
+                _helpReq = temp;
+              })
+            })
+        .then((e) => helpRequestCounter());
+
+    fetchReports().then((temp) {
+      setState(() {
+        _notifTotal = temp;
+      });
+    }).then((e) => {notificationCounter(),
+    print("dito notif  total"+notifTotalCount.toString())});
+
+    fetchSOS().then((sos) {
+      setState(() {
+        _sos = sos;
+      });
+    }).then((value) {
+      SosnotificationCounter();
+      print("dito sos  total"+sosNotifs.toString());});
+  }
+
+  void reportsCounter() {
+    for (ReportsFetch temp in _reports) {
+      if (!(temp.status == 'RESOLVED' || temp.status == 'ATTENDED')) {
+        reportsCount++;
+        print(reportsCount);
+      }
+    }
+  }
+
+  Future<List<ReportsFetch>> fetchReport() async {
+    try {
+      final String jsonplaceholder = "$reportsList";
+      final response = await http.get(Uri.parse(jsonplaceholder));
+      print(response.body);
+
+      if (200 == response.statusCode) {
+        print('something');
+        final List<ReportsFetch> announce = usersFromJson(response.body);
+        return announce;
+      } else {
+        return List<ReportsFetch>();
+      }
+    } catch (e) {
+      return List<ReportsFetch>();
+    }
+  }
+
+  void safeNotSafeCounter() {
+    for (SafeOrUnsafeFetch temp in _safeStat) {
+      if (!(temp.status == 'RESOLVED' || temp.status == 'ATTENDED')) {
+        safeNotSafeCount++;
+        print(safeNotSafeCount);
+      }
+    }
+  }
+
+  Future<List<SafeOrUnsafeFetch>> fetchSafeUnsafe() async {
+    try {
+      final String jsonplaceholder = "$safeNotSafe";
+      final response = await http.get(Uri.parse(jsonplaceholder));
+      print(response.body);
+
+      if (200 == response.statusCode) {
+        print('something');
+        final List<SafeOrUnsafeFetch> announce = usersFromJsons(response.body);
+        return announce;
+      } else {
+        return List<SafeOrUnsafeFetch>();
+      }
+    } catch (e) {
+      return List<SafeOrUnsafeFetch>();
+    }
+  }
+
+  void helpRequestCounter() {
+    for (SosFetch temp in _helpReq) {
+      if (!(temp.status == 'RESOLVED' || temp.status == 'ATTENDED')) {
+        helpRequestCount++;
+        print(helpRequestCount);
+      }
+    }
+  }
+
+  Future<List<SosFetch>> fetchHelpRequest() async {
+    try {
+      final String jsonplaceholder = "$sosList";
+      final response = await http.get(Uri.parse(jsonplaceholder));
+      print(response.body);
+
+      if (200 == response.statusCode) {
+        print('something');
+        final List<SosFetch> announce = FromJson(response.body);
+        return announce;
+      } else {
+        return List<SosFetch>();
+      }
+    } catch (e) {
+      return List<SosFetch>();
+    }
   }
 
   Future<Null> getUserID() async {
@@ -178,7 +375,7 @@ class _respondersDrawerState extends State<respondersDrawer> {
                   leading:
                       new ImageIcon(AssetImage("assets/icons/icons_inbox.png")),
                   title: new Text(
-                    "Inbox",style: textStyleTitle,
+                    "Chat", style: textStyleTitle,
 //            style: ,)
                   ),
                 ),
@@ -187,10 +384,15 @@ class _respondersDrawerState extends State<respondersDrawer> {
                     Navigator.push(context,
                         MaterialPageRoute(builder: (context) => reportsPage()));
                   },
-                  leading: new ImageIcon(
-                      AssetImage("assets/icons/icons_respond_to_reports.png")),
+                  leading: reportsCount > 0
+                      ? new Badge(
+                          child: ImageIcon(AssetImage(
+                              "assets/icons/icons_respond_to_reports.png")),
+                        )
+                      : ImageIcon(AssetImage(
+                          "assets/icons/icons_respond_to_reports.png")),
                   title: new Text(
-                    "Respond to Reports",style: textStyleTitle,
+                    "Respond to Reports", style: textStyleTitle,
 //            style: ,)
                   ),
                 ),
@@ -199,10 +401,15 @@ class _respondersDrawerState extends State<respondersDrawer> {
                     Navigator.push(context,
                         MaterialPageRoute(builder: (context) => SosPage()));
                   },
-                  leading: new ImageIcon(
-                      AssetImage("assets/icons/ic-title-request-help.png")),
+                  leading: helpRequestCount > 0
+                      ? Badge(
+                          child: new ImageIcon(AssetImage(
+                              "assets/icons/ic-title-request-help.png")),
+                        )
+                      : ImageIcon(
+                          AssetImage("assets/icons/ic-title-request-help.png")),
                   title: new Text(
-                    "Respond to Help Request",style: textStyleTitle,
+                    "Respond to Help Request", style: textStyleTitle,
 //            style: ,)
                   ),
                 ),
@@ -213,10 +420,51 @@ class _respondersDrawerState extends State<respondersDrawer> {
                         MaterialPageRoute(
                             builder: (context) => SafetyOfficerSafeOrNot()));
                   },
-                  leading: new ImageIcon(
-                      AssetImage("assets/icons/icons_safety_list.png")),
+                  leading: safeNotSafeCount > 0
+                      ? Badge(
+                          child: new ImageIcon(
+                              AssetImage("assets/icons/icons_safety_list.png")),
+                        )
+                      : ImageIcon(
+                          AssetImage("assets/icons/icons_safety_list.png")),
                   title: new Text(
-                    "Safe or Not Safe List",style: textStyleTitle,
+                    "Safe or Not Safe List", style: textStyleTitle,
+//            style: ,)
+                  ),
+                ),
+                new ListTile(
+                  onTap: () {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => studNotifReport()));
+                  },
+                  leading: notifTotalCount > 0
+                      ? new Badge(
+                    child: ImageIcon(
+                        AssetImage("assets/icons/icons_respond_to_reports.png")),
+                  )
+                      : ImageIcon(AssetImage("assets/icons/icons_respond_to_reports.png")),
+                  title: new Text(
+                    "Your Reports",style: textStyleTitle,
+//            style: ,)
+                  ),
+                ),
+                new ListTile(
+                  onTap: () {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => sosNotif()));
+                  },
+                  leading: sosNotifs > 0
+                      ? new Badge(
+                    child: ImageIcon(
+                        AssetImage("assets/icons/ic-title-request-help.png")),
+                  )
+                      : ImageIcon(AssetImage("assets/icons/ic-title-request-help.png")),
+                  title: new Text(
+                    "Your Request Help",style: textStyleTitle,
 //            style: ,)
                   ),
                 ),
@@ -230,7 +478,22 @@ class _respondersDrawerState extends State<respondersDrawer> {
                   leading: new ImageIcon(
                       AssetImage("assets/icons/icons_announcement.png")),
                   title: new Text(
-                    "Responders Announcements",style: textStyleTitle,
+                    "Responders Announcements", style: textStyleTitle,
+//            style: ,)
+                  ),
+                ),
+                new ListTile(
+                  onTap: () {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => dataPrivacyStud()));
+                  },
+                  leading: new ImageIcon(
+                    AssetImage("assets/icons/privacy.png"),
+                  ),
+                  title: new Text(
+                    "Data Privacy", style: textStyleTitle,
 //            style: ,)
                   ),
                 ),

@@ -4,6 +4,7 @@ import 'package:audioplayers/audio_cache.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:intl/intl.dart';
 import 'package:nu_ready/style_widgets/animation/colors.dart';
 import 'package:nu_ready/view/Modal/studentStatus.dart';
 import 'package:nu_ready/view/SafetyOfficer/announcement.dart';
@@ -11,6 +12,8 @@ import 'package:http/http.dart' as http;
 import 'package:nu_ready/view/SafetyOfficer/disasterCons.dart';
 import 'package:nu_ready/view/SafetyOfficer/safetySafeOrNotCons.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../constanst.dart';
 
 
 class announcementPageStudent extends StatefulWidget {
@@ -28,7 +31,7 @@ class _announcementPageStudentState extends State<announcementPageStudent> {
 
   @override
   void initState() {
-    fetchData();
+    fetchDisasterData();
     super.initState();
     fetchAnnouncement().then((users) {
       setState(() {
@@ -47,54 +50,39 @@ class _announcementPageStudentState extends State<announcementPageStudent> {
     });
 
   }
-
-  Future<Null> getFacultyID() async {
+  void fetchDisasterData() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    setState(() {
-      ids=prefs.getString("ids");
-      usersName=prefs.getString('fullname');
-    });
-  }
-  Future<Null> getResponders() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    setState(() {
-      respondersID=prefs.getString("respondersID");
-      usersName=prefs.getString('fullname');
-    });
-
-  }
-  Future<Null> getOfficerID() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    setState(() {
-      officerID=prefs.getString('officerID');
-      usersName=prefs.getString('fullname');
-    });
-  }
-
-  void fetchData() async {
     getUserName();
-    final response = await http.get(Uri.parse('http://192.168.1.6:3000/disasterMode/6114c9d243f87609a25495b2'));
+    final response = await http.get(Uri.parse(
+        '${disasterMode}'));
     Disaster disaster = Disaster.fromJson(json.decode(response.body));
-    final safe = await http.get(Uri.parse('http://192.168.254.198:3000/safeNotsafe/${id!=null?null:ids!=null?ids:respondersID!=null?respondersID:officerID}'));
-    //SafeOrUnsafeFetch safeOrUnsafe = SafeOrUnsafeFetch.fromJson(json.decode(safe.body));
+    final safe = await http.get(Uri.parse('${safeNotSafe}${id}'));
     print(disaster.disaster);
-    print('DITO PO AKO${safe.body=='[]'}');
+    print("pumpasok sa safe.body ${safe.body.contains(date())}");
+    print(prefs.getBool('one'));
     if (response.statusCode == 200) {
-      setState(() {
-        if(disaster.disaster == true && safe.body=='[]') {
-          WidgetsBinding.instance.addPostFrameCallback((_) async {
-            await showDialog<String>(
-              context: context,
-              builder: (BuildContext context) =>
-              new safeUnsafe(
-              ),
-            );
-          });
-        }else{
-          print('im here');
-        }
-      });
+      print("ditoooooooooo pumapasok");
+      if (disaster.disaster == true && (!safe.body.contains(date()))) {
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          await showDialog<String>(
+            barrierDismissible: false,
+            context: context,
+            builder: (BuildContext context) =>
+            new safeUnsafe(
+            ),
+          );
+        });
+      } else {
+
+      }
     }
+  }
+
+  String date() {
+    DateTime now = new DateTime.now();
+    String formatDate = DateFormat('MMM-dd-yyyy').format(now);
+    print(formatDate);
+    return formatDate.toString();
   }
 
   @override
@@ -103,7 +91,7 @@ class _announcementPageStudentState extends State<announcementPageStudent> {
   }
   Future<List<AnnouncementFetch>> fetchAnnouncement() async {
     try {
-      final String jsonplaceholder = "http://192.168.1.6:3000/announcementStudent";
+      final String jsonplaceholder = "${studentAnnouncement}";
       final response = await http.get(Uri.parse(jsonplaceholder));
       print(response.body);
 
@@ -134,16 +122,9 @@ class _announcementPageStudentState extends State<announcementPageStudent> {
       appBar: AppBar(
         centerTitle: true,
         backgroundColor: kPrimaryColor,
-        title: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Image.asset("assets/icons/ic-title-announcement.png",
-              height: 30,
-            ),
-            const SizedBox(width: 10),
-            Container(child: Text("STUDENTS ANNOUNCEMENTS", style: TextStyle(fontSize: 10,fontFamily: 'Comfortaa'),)),
-          ],
-        ),
+        title:  Text("STUDENTS ANNOUNCEMENTS", style: TextStyle(fontSize: 18,fontFamily: 'Comfortaa'),),
+
+
       ),
       body: RefreshIndicator(
         onRefresh: _refreshAnnouncement,
@@ -151,24 +132,27 @@ class _announcementPageStudentState extends State<announcementPageStudent> {
           color: Colors.white,
           child:
           _users?.isEmpty ?? true ?
-          Center(
-            child:
-            SingleChildScrollView(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: <Widget>[
-                  Image.asset('assets/images/1/empty_announcement.png',height: 250,width: 250,),
-                  Text("No announcement for today",
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                      color: Colors.black54,
-                    ),),
-                  Text("Enjoy the class",style: TextStyle(color: Colors.grey,fontSize: 14),),
-                ],
+          ListView(
+            children: [Center(
+              child:
+              SingleChildScrollView(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: <Widget>[
+                    SizedBox(height: MediaQuery.of(context).size.height*0.22),
+                    Image.asset('assets/images/1/empty_announcement.png',height: 250,width: 250,),
+                    Text("No announcement for today",
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                        color: Colors.black54,
+                      ),),
+                    Text("Enjoy the class",style: TextStyle(color: Colors.grey,fontSize: 14),),
+                  ],
+                ),
               ),
-            ),
+            ),]
           ): ListView.builder(
             itemCount: null == _users ? 0 : _users.length,
             itemBuilder: (context, index) {

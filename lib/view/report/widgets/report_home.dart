@@ -3,6 +3,8 @@ import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:nu_ready/style_widgets/style.dart';
+import 'package:nu_ready/view/Modal/studentStatus.dart';
+import 'package:nu_ready/view/SafetyOfficer/disasterCons.dart';
 import 'package:nu_ready/view/home/widgets/announcement.dart';
 import 'package:nu_ready/view/report/widgets/report.dart';
 import 'dart:async';
@@ -11,6 +13,8 @@ import 'dart:math';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+
+import '../../constanst.dart';
 
 class Report_Home extends StatefulWidget {
   @override
@@ -24,14 +28,14 @@ class _Report_HomeState extends State<Report_Home> {
   //String currentBldg;
   String _possibleReport;
   String message;
-  String id;
+  String id,ids,officerID,respondersID,usersName;
   String name = "Steeeeeve";
   String studentNo = "xxx";
   String verify ="true";
 
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   TextEditingController _message = TextEditingController();
-
+  String _severeType='1';
   var _pickedimage;
   final picker = ImagePicker();
 
@@ -46,7 +50,9 @@ class _Report_HomeState extends State<Report_Home> {
   }
 
   Future getImages() async {
-    var pickedFile = await picker.getImage(source: ImageSource.gallery, imageQuality: 80, maxHeight: 150,maxWidth: 150);
+    var pickedFile = await picker.getImage(source: ImageSource.gallery, imageQuality: 80,
+        maxHeight: 1280,
+        maxWidth: 720);
     setState(() {
       if (pickedFile != null) {
         _pickedimage = Io.File(pickedFile.path);
@@ -106,12 +112,41 @@ class _Report_HomeState extends State<Report_Home> {
     print(report.name);
   }
 
+
+  void fetchData() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    getUserID();
+    final response = await http.get(Uri.parse(
+        '${disasterMode}'));
+    Disaster disaster = Disaster.fromJson(json.decode(response.body));
+    final safe = await http.get(Uri.parse('${safeNotSafe}${id}'));
+    print(disaster.disaster);
+    print("pumpasok sa safe.body ${safe.body.contains(date())}");
+    print("checking" + disaster.date);
+    print(prefs.getBool('one'));
+    if (response.statusCode == 200) {
+      print("ditoooooooooo pumapasok");
+      if (disaster.disaster == true && (!safe.body.contains(date()))) {
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          await showDialog<String>(
+            barrierDismissible: false,
+            context: context,
+            builder: (BuildContext context) =>
+            new safeUnsafe(
+            ),
+          );
+        });
+      } else {
+
+      }
+    }
+  }
+
+
   @override
   void initState() {
-
-    _buildReportType();
-    _buildReportType();
     super.initState();
+    fetchData();
     getUserID();
     date();
     time();
@@ -342,6 +377,7 @@ class _Report_HomeState extends State<Report_Home> {
       "ID":report.ID,
       "name":report.name,
       "status":report.status = "NOT YET ATTENDED",
+      "remarks":false,
       "date":report.date = date(),
       "time":report.time = time(),
       "building":report.building,
@@ -352,7 +388,7 @@ class _Report_HomeState extends State<Report_Home> {
 
     };
     String body = json.encode(data);
-    http.Response response = await http.post(Uri.parse('http://192.168.1.6:3000/report/post'),headers:{
+    http.Response response = await http.post(Uri.parse('${reportsList}/post'),headers:{
       'Content-Type':'application/json; charset=utf-8'
     },
       body:body,
@@ -375,6 +411,27 @@ class _Report_HomeState extends State<Report_Home> {
           backgroundColor: Colors.green,
           textColor: Colors.white,
           fontSize: 16.0);
+    }
+  }
+
+  Future sendNotifReportWeb() async{
+    Map data ={
+      "report":"Report",
+      "typeOfReport":report.report,
+      "status":report.status = "NOT YET ATTENDED",
+      "date":report.date = date(),
+      "time":report.time = time(),
+    };
+    String body = json.encode(data);
+    http.Response response = await http.post(Uri.parse('${notifReport}/post'),headers:{
+      'Content-Type':'application/json; charset=utf-8'
+    },
+      body:body,
+    );
+    print(response.body);
+    if(response.statusCode == 201){
+      print("andito ako");
+    }else{
     }
   }
 
@@ -402,6 +459,7 @@ class _Report_HomeState extends State<Report_Home> {
               child: const Text('Okay, report it'),
               onPressed: () {
                 sendReport();
+                sendNotifReportWeb();
                 setState(() {
                   selectedReport=null;
                   _currentReport=null;
@@ -427,6 +485,41 @@ class _Report_HomeState extends State<Report_Home> {
       },
     );
   }
+
+  Widget _buildSeverity(){
+    return Padding(
+      padding:EdgeInsets.all(5.0),
+      child: DropdownButtonFormField(
+        decoration: InputDecoration(
+          hintText: "Select Severity*",
+          contentPadding: EdgeInsets.all(8.0),
+          isDense: true,
+          border: OutlineInputBorder(
+            borderRadius: const BorderRadius.all(
+              const Radius.circular(5.0),
+            ),
+          ),
+        ),
+        value: _severeType,
+        onChanged: (String newValue) {
+          setState(() {
+            _severeType = newValue;
+          });
+        },
+        onSaved: (String value){
+          _severeType = value;
+        },
+        items: <String>['1', '2', '3','4','5']
+            .map<DropdownMenuItem<String>>((String value) {
+          return DropdownMenuItem<String>(
+            value: value,
+            child: Text(value),
+          );
+        }).toList(),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     // TODO: implement build
@@ -455,21 +548,22 @@ class _Report_HomeState extends State<Report_Home> {
                       Padding(
                         padding: const EdgeInsets.all(2.0),
                         child: Container(
-                            width: MediaQuery.of(context).size.width,child: _buildReportType()),
+                            width: MediaQuery.of(context).size.width*0.9,child: _buildReportType()),
                       ),
                       Padding(
                         padding: const EdgeInsets.all(2.0),
                         child: Container(
-                            width: MediaQuery.of(context).size.width,child: _buildPossibleReport()),
+                            width: MediaQuery.of(context).size.width*0.9,child: _buildPossibleReport()),
                       ),
                       Padding(
                         padding: const EdgeInsets.all(2.0),
-                        child: Container(width: MediaQuery.of(context).size.width,child: _buildBldgType()),
+                        child: Container(width: MediaQuery.of(context).size.width*0.9,child: _buildBldgType()),
                       ),
                       Padding(
                         padding: const EdgeInsets.all(2.0),
-                        child: Container(width: MediaQuery.of(context).size.width,child: _buildFloor()),
+                        child: Container(width: MediaQuery.of(context).size.width*0.9,child: _buildFloor()),
                       ),
+
                       SizedBox(
                         height: 20.0,
                       ),
@@ -486,7 +580,7 @@ class _Report_HomeState extends State<Report_Home> {
                         ),),
                       Padding(
                         padding: const EdgeInsets.all(10.0),
-                        child: Container(width: MediaQuery.of(context).size.width,child: _buildMessage()),
+                        child: Container(width: MediaQuery.of(context).size.width*0.9,child: _buildMessage()),
 
                       ),
                       Column(
@@ -497,7 +591,7 @@ class _Report_HomeState extends State<Report_Home> {
                           getImages();
                       }, icon: Icon(Icons.image))],),
                       Container(
-                        width: MediaQuery.of(context).size.width,
+                        width: MediaQuery.of(context).size.width*0.9,
                         child: ElevatedButton.icon(
                           icon: Icon(Icons.send),
                           label: Text('SEND REPORT'),

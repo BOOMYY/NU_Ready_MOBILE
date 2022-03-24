@@ -1,14 +1,19 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:badges/badges.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:nu_ready/view/Profile/viewProfile.dart';
+import 'package:nu_ready/view/Responders/reportsFetching.dart';
 import 'package:nu_ready/view/Responders/respondersReports.dart';
 import 'package:nu_ready/view/SafetyOfficer/announcementOfficer.dart';
 import 'package:nu_ready/view/SafetyOfficer/disasterMode.dart';
 import 'package:nu_ready/view/SafetyOfficer/officerListSOS.dart';
 import 'package:nu_ready/view/SafetyOfficer/safetySafeOrNot.dart';
+import 'package:nu_ready/view/SafetyOfficer/safetySafeOrNotCons.dart';
+import 'package:nu_ready/view/SafetyOfficer/sosFetching.dart';
+import 'package:nu_ready/view/home/widgets/dataPrivacyStudent.dart';
 import 'package:nu_ready/view/home/widgets/home_bottom_navigator.dart';
 import 'package:nu_ready/view/login_screen/login.dart';
 import 'package:nu_ready/view/Chats_UI/mainChatUI.dart';
@@ -16,6 +21,8 @@ import 'package:nu_ready/view/signup_screen/shared/constants.dart';
 import 'package:nu_ready/view/signup_screen/student.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
+
+import '../constanst.dart';
 
 class OfficerDrawer extends StatefulWidget {
 //TODO function para sa picture, name, faculty no. and dagdag ng student list na list tile.
@@ -32,11 +39,126 @@ class _OfficerDrawerState extends State<OfficerDrawer> {
   String verify = "true";
   String empID = "";
   String img;
+  List<ReportsFetch> _reports;
+  List<SafeOrUnsafeFetch> _safeStat;
+  List<SosFetch> _helpReq;
+  int reportsCount = 0;
+  int safeNotSafeCount = 0;
+  int helpRequestCount = 0;
+
   @override
   void initState() {
     super.initState();
-    getUserID();
+    getUserID().whenComplete(() => updateNotifs());
   }
+
+  void updateNotifs() {
+    fetchReport().then((temp) {
+      setState(() {
+        _reports = temp;
+      });
+    }).then((e) => {
+      reportsCounter()
+    });
+
+    fetchSafeUnsafe()
+        .then((temp) => {
+      setState(() {
+        _safeStat = temp;
+      })
+    })
+        .then((e) => safeNotSafeCounter());
+
+    fetchHelpRequest()
+        .then((temp) => {
+      setState(() {
+        _helpReq = temp;
+      })
+    })
+        .then((e) => helpRequestCounter());
+  }
+
+  void reportsCounter() {
+    for (ReportsFetch temp in _reports) {
+      if (!(temp.status == 'RESOLVED' || temp.status == 'ATTENDED')) {
+        reportsCount++;
+        print(reportsCount);
+      }
+    }
+  }
+
+  Future<List<ReportsFetch>> fetchReport() async {
+    try {
+      final String jsonplaceholder = "$reportsList";
+      final response = await http.get(Uri.parse(jsonplaceholder));
+      print(response.body);
+
+      if (200 == response.statusCode) {
+        print('something');
+        final List<ReportsFetch> announce = usersFromJson(response.body);
+        return announce;
+      } else {
+        return List<ReportsFetch>();
+      }
+    } catch (e) {
+      return List<ReportsFetch>();
+    }
+  }
+
+  void safeNotSafeCounter() {
+    for (SafeOrUnsafeFetch temp in _safeStat) {
+      if (!(temp.status == 'RESOLVED' || temp.status == 'ATTENDED')) {
+        safeNotSafeCount++;
+        print(safeNotSafeCount);
+      }
+    }
+  }
+
+  Future<List<SafeOrUnsafeFetch>> fetchSafeUnsafe() async {
+    try {
+      final String jsonplaceholder = "$safeNotSafe";
+      final response = await http.get(Uri.parse(jsonplaceholder));
+      print(response.body);
+
+      if (200 == response.statusCode) {
+        print('something');
+        final List<SafeOrUnsafeFetch> announce = usersFromJsons(response.body);
+        return announce;
+      } else {
+        return List<SafeOrUnsafeFetch>();
+      }
+    } catch (e) {
+      return List<SafeOrUnsafeFetch>();
+    }
+  }
+
+  void helpRequestCounter() {
+    for (SosFetch temp in _helpReq) {
+      if (!(temp.status == 'RESOLVED' || temp.status == 'ATTENDED')) {
+        helpRequestCount++;
+        print(helpRequestCount);
+      }
+    }
+  }
+
+  Future<List<SosFetch>> fetchHelpRequest() async {
+    try {
+      final String jsonplaceholder = "$sosList";
+      final response = await http.get(Uri.parse(jsonplaceholder));
+      print(response.body);
+
+      if (200 == response.statusCode) {
+        print('something');
+        final List<SosFetch> announce = FromJson(response.body);
+        return announce;
+      } else {
+        return List<SosFetch>();
+      }
+    } catch (e) {
+      return List<SosFetch>();
+    }
+  }
+
 
   Future<Null> getUserID() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -182,35 +304,25 @@ class _OfficerDrawerState extends State<OfficerDrawer> {
                   leading:
                       new ImageIcon(AssetImage("assets/icons/icons_inbox.png")),
                   title: new Text(
-                    "Inbox",style: textStyleTitle,
+                    "Chat",style: textStyleTitle,
 //            style: ,)
                   ),
                 ),
-//                new ListTile(
-//                  onTap: () {
-//                    Navigator.push(
-//                        context,
-//                        MaterialPageRoute(
-//                            builder: (context) => disasterMode()));
-//                  },
-//                  leading: new ImageIcon(
-//                    AssetImage("assets/icons/icons_disaster_mode.png"),
-//                    color: Colors.red,
-//                  ),
-//                  title: new Text(
-//                    "Disaster Mode",
-////            style: ,)
-//                  ),
-//                ),
+
                 new ListTile(
                   onTap: () {
                     Navigator.push(context,
                         MaterialPageRoute(builder: (context) => SosPage()));
                   },
-                  leading: new ImageIcon(
+                  leading: helpRequestCount > 0
+                      ? Badge(
+                    child: new ImageIcon(AssetImage(
+                        "assets/icons/ic-title-request-help.png")),
+                  )
+                      : ImageIcon(
                       AssetImage("assets/icons/ic-title-request-help.png")),
                   title: new Text(
-                    "SOS Request List",style: textStyleTitle,
+                    "Respond to Help Request", style: textStyleTitle,
 //            style: ,)
                   ),
                 ),
@@ -219,10 +331,14 @@ class _OfficerDrawerState extends State<OfficerDrawer> {
                     Navigator.push(context,
                         MaterialPageRoute(builder: (context) => reportsPage()));
                   },
-                  leading: new ImageIcon(
-                      AssetImage("assets/icons/icons_respond_to_reports.png")),
+                  leading: reportsCount > 0
+                      ? new Badge(
+                    child: ImageIcon(
+                        AssetImage("assets/icons/icons_inbox.png")),
+                  )
+                      : ImageIcon(AssetImage("assets/icons/icons_inbox.png")),
                   title: new Text(
-                    "Report Request List",style: textStyleTitle,
+                    "Respond to Reports", style: textStyleTitle,
 //            style: ,)
                   ),
                 ),
@@ -233,10 +349,15 @@ class _OfficerDrawerState extends State<OfficerDrawer> {
                         MaterialPageRoute(
                             builder: (context) => SafetyOfficerSafeOrNot()));
                   },
-                  leading: new ImageIcon(
+                  leading: safeNotSafeCount > 0
+                      ? Badge(
+                    child: new ImageIcon(
+                        AssetImage("assets/icons/icons_safety_list.png")),
+                  )
+                      : ImageIcon(
                       AssetImage("assets/icons/icons_safety_list.png")),
                   title: new Text(
-                    "Safe or Not Safe List",style: textStyleTitle,
+                    "Safe or Not Safe List", style: textStyleTitle,
 //            style: ,)
                   ),
                 ),
@@ -251,6 +372,21 @@ class _OfficerDrawerState extends State<OfficerDrawer> {
                       AssetImage("assets/icons/icons_announcement.png")),
                   title: new Text(
                     "Officer Announcements",style: textStyleTitle,
+//            style: ,)
+                  ),
+                ),
+                new ListTile(
+                  onTap: () {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => dataPrivacyStud()));
+                  },
+                  leading: new ImageIcon(
+                    AssetImage("assets/icons/privacy.png"),
+                  ),
+                  title: new Text(
+                    "Data Privacy",style: textStyleTitle,
 //            style: ,)
                   ),
                 ),

@@ -8,6 +8,8 @@ import 'package:nu_ready/view/signup_screen/shared/constants.dart';
 import 'package:http/http.dart'as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../constanst.dart';
+
 class AddClass extends StatefulWidget {
   @override
   _AddClassState createState() => _AddClassState();
@@ -52,7 +54,7 @@ class _AddClassState extends State<AddClass> {
 
     String body = json.encode(data);
   http.Response response = await http.post(Uri.parse(
-        'http://192.168.1.6:3000/profClass/compare'),
+        '${profClassList}compare'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
@@ -91,7 +93,7 @@ class _AddClassState extends State<AddClass> {
       "class_id": profClassData.class_Id,
     };
     String body = json.encode(data);
-    http.Response response = await http.post(Uri.parse('http://192.168.1.6:3000/studentClass/post'),headers:{
+    http.Response response = await http.post(Uri.parse('${studClassList}/post'),headers:{
       'Content-Type':'application/json; charset=utf-8'
     },
       body:body,
@@ -223,7 +225,8 @@ class _AddClassState extends State<AddClass> {
                         padding: EdgeInsets.all(10),
                         child: buildTextFormField(
                             hintText: "Start", validator: "Input Time",controller: start)),
-//                      child: ElevatedButton.icon(
+                    Text('Example " 01:00AM"',style: TextStyle(fontSize: 14,color: Colors.black),),
+//                          child: ElevatedButton.icon(
 //                          icon: Icon(Icons.access_time),
 //                          label: Text('Select Start Time'),
 //                          style: ElevatedButton.styleFrom(
@@ -255,6 +258,7 @@ class _AddClassState extends State<AddClass> {
 //
 //                            }),
                         )),
+                    Text('Example "12:00PM"',style: TextStyle(fontSize: 14,color: Colors.black),),
                   ])),
               ElevatedButton.icon(
                   icon: Icon(Icons.add),

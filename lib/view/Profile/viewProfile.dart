@@ -4,10 +4,14 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:intl/intl.dart';
 import 'package:nu_ready/style_widgets/animation/colors.dart';
+import 'package:nu_ready/view/Modal/studentStatus.dart';
+import 'package:nu_ready/view/SafetyOfficer/disasterCons.dart';
 import 'package:nu_ready/view/signup_screen/student.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
+import '../constanst.dart';
 import 'shared/curved.dart';
 
 class ViewProfile extends StatefulWidget {
@@ -26,10 +30,12 @@ class _ViewProfileState extends State<ViewProfile> {
   String img = null;
   Student student = Student('', '', 0, '', '', '', '', '', '', '');
   var _pickedimage;
+
   final picker = ImagePicker();
 
   String base64Image = "";
   String imgString = null;
+
   void imageToBase64() async {
     List<int> imageBytes = await _pickedimage.readAsBytes();
     base64Image = base64Encode(imageBytes);
@@ -63,6 +69,36 @@ class _ViewProfileState extends State<ViewProfile> {
     print(college);
   }
 
+  void fetchDisasterData() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    getUserID();
+    final response = await http.get(Uri.parse('${disasterMode}'));
+    Disaster disaster = Disaster.fromJson(json.decode(response.body));
+    final safe = await http.get(Uri.parse('${safeNotSafe}${id}'));
+    print(disaster.disaster);
+    print("pumpasok sa safe.body ${safe.body.contains(date())}");
+    print(prefs.getBool('one'));
+    if (response.statusCode == 200) {
+      print("ditoooooooooo pumapasok");
+      if (disaster.disaster == true && (!safe.body.contains(date()))) {
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          await showDialog<String>(
+            barrierDismissible: false,
+            context: context,
+            builder: (BuildContext context) => new safeUnsafe(),
+          );
+        });
+      } else {}
+    }
+  }
+
+  String date() {
+    DateTime now = new DateTime.now();
+    String formatDate = DateFormat('MMM-dd-yyyy').format(now);
+    print(formatDate);
+    return formatDate.toString();
+  }
+
   Future<Null> _refreshAnnouncement() async {
     return getUserID();
   }
@@ -71,6 +107,7 @@ class _ViewProfileState extends State<ViewProfile> {
   void initState() {
     super.initState();
     getUserID();
+    fetchDisasterData();
     print("IMGGGG" + img.toString());
   }
 
@@ -120,43 +157,41 @@ class _ViewProfileState extends State<ViewProfile> {
                           width: 150,
                           height: 150,
                         )
-                      : base64ToImage(img)),
+                      : InteractiveViewer(child: base64ToImage(img))),
               SizedBox(
                 height: 15,
               ),
-              Row(mainAxisAlignment: MainAxisAlignment.center,
+              Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
-                Container(
-                    width: 70,
-                    child: Text('Name')),
-                Container(
-                  width: MediaQuery.of(context).size.width*0.7,
-                  child: TextField(
-                    enabled: false,
-                    decoration: InputDecoration(
-                        contentPadding: const EdgeInsets.symmetric(
-                            vertical: 10.0, horizontal: 10.0),
-                        border: OutlineInputBorder(
-                          borderRadius: const BorderRadius.all(
-                            const Radius.circular(4.0),
-                          ),
-                        ),
-                        isDense: false,
-                        labelText: name,
-                        labelStyle: TextStyle(color: Colors.black)),
-                  ),
-                ),
-              ]),
+                    Container(width: 70, child: Text('Name')),
+                    Container(
+                      width: MediaQuery.of(context).size.width * 0.7,
+                      child: TextField(
+                        enabled: false,
+                        decoration: InputDecoration(
+                            contentPadding: const EdgeInsets.symmetric(
+                                vertical: 10.0, horizontal: 10.0),
+                            border: OutlineInputBorder(
+                              borderRadius: const BorderRadius.all(
+                                const Radius.circular(4.0),
+                              ),
+                            ),
+                            isDense: false,
+                            labelText: name,
+                            labelStyle: TextStyle(color: Colors.black)),
+                      ),
+                    ),
+                  ]),
               SizedBox(
                 height: 15,
               ),
-              Row(mainAxisAlignment: MainAxisAlignment.center,
+              Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
+                    Container(width: 70, child: Text('Student no.')),
                     Container(
-                        width: 70,
-                        child: Text('Student no.')),
-                    Container(
-                      width: MediaQuery.of(context).size.width*0.7,
+                      width: MediaQuery.of(context).size.width * 0.7,
                       child: TextField(
                         enabled: false,
                         decoration: InputDecoration(
@@ -176,13 +211,12 @@ class _ViewProfileState extends State<ViewProfile> {
               SizedBox(
                 height: 15,
               ),
-              Row(mainAxisAlignment: MainAxisAlignment.center,
+              Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
+                    Container(width: 70, child: Text('Section')),
                     Container(
-                        width: 70,
-                        child: Text('Section')),
-                    Container(
-                      width: MediaQuery.of(context).size.width*0.7,
+                      width: MediaQuery.of(context).size.width * 0.7,
                       child: TextField(
                         enabled: false,
                         decoration: InputDecoration(
@@ -202,13 +236,12 @@ class _ViewProfileState extends State<ViewProfile> {
               SizedBox(
                 height: 15,
               ),
-              Row(mainAxisAlignment: MainAxisAlignment.center,
+              Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
+                    Container(width: 70, child: Text('Contact')),
                     Container(
-                        width: 70,
-                        child: Text('Contact')),
-                    Container(
-                      width: MediaQuery.of(context).size.width*0.7,
+                      width: MediaQuery.of(context).size.width * 0.7,
                       child: TextField(
                         enabled: false,
                         decoration: InputDecoration(
@@ -269,8 +302,8 @@ class _updateDialogState extends State<updateDialog> {
     var pickedFile = await picker.getImage(
         source: ImageSource.gallery,
         imageQuality: 80,
-        maxHeight: 150,
-        maxWidth: 150);
+        maxHeight: 1280,
+        maxWidth: 720);
     setState(() {
       if (pickedFile != null) {
         _pickedimage = Io.File(pickedFile.path);
@@ -284,19 +317,46 @@ class _updateDialogState extends State<updateDialog> {
 
   SharedPreferences prefs;
 
+  String date() {
+    DateTime now = new DateTime.now();
+    String formatDate = DateFormat('MMM-dd-yyyy').format(now);
+    print(formatDate);
+    return formatDate.toString();
+  }
+
   Future<Null> getUserID() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     setState(() {
       id = prefs.getString("id");
-      name = prefs.getString("name");
-      studentNo = prefs.getString("studentNo");
-      section = prefs.getString("sectionMo");
-      adviser = prefs.getString("adviser");
-      img = prefs.getString("imahe");
-      contact = prefs.getInt("contact");
       //Uint8List profile = base64.decode(prefs.getString("imahe"));
     });
-    print("Hello there${contact}");
+    print("Hello there${id}");
+  }
+
+  void fetchData() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    getUserID();
+    final response = await http.get(Uri.parse(
+        'https://nureadyserver.herokuapp.com/disasterMode/618ab0b06006b70870a05c1b'));
+    Disaster disaster = Disaster.fromJson(json.decode(response.body));
+    final safe = await http.get(
+        Uri.parse('https://nureadyserver.herokuapp.com/safeNotsafe/${id}'));
+    print(disaster.disaster);
+    print("pumpasok sa safe.body ${safe.body.contains(date())}");
+    print("checking" + disaster.date);
+    print(prefs.getBool('one'));
+    if (response.statusCode == 200) {
+      print("ditoooooooooo pumapasok");
+      if (disaster.disaster == true && (!safe.body.contains(date()))) {
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          await showDialog<String>(
+            barrierDismissible: false,
+            context: context,
+            builder: (BuildContext context) => new safeUnsafe(),
+          );
+        });
+      } else {}
+    }
   }
 
   Uint8List bytesImage;
@@ -318,7 +378,7 @@ class _updateDialogState extends State<updateDialog> {
     };
     String body = json.encode(data);
     http.Response response = await http.patch(
-      Uri.parse('http://192.168.1.6:3000/users/${id}'),
+      Uri.parse('https://nureadyserver.herokuapp.com/users/${id}'),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
       body: body,
     );
@@ -349,6 +409,7 @@ class _updateDialogState extends State<updateDialog> {
   void initState() {
     super.initState();
     getUserID();
+    fetchData();
     print("IMGGGG" + img.toString());
   }
 

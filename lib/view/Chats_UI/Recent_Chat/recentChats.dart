@@ -8,6 +8,7 @@ import 'package:nu_ready/view/Chats_UI/Recent_Chat/friend.dart';
 import 'package:nu_ready/view/Chats_UI/Recent_Chat/friendCard.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../constanst.dart';
 import 'conversationFetch.dart';
 
 
@@ -22,6 +23,7 @@ class _ConvoState extends State<Convo> {
   String friendID;
   FriendFetch friendData;
 
+  @override
   void initState() {
     super.initState();
 
@@ -29,6 +31,22 @@ class _ConvoState extends State<Convo> {
       setState(() {
         _currentUser = user;
             //user;
+      });
+      fetchConversation().then((conversation) {
+        setState(() {
+          _conversation = conversation;
+        });
+      });
+    });
+  }
+
+  @override
+  void didChangeDependencies(){
+    super.didChangeDependencies();
+    getCurrentUser().then((user){
+      setState(() {
+        _currentUser = user;
+        //user;
       });
       fetchConversation().then((conversation) {
         setState(() {
@@ -57,9 +75,9 @@ class _ConvoState extends State<Convo> {
   }
 
 
-  Future<List<ConversationFetch>> fetchConversation() async {
+  Future<List<ConversationFetch>>  fetchConversation() async {
     try {
-      final String jsonplaceholder = "http://192.168.1.6:3000/conversation/${_currentUser}";
+      final String jsonplaceholder = "${conversationList}${_currentUser}";
       final response = await http.get(Uri.parse(jsonplaceholder));
       print(response.statusCode);
       if(200 == response.statusCode){
@@ -110,6 +128,7 @@ class _ConvoState extends State<Convo> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: <Widget>[
+                    SizedBox(height: MediaQuery.of(context).size.height*0.05),
                     Image.asset('assets/images/1/empty_inbox.png',height: 250,width: 250,),
                     Text("There are no new messages",
                       style: TextStyle(
@@ -126,7 +145,6 @@ class _ConvoState extends State<Convo> {
               itemCount: null == _conversation ? 0 : _conversation.length,
               itemBuilder: (BuildContext context, int index){
                 ConversationFetch chat = _conversation[index];
-
                 friendID = _currentUser == chat.members[0] ? chat.members[1] :chat.members[0];
 
                 return FriendCard(friendID, _conversation[index].conversationID,_currentUser);

@@ -4,11 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:nu_ready/style_widgets/animation/colors.dart';
 import 'package:nu_ready/view/Faculty/widgets/status_listCard.dart';
+import 'package:nu_ready/view/Modal/studentStatus.dart';
 import 'package:nu_ready/view/Profile/profClass.dart';
 import 'package:nu_ready/view/Profile/studentClass.dart';
+import 'package:nu_ready/view/SafetyOfficer/disasterCons.dart';
 import 'package:nu_ready/view/signup_screen/student.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
+
+import '../../constanst.dart';
 
 class StatusList extends StatefulWidget {
   @override
@@ -41,8 +45,46 @@ class _StatusListState extends State<StatusList> {
     print(empID);
   }
 
+  String date() {
+    DateTime now = new DateTime.now();
+    String formatDate = DateFormat('MMM-dd-yyyy').format(now);
+    print(formatDate);
+    return formatDate.toString();
+  }
+
+
+  void fetchDisasterData() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    getFacultyUserID();
+    final response = await http.get(Uri.parse(
+        '${disasterMode}'));
+    Disaster disaster = Disaster.fromJson(json.decode(response.body));
+    final safe = await http.get(Uri.parse('${safeNotSafe}${id}'));
+    print(disaster.disaster);
+    print("pumpasok sa safe.body ${safe.body.contains(date())}");
+    print("checking" + disaster.date);
+    print(prefs.getBool('one'));
+    if (response.statusCode == 200) {
+      print("ditoooooooooo pumapasok");
+      if (disaster.disaster == true && (!safe.body.contains(date()))) {
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          await showDialog<String>(
+            barrierDismissible: false,
+            context: context,
+            builder: (BuildContext context) =>
+            new safeUnsafe(
+            ),
+          );
+        });
+      } else {
+
+      }
+    }
+  }
+
   void initState() {
     super.initState();
+    fetchDisasterData();
     getFacultyUserID();
     getAllClass().then((val) {
       setState(() {
@@ -70,7 +112,7 @@ class _StatusListState extends State<StatusList> {
   Future<List<ProfClassFetch>> getAllClass() async {
     try {
     final response = await http.get(
-      Uri.parse('http://192.168.1.6:3000/profClass/'),
+      Uri.parse('${profClassList}'),
     );
     if(200 == response.statusCode){
       final List<ProfClassFetch> classFetch = profClassFromJson(response.body);
@@ -105,7 +147,7 @@ class _StatusListState extends State<StatusList> {
       };
       String body = json.encode(data);
       http.Response response = await http.post(Uri.parse(
-          'http://192.168.1.6:3000/studentClass/getByClassId'),
+          '${studClassList}getByClassId'),
         headers: {'Content-Type': 'application/json; charset=utf-8'},
         body: body,
       );

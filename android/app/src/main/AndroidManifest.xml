@@ -1,5 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.nuready.nu_ready">
+    <uses-permission android:name="android.permission.INTERNET"/>
    <application
         android:label="NU Ready"
         android:icon="@mipmap/ic_launcher"

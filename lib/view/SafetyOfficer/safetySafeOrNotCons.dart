@@ -7,7 +7,7 @@ class SafeOrUnsafe{
 
 }
 
-List<SafeOrUnsafeFetch> usersFromJson(String str) => List<SafeOrUnsafeFetch>.from(json.decode(str).map((x) => SafeOrUnsafeFetch.fromJson(x))).reversed.toList();
+List<SafeOrUnsafeFetch> usersFromJsons(String str) => List<SafeOrUnsafeFetch>.from(json.decode(str).map((x) => SafeOrUnsafeFetch.fromJson(x))).reversed.toList();
 String usersToJson(List<SafeOrUnsafeFetch> data) => json.encode(List<dynamic>.from(data.map((x) => x.toJson())));
 
 
