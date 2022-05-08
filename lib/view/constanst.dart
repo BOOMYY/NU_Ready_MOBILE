@@ -20,3 +20,26 @@ String respondersAnnouncement = '$baseURL/announcementResponders';
 String officerAnnouncement = '$baseURL/announcementOfficer';
 String notifReport = '$baseURL/notifReport';
 String notifSos = '$baseURL/notifSos';
+
+//new push
+//String baseURL = 'http://192.168.1.21:3000';
+//String reportsList = '$baseURL/report/';
+//String sosList = '$baseURL/sos/';
+//String disasterMode = '$baseURL/disasterMode/618ae2a4872d9b2b5c6b9542';
+//String conversationList = '$baseURL/conversation/';
+//String safeNotSafe = '$baseURL/safeNotsafe/';
+//String messageList = '$baseURL/message/';
+//String usersList = '$baseURL/users/';
+//String facultyList = '$baseURL/faculty/';
+//String officerList = '$baseURL/officer/';
+//String respondersList = '$baseURL/responders/';
+//String profClassList = '$baseURL/profClass/';
+//String studClassList = '$baseURL/studentClass/';
+//String specificIP = '$baseURL';
+//String announcement = '$baseURL/announcement';
+//String studentAnnouncement = '$baseURL/announcementStudent';
+//String facultyAnnouncement = '$baseURL/announcementFaculty';
+//String respondersAnnouncement = '$baseURL/announcementResponders';
+//String officerAnnouncement = '$baseURL/announcementOfficer';
+//String notifReport = '$baseURL/notifReport';
+//String notifSos = '$baseURL/notifSos';

@@ -255,7 +255,7 @@ class _sosNotifState extends State<sosNotif> {
               ),
             ),
           ):ListView.builder(
-            itemCount: null==_reports?0:_reports.length,
+            itemCount: null ==_reports?0:_reports.length,
             itemBuilder: (context, index){
               SosFetch reports = _reports[index];
               print(reports.ID);

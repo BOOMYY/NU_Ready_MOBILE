@@ -278,7 +278,27 @@ class _studNotifReportState extends State<studNotifReport> {
                               reports.remarks == false
                           ? Badge(
                               position: BadgePosition(top: 2, end: 4),
-                              child: Card(
+                              child: Container(
+                                height: 130,
+                                child: Card(
+                                  child: Column(children: <Widget>[
+                                    CustomListItemTwo(
+                                      announcementType: reports.status,
+                                      subject: reports.name,
+                                      message:
+                                          "${reports.building}  ${reports.floor}",
+                                      publishDate: reports.date,
+                                      publishTime: reports.time,
+                                      status: reports.status,
+                                      remarks: reports.remarks,
+                                    ),
+                                  ]),
+                                ),
+                              ),
+                            )
+                          : Container(
+                            height: 130,
+                            child: Card(
                                 child: Column(children: <Widget>[
                                   CustomListItemTwo(
                                     announcementType: reports.status,
@@ -292,21 +312,7 @@ class _studNotifReportState extends State<studNotifReport> {
                                   ),
                                 ]),
                               ),
-                            )
-                          : Card(
-                              child: Column(children: <Widget>[
-                                CustomListItemTwo(
-                                  announcementType: reports.status,
-                                  subject: reports.name,
-                                  message:
-                                      "${reports.building}  ${reports.floor}",
-                                  publishDate: reports.date,
-                                  publishTime: reports.time,
-                                  status: reports.status,
-                                  remarks: reports.remarks,
-                                ),
-                              ]),
-                            ),
+                          ),
                       secondaryActions:
                           !(reports.status == 'RESOLVED') || (reports.remarks)
                               ? null
@@ -394,12 +400,12 @@ class _CustomListItemTwoState extends State<CustomListItemTwo> {
 
             Column(
               children: [
-                Text('Responder Remarks',style: TextStyle(fontSize: MediaQuery.of(context).size.height / 50,),),
+                Text('Responder Remarks',style: TextStyle(fontSize: MediaQuery.of(context).size.height / 70,),),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(10, 0, 5, 10),
                   child: Container(
                     width: MediaQuery.of(context).size.width * 0.4,
-                    height: MediaQuery.of(context).size.height /30,
+                    height: MediaQuery.of(context).size.height /35,
                     decoration: BoxDecoration(
                       color: (widget.status == "RESOLVED"
                           ? Colors.green
@@ -423,18 +429,18 @@ class _CustomListItemTwoState extends State<CustomListItemTwo> {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: Colors.white,
-                              fontSize: MediaQuery.of(context).size.height / 50,
+                              fontSize: MediaQuery.of(context).size.height / 70,
                             )),
                       ],
                     ),
                   ),
                 ),
-                Text('Student Remarks',style: TextStyle(fontSize: MediaQuery.of(context).size.height / 50,),),
+                Text('Student Remarks',style: TextStyle(fontSize: MediaQuery.of(context).size.height / 70,),),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(10, 0, 5, 10),
                   child: Container(
                     width: MediaQuery.of(context).size.width * 0.4,
-                    height: MediaQuery.of(context).size.height / 30,
+                    height: MediaQuery.of(context).size.height / 35,
                     decoration: BoxDecoration(
                       color: (widget.remarks ? Colors.green : Colors.red),
                       borderRadius: BorderRadius.only(
@@ -454,7 +460,7 @@ class _CustomListItemTwoState extends State<CustomListItemTwo> {
                                 style: TextStyle(
                                   color: Colors.white,
                                   fontSize:
-                                      MediaQuery.of(context).size.height / 50,
+                                      MediaQuery.of(context).size.height / 70,
                                 ))
                             : Text('FURTHER HELP',
                                 maxLines: 1,
@@ -462,7 +468,7 @@ class _CustomListItemTwoState extends State<CustomListItemTwo> {
                                 style: TextStyle(
                                   color: Colors.white,
                                   fontSize:
-                                      MediaQuery.of(context).size.height / 50,
+                                      MediaQuery.of(context).size.height / 70,
                                 )),
                       ],
                     ),

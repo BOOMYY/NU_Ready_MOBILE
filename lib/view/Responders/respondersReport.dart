@@ -204,9 +204,9 @@ class _respondersReportState extends State<respondersReport> {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     getUserID();
     final response = await http.get(Uri.parse(
-        'https://nureadyserver.herokuapp.com/disasterMode/618ab0b06006b70870a05c1b'));
+        disasterMode));
     Disaster disaster = Disaster.fromJson(json.decode(response.body));
-    final safe = await http.get(Uri.parse('https://nureadyserver.herokuapp.com/safeNotsafe/${id}'));
+    final safe = await http.get(Uri.parse('${safeNotSafe}${id}'));
     print(disaster.disaster);
     print("pumpasok sa safe.body ${safe.body.contains(date())}");
     print("checking" + disaster.date);
